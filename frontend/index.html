@@ -198,8 +198,10 @@
     .modal-header h2 { margin:0 0 4px; }
     .detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
     .detail-cell { padding:11px 13px; border:1px solid var(--border); border-radius:11px; background:var(--surface-soft); min-width:0; }
-    .detail-cell span { display:block; color:var(--muted); font-size:11px; margin-bottom:4px; }
-    .detail-cell strong { overflow-wrap:anywhere; }
+    .detail-cell > span { display:block; color:var(--muted); font-size:11px; margin-bottom:4px; }
+    .detail-cell strong { display:block; font-size:14px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
+    .detail-cell strong code { font:inherit; }
+    .detail-cell .status-pill { display:inline-flex; }
     .table-action { display:flex; gap:5px; flex-wrap:wrap; }
     .orders-table { min-width:1080px; }
     .orders-table th:nth-last-child(2), .orders-table td:nth-last-child(2) { width:116px; min-width:116px; }
