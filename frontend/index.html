@@ -472,10 +472,10 @@
           </div>
           <template v-if="preorderCart.length">
             <div class="shop-cart-total"><strong>Общо</strong><strong style="font-size:21px;color:var(--primary)">{{ money(preorderCartTotal) }}</strong></div>
-            <label for="customer-name">Име (задължително)</label>
-            <input id="customer-name" v-model.trim="customerName" placeholder="Иван Иванов" autocomplete="name" maxlength="160" required />
-            <label for="customer-contact">Телефон (задължително)</label>
-            <input id="customer-contact" v-model.trim="customerContact" placeholder="088…" autocomplete="tel" inputmode="tel" maxlength="40" required />
+            <label for="customer-name">Име (по избор)</label>
+            <input id="customer-name" v-model.trim="customerName" placeholder="Иван Иванов" autocomplete="name" maxlength="160" />
+            <label for="customer-contact">Телефон или имейл (по избор)</label>
+            <input id="customer-contact" v-model.trim="customerContact" placeholder="088… / email@example.com" autocomplete="email" maxlength="160" />
             <button class="btn btn-accent btn-lg" :disabled="!preorderActive || submitting" @click="submitOrder('preorder')">
               {{ submitting ? 'Изпращане…' : 'Потвърди резервацията' }}
             </button>
@@ -997,13 +997,13 @@
   <div v-if="pickupReceipt" class="modal-backdrop" style="z-index:1300" @click.self="closePickupReceipt" @keydown.esc="closePickupReceipt">
     <section class="modal-card pickup-receipt" role="dialog" aria-modal="true" aria-labelledby="pickup-receipt-title">
       <h2 id="pickup-receipt-title">Резервацията е приета</h2>
-      <p class="muted" style="font-size:13px;margin:4px 0">Запази или направи снимка на екрана. На гише покажи номера и кода.</p>
+      <p class="muted" style="font-size:13px;margin:4px 0">Запази или направи снимка на екрана. Поръчката е анонимна: на гише покажи номера и кода, те са единствената ти идентификация.</p>
       <div class="detail-cell"><span>Номер на поръчка</span><strong style="user-select:all">{{ pickupReceipt.order_number }}</strong></div>
       <div class="muted" style="font-size:12px;margin-top:10px">Код за получаване</div>
       <div class="pickup-code">{{ pickupReceipt.pickup_code }}</div>
       <img v-if="pickupReceipt.qr" class="pickup-qr" :src="pickupReceipt.qr" :alt="'QR код с номер на поръчка ' + pickupReceipt.order_number" />
       <div class="muted" style="font-size:12px">QR кодът съдържа номера на поръчката (резервен вариант, ако кодът не бъде сканиран).</div>
-      <div class="detail-grid" style="margin-top:12px"><div class="detail-cell"><span>Име</span><strong>{{ pickupReceipt.customer_name }}</strong></div><div class="detail-cell"><span>Общо</span><strong>{{ money(pickupReceipt.total_eur) }}</strong></div></div>
+      <div class="detail-grid" style="margin-top:12px"><div class="detail-cell" v-if="pickupReceipt.customer_name"><span>Име</span><strong>{{ pickupReceipt.customer_name }}</strong></div><div class="detail-cell"><span>Общо</span><strong>{{ money(pickupReceipt.total_eur) }}</strong></div></div>
       <p class="muted" style="font-size:12px">{{ pickupReceipt.status_text }}</p>
       <div class="modal-actions"><button class="btn btn-accent" @click="closePickupReceipt">Готово</button></div>
     </section>
@@ -1040,8 +1040,8 @@
       <div class="confirmation-summary">
         <div class="detail-cell"><span>Общо артикули</span><strong>{{ confirmationItemCount }} бр.</strong></div>
         <div class="detail-cell" v-if="confirmationChannel === 'desk'"><span>Начин на плащане</span><strong>{{ paymentLabel(deskPaymentMethod) }}</strong></div>
-        <div class="detail-cell" v-if="confirmationChannel === 'preorder'"><span>Клиент</span><strong>{{ customerName }}</strong></div>
-        <div class="detail-cell" v-if="confirmationChannel === 'preorder'"><span>Телефон</span><strong>{{ customerContact }}</strong></div>
+        <div class="detail-cell" v-if="confirmationChannel === 'preorder'"><span>Клиент</span><strong>{{ customerName || 'Не е посочено' }}</strong></div>
+        <div class="detail-cell" v-if="confirmationChannel === 'preorder'"><span>Контакт</span><strong>{{ customerContact || 'Не е посочен' }}</strong></div>
         <div class="detail-cell" v-if="confirmationChannel === 'preorder'"><span>Получаване</span><strong>На гише</strong></div>
         <div class="detail-cell" v-if="confirmationChannel === 'preorder'"><span>Плащане</span><strong>При получаване</strong></div>
       </div>
@@ -1762,11 +1762,6 @@ createApp({
       const cart = this.getCart(channel);
       if (!cart.length) { this.showMessage('Количката е празна.', 'error'); return; }
       if (channel === 'preorder' && !this.preorderActive) { this.showMessage('Pre-order режимът е спрян.', 'error'); return; }
-      if (channel === 'preorder') {
-        const phoneDigits = this.customerContact.replace(/\D/g, '');
-        if (this.customerName.length < 2) { this.showMessage('Въведи име за резервацията.', 'error'); return; }
-        if (!/^\+?[0-9 ()\-./]+$/.test(this.customerContact) || phoneDigits.length < 7 || phoneDigits.length > 15) { this.showMessage('Въведи валиден телефонен номер.', 'error'); return; }
-      }
       this.confirmationChannel = channel;
       this.confirmationOpen = true;
     },

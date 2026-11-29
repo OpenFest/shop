@@ -551,16 +551,6 @@ function createOrderNumber(PDO $pdo, string $channel): string
     return $prefix . $localDate->format('ymd') . '-' . str_pad((string)$sequence, 8, '0', STR_PAD_LEFT);
 }
 
-function validatePhone(mixed $value, string $field): string
-{
-    $phone = validateText($value, $field, 40, true);
-    $digits = preg_replace('/\D/', '', $phone) ?? '';
-    if (!preg_match('/^\+?[0-9 ()\-.\/]+$/', $phone) || strlen($digits) < 7 || strlen($digits) > 15) {
-        throw new ApiException("Въведи валиден телефонен номер в полето „{$field}“.", 422);
-    }
-    return $phone;
-}
-
 function generatePickupCode(PDO $pdo): string
 {
     // No 0/O/1/I/L to avoid look-alike characters when read aloud or typed.
@@ -2326,14 +2316,8 @@ function createOrder(PDO $pdo, array $input, ?array $staff): array
         return $state;
     }
 
-    if ($channel === 'preorder') {
-        $customerName = validateText($input['customer_name'] ?? '', 'Име', 160, true);
-        if (textLength($customerName) < 2) throw new ApiException('Полето „Име“ е твърде кратко.', 422);
-        $customerContact = validatePhone($input['customer_contact'] ?? '', 'Телефон');
-    } else {
-        $customerName = validateText($input['customer_name'] ?? '', 'Име', 160);
-        $customerContact = validateText($input['customer_contact'] ?? '', 'Контакт', 160);
-    }
+    $customerName = validateText($input['customer_name'] ?? '', 'Име', 160);
+    $customerContact = validateText($input['customer_contact'] ?? '', 'Контакт', 160);
     $rawItems = $input['items'] ?? null;
     if (!is_array($rawItems) || $rawItems === []) throw new ApiException('Количката е празна.', 422);
     if (count($rawItems) > 100) throw new ApiException('Твърде много редове в една поръчка.', 422);
