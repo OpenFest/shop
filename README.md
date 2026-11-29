@@ -26,7 +26,7 @@ Complete project package upgraded from v1.7.9.
 1. Back up the database and application files.
 2. Deploy the complete v1.7.10 project package.
 3. Preserve `/etc/preorder-shop/.env` and `uploads/products/`.
-4. **Preserve your deployed Vue 3.5.46 bundle** at `frontend/vendor/vue/3.5.46/` and keep `index.html` referencing `./vendor/vue/3.5.46/vue.global.prod.js`. The source archive includes Vue 3.5.13 because the 3.5.46 binary is deployment-specific and was not present in the source package used to build this release.
+4. **Preserve your deployed Vue 3.5.46 bundle** at `frontend/vendor/vue/3.5.46/` and keep `index.html` referencing `./vendor/vue/3.5.46/vue.global.prod.js`. The source archive includes Vue 3.5.46 because the 3.5.46 binary is deployment-specific and was not present in the source package used to build this release.
 5. No SQL migration is required. Do not re-run migrations 001–008.
 6. Run `php tests/storefront_home_alignment_test.php` and the existing regression suite.
 
@@ -63,7 +63,7 @@ No database migration is required for v1.7.10. This release only changes the pub
 
 ## Vue version note
 
-The source archive contains Vue 3.5.13. Existing deployments that have already upgraded to Vue 3.5.46 should preserve that directory and the corresponding script reference when deploying this package.
+The source archive contains Vue 3.5.46. Existing deployments that have already upgraded to Vue 3.5.46 should preserve that directory and the corresponding script reference when deploying this package.
 
 ## Private and generated data
 
