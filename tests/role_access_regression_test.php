@@ -23,8 +23,8 @@ function routeRequires(string $source, string $method, string $action, string $r
 }
 
 $checks = [];
-$checks['frontend version is 1.7.10'] = str_contains($frontend, '<meta name="app-version" content="1.7.10"');
-$checks['backend version is 1.7.10'] = str_contains($backend, "const APP_VERSION = '1.7.10';");
+$checks['frontend version is 1.8.8'] = str_contains($frontend, '<meta name="app-version" content="1.8.8"');
+$checks['backend version is 1.8.8'] = str_contains($backend, "const APP_VERSION = '1.8.8';");
 $checks['cashier tab allow-list is only desk and orders'] = str_contains($frontend, "const cashierTabs = ['desk', 'orders'];");
 
 $navStart = strpos($frontend, '<nav class="subtabs module-nav"');

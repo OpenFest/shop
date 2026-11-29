@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Pre-order & Desk PoC API
- * Version: 1.7.5 — sticky cashier cart; global F2 focus retained
+ * Version: 1.8.8 — see CHANGELOG.md
  *
  * Stage 2 inventory model:
  * on_hand_qty = physical stock; reserved_qty = stock allocated to pending
@@ -42,7 +42,7 @@ require_once __DIR__ . '/integrations/private-adapter.php';
 require_once __DIR__ . '/lib/fifo_allocator.php';
 require_once __DIR__ . '/lib/order_mailer.php';
 
-const APP_VERSION = '1.7.10';
+const APP_VERSION = '1.8.8';
 $GLOBALS['APP_REQUEST_ID'] = bin2hex(random_bytes(16));
 header('X-Request-ID: ' . $GLOBALS['APP_REQUEST_ID']);
 

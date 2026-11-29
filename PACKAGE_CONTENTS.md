@@ -1,4 +1,4 @@
-# Package contents — v1.7.10 full project
+# Package contents — v1.8.8 full project
 
 Complete Pre-order & Desk Platform with public storefront, private `/backbone` staff entry, Vue frontend, local Code 128-B SVG renderer optimized for screen scanning, cashier keyboard-wedge scan-to-cart behaviour, admin-controlled barcode visibility, PHP API, JSON-RPC myPOS integration, protected `.env` loader/template, SQL migrations 001–010 and verification scripts, Apache deployment examples, staff/backup/restore/health/audit-purge/order-notification tools (cron setup: see README, "Command-line tools and scheduled jobs"), product upload protections, documentation and regression/acceptance tests.
 

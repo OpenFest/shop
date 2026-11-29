@@ -1,14 +1,44 @@
 # Changelog
 
-## Unreleased — Pre-order identification
-- Pre-orders stay anonymous: name and contact remain optional. Order number + pickup code identify the customer.
-- Each pre-order gets a random 6-digit pickup code, shown with a QR of the order number in a receipt modal after creation.
-- Staff order list, order detail and search show/accept the pickup code.
-- Upgrade: apply `database/009_stage9_pickup_code.sql` (verify with `database/verify_stage9.sql`). Old orders keep a NULL code.
-- Optional customer e-mail (separate from phone) with notifications for: reservation accepted, ready for pickup, paid, cancelled. Queued in `order_notifications` in the same transaction as the change and sent after the response; failures never affect orders. Enable with `MAIL_ENABLED=1`, `MAIL_FROM`, `MAIL_SHOP_NAME` in `.env`; retry with cron: `php tools/send_order_notifications.php`.
-- The Pre-order form, confirmation dialog and receipt warn when neither e-mail nor phone is given (status changes cannot be communicated).
-- Upgrade also requires `database/010_stage10_email_notifications.sql` (verify with `database/verify_stage10.sql`).
+Each entry corresponds to a git tag `vX.Y.Z`. Keep `VERSION`, `APP_VERSION` (backend/api.php) and the `app-version` meta (frontend/index.html) in sync.
+
+## v1.8.8 — Documentation of tools and crons
+- README: fresh-deployment checklist, table of CLI tools, example crontab. Version history reconciled.
+- Upgrade: no migration. Add the cron jobs (backup, `send_order_notifications.php`, `purge_audit_log.php --apply`).
+
+## v1.8.7 — Optional customer e-mail notifications
+- Optional e-mail (separate from phone). Mails for: reservation accepted, ready for pickup, paid, cancelled. Queued in `order_notifications` in the same transaction as the change and sent after the response; failures never affect orders.
+- Enable with `MAIL_ENABLED=1`, `MAIL_FROM`, `MAIL_SHOP_NAME`; retry with cron `php tools/send_order_notifications.php`.
+- Warnings on the Pre-order form, confirmation dialog and receipt when neither e-mail nor phone is given.
+- Upgrade: apply `database/010_stage10_email_notifications.sql` (verify with `verify_stage10.sql`).
+
+## v1.8.6, v1.8.5 — Vue bundle update
+- Vue bundle at `frontend/vendor/vue/3.5.46/` updated and its references adjusted.
+
+## v1.8.4 — Order detail layout
+- All `.detail-cell` values share one font; the status pill and pickup code no longer pick up the label style.
+
+## v1.8.3 — F3 order search shortcut
+- F3 opens Orders and focuses the search from any staff tab (scan the QR or type the code).
+
+## v1.8.2 — 6-digit pickup codes
+- Pickup codes are digits only.
+
+## v1.8.1 — Anonymous pre-orders
+- Name and contact stay optional; order number + pickup code identify the customer.
+
+## v1.8.0 — Pickup code and QR
+- Each Pre-order gets a random pickup code, shown with a QR of the order number in a receipt modal; staff list, detail and search show/accept the code.
 - Added vendored `qrcode-generator` 2.0.4 (MIT), see `THIRD_PARTY_NOTICES.md`.
+- Upgrade: apply `database/009_stage9_pickup_code.sql` (verify with `verify_stage9.sql`). Old orders keep a NULL code.
+
+## v1.7.12 — Audit purge tool
+- `tools/purge_audit_log.php` (dry run by default; `--apply` deletes). Purges logins, POS chatter, image and FIFO-rebalance events; financial events are kept forever. Uses `AUDIT_RETENTION_DAYS`.
+
+## v1.7.11 — Post-review fixes
+- POS call: 240 s PHP time limit, `ignore_user_abort`, session lock released before the 180 s gateway call.
+- `cancelOrder` zeroes `order_items.reserved_quantity`.
+- Stale FIFO static test corrected. Local git repository introduced.
 
 ## v1.7.10
 

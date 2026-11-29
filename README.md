@@ -1,13 +1,10 @@
-# Pre-order & Desk Platform — v1.7.10 (Stage 8.10)
+# Pre-order & Desk Platform — v1.8.8
 
-Complete project package upgraded from v1.7.9.
+Version history and per-release notes are in `CHANGELOG.md`; every release is a git tag (`v1.8.8`, …). `VERSION`, `APP_VERSION` in `backend/api.php` and the `app-version` meta tag in `frontend/index.html` must always match (the regression tests check this).
 
-## What's new in v1.7.10
+## What's new since v1.7.10
 
-- Removed the informational FIFO/backorder notice (`shop-fifo-note`) from the public storefront. Per-variant FIFO and backorder behaviour remains enforced by the backend and is unchanged.
-- Removed the separate visible-product-count/filter-status row (`shop-result-line`) above the catalogue.
-- The catalogue now starts immediately inside the shop layout, aligned with the top of the sticky cart.
-- Search, category filtering, product cards, product details, cart behaviour and empty-catalog messages are unchanged.
+- Pre-order pickup code (6 digits) and a QR of the order number shown to the customer; F3 global order search; optional customer e-mail with status notifications; "no way to be informed" warnings; audit-log purge tool; POS and cancellation fixes. See `CHANGELOG.md`.
 
 ## Existing functionality retained
 
@@ -21,14 +18,14 @@ Complete project package upgraded from v1.7.9.
 - Order details, confirmation preview, reporting, backups and health checks.
 - Standalone PHP `.env` loader.
 
-## Upgrade from v1.7.9
+## Upgrade from v1.7.10
 
 1. Back up the database and application files.
-2. Deploy the complete v1.7.10 project package.
-3. Preserve `/etc/preorder-shop/.env` and `uploads/products/`.
-4. **Preserve your deployed Vue 3.5.46 bundle** at `frontend/vendor/vue/3.5.46/` and keep `index.html` referencing `./vendor/vue/3.5.46/vue.global.prod.js`. The source archive includes Vue 3.5.46 because the 3.5.46 binary is deployment-specific and was not present in the source package used to build this release.
-5. No SQL migration is required. Do not re-run migrations 001–008.
-6. Run `php tests/storefront_home_alignment_test.php` and the existing regression suite.
+2. Deploy the complete v1.8.8 project package.
+3. Preserve `/etc/preorder-shop/.env` and `uploads/products/`, and add the new `MAIL_*` entries from `config/.env.example`.
+4. Apply `database/009_stage9_pickup_code.sql` and `database/010_stage10_email_notifications.sql`, in that order. Check with `database/verify_stage9.sql` and `verify_stage10.sql`.
+5. Preserve the Vue bundle at `frontend/vendor/vue/3.5.46/` referenced by `index.html`.
+6. Add the cron jobs below, then run the regression suite.
 
 ## Fresh deployment checklist
 
@@ -91,7 +88,7 @@ Automated static/unit checks do not replace browser, PostgreSQL, Apache, myPOS o
 
 ## Database
 
-No database migration is required for v1.7.10. This release only changes the public storefront layout. It does not modify orders, payments, stock, reservations, FIFO allocation, staff permissions or application settings.
+Migrations `001`–`010` are applied in order; each is transactional and has a matching `verify_stage*.sql`. Do not re-run an applied migration.
 
 ## Vue version note
 
