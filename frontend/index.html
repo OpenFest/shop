@@ -568,6 +568,7 @@
         <button v-if="staff.role === 'admin'" type="button" class="subtab-btn" :class="{active: internalTab === 'statistics'}" @click="switchInternalTab('statistics')">Статистики</button>
       </nav>
       <div class="module-user-tools">
+        <span class="keyboard-shortcut-hint" title="От всеки служебен таб F3 отваря Поръчки и фокусира търсенето (номер или код)">F3 → Търсене на поръчка</span>
         <span class="keyboard-shortcut-hint" title="От всеки служебен таб F2 отваря Гише и фокусира търсенето">F2 → Търсене на гише</span>
         <span class="role-label">{{ staff.username }} · {{ staff.role === 'admin' ? 'Администратор' : 'Касиер' }}</span>
         <button class="btn btn-secondary btn-sm" @click="logout">Изход</button>
@@ -663,7 +664,7 @@
           <button class="btn btn-secondary btn-sm" :disabled="orders.length===0" @click="exportOrdersCsv">↓ CSV на текущата страница ({{ orders.length }})</button>
         </div>
         <div class="filter-grid">
-          <div><label for="order-search">Търсене</label><input id="order-search" v-model.trim="orderSearch" placeholder="Номер, код, клиент, телефон, SKU…" @keydown.enter.prevent="applyOrderFilters" /></div>
+          <div><label for="order-search">Търсене</label><input id="order-search" ref="orderSearchInput" v-model.trim="orderSearch" placeholder="Номер, код, клиент, телефон, SKU…" @keydown.enter.prevent="applyOrderFilters" /></div>
           <div><label for="order-channel">Канал</label><select id="order-channel" v-model="orderChannelFilter"><option value="all">Всички</option><option value="preorder">Pre-order</option><option value="desk">Гише</option></select></div>
           <div><label for="order-status">Статус</label><select id="order-status" v-model="orderStatusFilter"><option value="all">Всички</option><option value="pending">Чакащи</option><option value="paid">Платени</option><option value="cancelled">Отказани</option><option value="fulfilled">Приключени</option></select></div>
           <div><label for="order-payment">Плащане</label><select id="order-payment" v-model="orderPaymentFilter"><option value="all">Всички</option><option value="pay_later">При получаване</option><option value="cash">В брой</option><option value="pos_terminal">POS</option><option value="bank">Банков превод</option></select></div>
@@ -1682,6 +1683,7 @@ createApp({
       event.preventDefault();
       return true;
     },
+    focusOrderSearch() { this.$nextTick(() => { const input = this.$refs.orderSearchInput; if (input) { input.focus(); input.select(); } }); },
     focusDeskSearch() { this.$nextTick(() => { this.$refs.deskSearchInput?.focus(); }); },
     handleGlobalKeydown(event) {
       if (this.captureDeskScannerKey(event)) return;
@@ -1694,6 +1696,16 @@ createApp({
         if (!dialogOpen && this.canAccessInternalTab('desk')) {
           if (this.internalTab === 'desk') this.focusDeskSearch();
           else this.switchInternalTab('desk');
+        }
+      }
+      if (event.key === 'F3' && this.authenticated && this.mode === 'desk' && !event.repeat) {
+        // F3 is the global order-scan shortcut: open Orders and focus the search
+        // so a scanned order number or typed pickup code is entered directly.
+        event.preventDefault();
+        const dialogOpen = this.confirmationOpen || this.orderDetailOpen || !!this.selectedProduct || this.productEditorOpen;
+        if (!dialogOpen && this.canAccessInternalTab('orders')) {
+          if (this.internalTab === 'orders') this.focusOrderSearch();
+          else this.switchInternalTab('orders').then(() => this.focusOrderSearch());
         }
       }
       if (event.key === 'Escape' && this.confirmationOpen) this.closeOrderConfirmation();
