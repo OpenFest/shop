@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Run from cron, e.g.: * /5 * * * * php /var/www/html/tools/send_order_notifications.php
  */
 
-if (PHP_SAPI !== 'cli') { http_response_code(403); exit(1); }
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit("Not found\n"); }
 
 require_once __DIR__ . '/../backend/bootstrap.php';
 
