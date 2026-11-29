@@ -40,6 +40,7 @@ if (isHttpsRequest() && strtolower(trim((string)(getenv('APP_ENV') ?: 'productio
 
 require_once __DIR__ . '/integrations/private-adapter.php';
 require_once __DIR__ . '/lib/fifo_allocator.php';
+require_once __DIR__ . '/lib/order_mailer.php';
 
 const APP_VERSION = '1.7.10';
 $GLOBALS['APP_REQUEST_ID'] = bin2hex(random_bytes(16));
@@ -62,6 +63,7 @@ function jsonOut(array $data, int $code = 200): never
 {
     http_response_code($code);
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    dispatchQueuedNotificationsAfterResponse();
     exit;
 }
 
@@ -641,6 +643,8 @@ function allocateFifoReservations(PDO $pdo): array
             ':reference' => (string)$line['order_number'],
         ]);
     }
+
+    enqueueReadyNotifications($pdo);
 
     unset($plan['lines']);
     return $plan;
@@ -1664,7 +1668,7 @@ function getLatestPaymentForOrder(PDO $pdo, int $orderId): ?array
 
 function getOrderApiState(PDO $pdo, int $orderId): array
 {
-    $stmt = $pdo->prepare('SELECT id, order_number, channel, status, total_eur, payment_method, pos_tx_ref, pickup_code FROM orders WHERE id = :id');
+    $stmt = $pdo->prepare('SELECT id, order_number, channel, status, total_eur, payment_method, pos_tx_ref, pickup_code, customer_email FROM orders WHERE id = :id');
     $stmt->execute([':id' => $orderId]);
     $order = $stmt->fetch();
     if (!$order) throw new ApiException('Поръчката не е намерена.', 404);
@@ -1682,6 +1686,7 @@ function getOrderApiState(PDO $pdo, int $orderId): array
     ];
     if ($order['channel'] === 'preorder') {
         $state['pickup_code'] = $order['pickup_code'];
+        $state['email_notifications'] = mailEnabled() && !empty($order['customer_email']);
         $reservation = getOrderReservationState($pdo, $orderId);
         $state['ready_for_pickup'] = $reservation['ready_for_pickup'];
         $state['backordered_quantity'] = $reservation['backordered_quantity'];
@@ -1969,6 +1974,7 @@ function completeApprovedPayment(PDO $pdo, array $payment, array $order, ?int $s
         ':id' => $orderId,
     ]);
     if ($updateOrder->rowCount() !== 1) throw new ApiException('Поръчката вече не е в статус pending.', 409);
+    enqueueOrderNotification($pdo, $orderId, 'paid');
 }
 
 function processPaymentAttempt(PDO $pdo, int $orderId, string $paymentMethod, string $idempotencyKey, array $staff): array
@@ -2315,6 +2321,7 @@ function createOrder(PDO $pdo, array $input, ?array $staff): array
 
     $customerName = validateText($input['customer_name'] ?? '', 'Име', 160);
     $customerContact = validateText($input['customer_contact'] ?? '', 'Контакт', 160);
+    $customerEmail = $channel === 'preorder' ? validateOptionalEmail($input['customer_email'] ?? '', 'Имейл') : '';
     $rawItems = $input['items'] ?? null;
     if (!is_array($rawItems) || $rawItems === []) throw new ApiException('Количката е празна.', 422);
     if (count($rawItems) > 100) throw new ApiException('Твърде много редове в една поръчка.', 422);
@@ -2401,8 +2408,8 @@ function createOrder(PDO $pdo, array $input, ?array $staff): array
         $orderNumber = createOrderNumber($pdo, $channel);
         $pickupCode = $channel === 'preorder' ? generatePickupCode($pdo) : null;
         $insertOrder = $pdo->prepare("
-            INSERT INTO orders (order_number, request_key, channel, status, customer_name, customer_contact, payment_method, total_eur, pickup_code)
-            VALUES (:number, :request_key, :channel, 'pending', :customer_name, :customer_contact, :payment_method, :total, :pickup_code)
+            INSERT INTO orders (order_number, request_key, channel, status, customer_name, customer_contact, customer_email, payment_method, total_eur, pickup_code)
+            VALUES (:number, :request_key, :channel, 'pending', :customer_name, :customer_contact, :customer_email, :payment_method, :total, :pickup_code)
             RETURNING id
         ");
         $insertOrder->execute([
@@ -2411,6 +2418,7 @@ function createOrder(PDO $pdo, array $input, ?array $staff): array
             ':channel' => $channel,
             ':customer_name' => $customerName !== '' ? $customerName : ($channel === 'desk' ? 'Клиент на гише' : null),
             ':customer_contact' => $customerContact !== '' ? $customerContact : null,
+            ':customer_email' => $customerEmail !== '' ? $customerEmail : null,
             ':payment_method' => $channel === 'preorder' ? 'pay_later' : null,
             ':total' => number_format($total, 2, '.', ''),
             ':pickup_code' => $pickupCode,
@@ -2461,6 +2469,9 @@ function createOrder(PDO $pdo, array $input, ?array $staff): array
                     throw new ApiException('Наличността е променена или е заета от по-стара резервация. Опитай отново.', 409);
                 }
             }
+            enqueueOrderNotification($pdo, $orderId, 'created');
+            // The confirmation already states that the order is ready; do not send a second message.
+            if (getOrderReservationState($pdo, $orderId)['ready_for_pickup']) enqueueOrderNotification($pdo, $orderId, 'ready', true);
         }
 
         $pdo->commit();
@@ -2613,6 +2624,7 @@ function cancelOrder(PDO $pdo, array $input): array
 
         $updateOrder = $pdo->prepare("UPDATE orders SET status = 'cancelled' WHERE id = :id");
         $updateOrder->execute([':id' => $orderId]);
+        enqueueOrderNotification($pdo, $orderId, 'cancelled');
         $pdo->prepare('UPDATE order_items SET reserved_quantity = 0 WHERE order_id = :order_id AND reserved_quantity > 0')
             ->execute([':order_id' => $orderId]);
 
@@ -2790,6 +2802,7 @@ function attachOrderItemsAndLatestPayment(PDO $pdo, array $rows): array
             'payment_method' => $row['payment_method'],
             'pos_tx_ref' => $row['pos_tx_ref'],
             'pickup_code' => $row['pickup_code'] ?? null,
+            'customer_email' => $row['customer_email'] ?? null,
             'total_eur' => (float)$row['total_eur'],
             'created_at' => $row['created_at'],
             'ready_for_pickup' => false,
@@ -2912,6 +2925,7 @@ function getStaffOrdersPage(PDO $pdo): array
             POSITION(LOWER(:q4) IN LOWER(COALESCE(o.pos_tx_ref,''))) > 0 OR
             POSITION(LOWER(:q5) IN LOWER(COALESCE(o.payment_method,''))) > 0 OR
             POSITION(LOWER(:q10) IN LOWER(COALESCE(o.pickup_code,''))) > 0 OR
+            POSITION(LOWER(:q11) IN LOWER(COALESCE(o.customer_email,''))) > 0 OR
             EXISTS (
                 SELECT 1 FROM order_items si
                 JOIN product_variants sv ON sv.id=si.variant_id
@@ -2926,7 +2940,7 @@ function getStaffOrdersPage(PDO $pdo): array
                 POSITION(LOWER(:q9) IN LOWER(COALESCE(pp.transaction_ref,''))) > 0
             )
         )";
-        for ($i = 1; $i <= 10; $i++) $params[":q{$i}"] = $search;
+        for ($i = 1; $i <= 11; $i++) $params[":q{$i}"] = $search;
     }
     $whereSql = implode(' AND ', $where);
     $countStmt = $pdo->prepare("SELECT COUNT(*) FROM orders o WHERE {$whereSql}");
@@ -2935,7 +2949,7 @@ function getStaffOrdersPage(PDO $pdo): array
     $page = min($page, max(1, (int)ceil($total / $perPage)));
     $offset = ($page - 1) * $perPage;
     $listStmt = $pdo->prepare("
-        SELECT o.id, o.order_number, o.channel, o.status, o.customer_name, o.customer_contact,
+        SELECT o.id, o.order_number, o.channel, o.status, o.customer_name, o.customer_contact, o.customer_email,
                o.payment_method, o.pos_tx_ref, o.pickup_code, o.total_eur, o.created_at
         FROM orders o
         WHERE {$whereSql}
@@ -2955,7 +2969,7 @@ function getStaffOrdersPage(PDO $pdo): array
 function getOrderDetail(PDO $pdo): array
 {
     $orderId = queryInt('order_id', 0, 1, PHP_INT_MAX);
-    $stmt = $pdo->prepare("SELECT id, order_number, channel, status, customer_name, customer_contact, payment_method, pos_tx_ref, pickup_code, total_eur, created_at FROM orders WHERE id=:id");
+    $stmt = $pdo->prepare("SELECT id, order_number, channel, status, customer_name, customer_contact, customer_email, payment_method, pos_tx_ref, pickup_code, total_eur, created_at FROM orders WHERE id=:id");
     $stmt->execute([':id' => $orderId]);
     $order = $stmt->fetch();
     if (!$order) throw new ApiException('Поръчката не е намерена.', 404);

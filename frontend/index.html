@@ -248,6 +248,8 @@
     .confirmation-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:16px 0; }
     .confirmation-total { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:15px 0; border-top:2px solid var(--border); font-size:16px; }
     .confirmation-total strong:last-child { font-size:22px; color:var(--primary); }
+    .notice-inline { padding:9px 11px; border-radius:9px; background:#eef2ff; color:#312e81; font-size:12px; line-height:1.45; margin:8px 0 12px; }
+    .notice-inline.warning { background:#fef3c7; color:#92400e; border:1px solid #fcd34d; }
     .pickup-receipt { width:min(460px,100%); text-align:center; }
     .pickup-code { font:700 38px/1.1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; letter-spacing:.18em; padding:14px 8px; margin:8px 0; background:#eef2ff; color:#312e81; border-radius:12px; user-select:all; }
     .pickup-qr { width:200px; height:200px; image-rendering:pixelated; margin:6px auto; display:block; }
@@ -476,8 +478,15 @@
             <div class="shop-cart-total"><strong>Общо</strong><strong style="font-size:21px;color:var(--primary)">{{ money(preorderCartTotal) }}</strong></div>
             <label for="customer-name">Име (по избор)</label>
             <input id="customer-name" v-model.trim="customerName" placeholder="Иван Иванов" autocomplete="name" maxlength="160" />
-            <label for="customer-contact">Телефон или имейл (по избор)</label>
-            <input id="customer-contact" v-model.trim="customerContact" placeholder="088… / email@example.com" autocomplete="email" maxlength="160" />
+            <label for="customer-phone">Телефон (по избор)</label>
+            <input id="customer-phone" v-model.trim="customerContact" placeholder="088…" autocomplete="tel" inputmode="tel" maxlength="160" />
+            <label for="customer-email">Имейл (по избор)</label>
+            <input id="customer-email" v-model.trim="customerEmail" type="email" placeholder="email@example.com" autocomplete="email" maxlength="254" />
+            <div class="notice-inline" :class="{ warning: !hasCustomerContact }" role="note">
+              <template v-if="!hasCustomerContact">Не си посочил нито имейл, нито телефон. При промяна на статуса на поръчката няма начин да бъдеш уведомен — запази номера и кода и ги проверявай на гише.</template>
+              <template v-else-if="!customerEmail.trim()">Без имейл няма да получаваш автоматични известия за промяна на статуса.</template>
+              <template v-else>Ще получиш имейл при приемане, готовност за получаване, плащане или отказ на поръчката.</template>
+            </div>
             <button class="btn btn-accent btn-lg" :disabled="!preorderActive || submitting" @click="submitOrder('preorder')">
               {{ submitting ? 'Изпращане…' : 'Потвърди резервацията' }}
             </button>
@@ -1008,6 +1017,8 @@
       <div class="muted" style="font-size:12px">QR кодът съдържа номера на поръчката (резервен вариант, ако кодът не бъде сканиран).</div>
       <div class="detail-grid" style="margin-top:12px"><div class="detail-cell" v-if="pickupReceipt.customer_name"><span>Име</span><strong>{{ pickupReceipt.customer_name }}</strong></div><div class="detail-cell"><span>Общо</span><strong>{{ money(pickupReceipt.total_eur) }}</strong></div></div>
       <p class="muted" style="font-size:12px">{{ pickupReceipt.status_text }}</p>
+      <div class="notice-inline" v-if="pickupReceipt.email">Известия за поръчката ще бъдат изпращани на {{ pickupReceipt.email }}.</div>
+      <div class="notice-inline warning" v-if="pickupReceipt.no_contact">Не си посочил имейл или телефон. При промяна на статуса на поръчката няма начин да бъдеш уведомен — запази номера и кода.</div>
       <div class="modal-actions"><button class="btn btn-accent" @click="closePickupReceipt">Готово</button></div>
     </section>
   </div>
@@ -1044,7 +1055,9 @@
         <div class="detail-cell"><span>Общо артикули</span><strong>{{ confirmationItemCount }} бр.</strong></div>
         <div class="detail-cell" v-if="confirmationChannel === 'desk'"><span>Начин на плащане</span><strong>{{ paymentLabel(deskPaymentMethod) }}</strong></div>
         <div class="detail-cell" v-if="confirmationChannel === 'preorder'"><span>Клиент</span><strong>{{ customerName || 'Не е посочено' }}</strong></div>
-        <div class="detail-cell" v-if="confirmationChannel === 'preorder'"><span>Контакт</span><strong>{{ customerContact || 'Не е посочен' }}</strong></div>
+        <div class="detail-cell" v-if="confirmationChannel === 'preorder'"><span>Телефон</span><strong>{{ customerContact || 'Не е посочен' }}</strong></div>
+        <div class="detail-cell" v-if="confirmationChannel === 'preorder'"><span>Имейл</span><strong>{{ customerEmail || 'Не е посочен' }}</strong></div>
+        <div class="notice-inline warning" style="grid-column:1/-1;margin:0" v-if="confirmationChannel === 'preorder' && !hasCustomerContact" role="note">Не е посочен нито имейл, нито телефон — при промяна на статуса няма начин клиентът да бъде уведомен.</div>
         <div class="detail-cell" v-if="confirmationChannel === 'preorder'"><span>Получаване</span><strong>На гише</strong></div>
         <div class="detail-cell" v-if="confirmationChannel === 'preorder'"><span>Плащане</span><strong>При получаване</strong></div>
       </div>
@@ -1071,7 +1084,7 @@
       <div class="modal-header"><div><h2 id="order-detail-title">Поръчка {{ orderDetail?.order?.order_number || '' }}</h2><div class="muted" style="font-size:12px">Подробности и история на плащанията</div></div><button class="btn btn-secondary" @click="closeOrderDetail" aria-label="Затвори">Затвори ×</button></div>
       <div v-if="orderDetailLoading" class="empty">Зареждане на детайлите…</div>
       <template v-else-if="orderDetail">
-        <div class="detail-grid"><div class="detail-cell"><span>Статус</span><strong><span class="status-pill" :class="'status-'+orderDetail.order.status">{{ statusLabel(orderDetail.order.status) }}</span></strong></div><div class="detail-cell"><span>Създадена</span><strong>{{ dateTime(orderDetail.order.created_at) }}</strong></div><div class="detail-cell"><span>Клиент</span><strong>{{ orderDetail.order.customer_name || '—' }}</strong></div><div class="detail-cell"><span>Контакт</span><strong>{{ orderDetail.order.customer_contact || '—' }}</strong></div><div class="detail-cell" v-if="orderDetail.order.pickup_code"><span>Код за получаване</span><strong><code>{{ orderDetail.order.pickup_code }}</code></strong></div><div class="detail-cell"><span>Канал</span><strong>{{ channelLabel(orderDetail.order.channel) }}</strong></div><div class="detail-cell"><span>Общо</span><strong>{{ money(orderDetail.order.total_eur) }}</strong></div></div>
+        <div class="detail-grid"><div class="detail-cell"><span>Статус</span><strong><span class="status-pill" :class="'status-'+orderDetail.order.status">{{ statusLabel(orderDetail.order.status) }}</span></strong></div><div class="detail-cell"><span>Създадена</span><strong>{{ dateTime(orderDetail.order.created_at) }}</strong></div><div class="detail-cell"><span>Клиент</span><strong>{{ orderDetail.order.customer_name || '—' }}</strong></div><div class="detail-cell"><span>Контакт</span><strong>{{ orderDetail.order.customer_contact || '—' }}</strong></div><div class="detail-cell" v-if="orderDetail.order.customer_email"><span>Имейл</span><strong>{{ orderDetail.order.customer_email }}</strong></div><div class="detail-cell" v-if="orderDetail.order.pickup_code"><span>Код за получаване</span><strong><code>{{ orderDetail.order.pickup_code }}</code></strong></div><div class="detail-cell"><span>Канал</span><strong>{{ channelLabel(orderDetail.order.channel) }}</strong></div><div class="detail-cell"><span>Общо</span><strong>{{ money(orderDetail.order.total_eur) }}</strong></div></div>
         <h3>Артикули</h3><div class="table-wrap"><table style="min-width:560px"><thead><tr><th>Артикул</th><th>SKU</th><th>Количество</th><th>Осигурени</th><th>Ед. цена</th><th>Общо</th></tr></thead><tbody><tr v-for="item in orderDetail.order.items" :key="item.id"><td><div class="order-detail-product"><img class="order-detail-thumb" :src="item.image_url || 'https://placehold.co/96x112?text=Product'" :alt="item.product_name" @error="$event.target.src='https://placehold.co/96x112?text=Product'" /><div class="order-detail-product-copy"><strong>{{ item.product_name }}</strong><div class="muted" style="font-size:11px">{{ item.variant_label }}</div></div></div></td><td><code>{{ item.sku }}</code></td><td>{{ item.quantity }}</td><td>{{ item.reserved_quantity }}<span v-if="item.backordered_quantity>0" class="text-warning"> (чакат {{ item.backordered_quantity }})</span></td><td>{{ money(item.unit_price_eur) }}</td><td><strong>{{ money(item.unit_price_eur*item.quantity) }}</strong></td></tr></tbody></table></div>
         <h3 style="margin-top:22px">Платежна история</h3><div v-if="orderDetail.payments.length===0" class="empty">Няма записани платежни опити.</div><div v-else class="table-wrap"><table style="min-width:560px"><thead><tr><th>Дата</th><th>Метод</th><th>Сума</th><th>Статус</th><th>Референция / бележка</th></tr></thead><tbody><tr v-for="payment in orderDetail.payments" :key="payment.id"><td>{{ dateTime(payment.created_at) }}</td><td>{{ paymentLabel(payment.payment_method) }}<div class="muted" style="font-size:11px">{{ providerLabel(payment.provider) }}</div></td><td>{{ money(payment.amount_eur) }}</td><td><span class="status-pill" :class="'payment-'+payment.status">{{ paymentStatusLabel(payment.status) }}</span><div v-if="payment.fiscal_print_result" class="muted" style="font-size:11px">{{ payment.fiscal_print_result }}</div></td><td><code v-if="payment.transaction_ref">{{ payment.transaction_ref }}</code><span v-else class="muted">—</span><div v-if="payment.error_message" class="muted" style="font-size:11px">{{ payment.error_message }}</div><div v-if="payment.resolution_note" class="muted" style="font-size:11px">{{ payment.resolution_note }}</div></td></tr></tbody></table></div>
         <div class="modal-actions"><button class="btn btn-secondary" @click="closeOrderDetail">Затвори</button></div>
@@ -1162,6 +1175,7 @@ createApp({
       movementSearch: '',
       customerName: '',
       customerContact: '',
+      customerEmail: '',
       deskPaymentMethod: 'pos_terminal',
       submitting: false,
       savingCatalog: false,
@@ -1199,6 +1213,7 @@ createApp({
     };
   },
   computed: {
+    hasCustomerContact() { return !!(this.customerEmail.trim() || this.customerContact.trim()); },
     preorderCartTotal() { return this.cartTotal(this.preorderCart); },
     deskCartTotal() { return this.cartTotal(this.deskCart); },
     confirmationCartItems() {
@@ -1820,6 +1835,7 @@ createApp({
           request_key:this[requestKeyField],
           customer_name:this.customerName,
           customer_contact:this.customerContact,
+          customer_email:channel === 'preorder' ? this.customerEmail : '',
           payment_method:channel === 'desk' ? this.deskPaymentMethod : 'pay_later',
           items:cart.map(item => ({ variant_id:item.variant_id, quantity:item.quantity })),
         };
@@ -1832,11 +1848,13 @@ createApp({
             order_number: data.order_number,
             pickup_code: data.pickup_code,
             customer_name: this.customerName,
+            email: data.email_notifications ? this.customerEmail : '',
+            no_contact: !this.customerEmail.trim() && !this.customerContact.trim(),
             total_eur: data.total_eur,
             qr: this.qrDataUri(data.order_number),
             status_text: data.ready_for_pickup ? 'Всички артикули са осигурени. Поръчката може да бъде платена и получена на гише.' : 'Очаква бъдещо зареждане на част от артикулите. Ще бъде готова за получаване след осигуряване на всички количества.',
           };
-          this.customerName=''; this.customerContact='';
+          this.customerName=''; this.customerContact=''; this.customerEmail='';
           const readyText = data.ready_for_pickup ? ' Всички артикули са осигурени и поръчката може да бъде платена на гише.' : ` Очаква бъдещо зареждане: ${data.backordered_quantity} бр.`;
           this.showMessage(`Създадена е резервация ${data.order_number} (${this.money(data.total_eur)}).${readyText}`, 'success');
           await this.loadPublicData();

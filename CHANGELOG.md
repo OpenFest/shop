@@ -5,6 +5,9 @@
 - Each pre-order gets a random 6-digit pickup code, shown with a QR of the order number in a receipt modal after creation.
 - Staff order list, order detail and search show/accept the pickup code.
 - Upgrade: apply `database/009_stage9_pickup_code.sql` (verify with `database/verify_stage9.sql`). Old orders keep a NULL code.
+- Optional customer e-mail (separate from phone) with notifications for: reservation accepted, ready for pickup, paid, cancelled. Queued in `order_notifications` in the same transaction as the change and sent after the response; failures never affect orders. Enable with `MAIL_ENABLED=1`, `MAIL_FROM`, `MAIL_SHOP_NAME` in `.env`; retry with cron: `php tools/send_order_notifications.php`.
+- The Pre-order form, confirmation dialog and receipt warn when neither e-mail nor phone is given (status changes cannot be communicated).
+- Upgrade also requires `database/010_stage10_email_notifications.sql` (verify with `database/verify_stage10.sql`).
 - Added vendored `qrcode-generator` 2.0.4 (MIT), see `THIRD_PARTY_NOTICES.md`.
 
 ## v1.7.10
