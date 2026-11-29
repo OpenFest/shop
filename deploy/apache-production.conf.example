@@ -1,0 +1,51 @@
+# Example snippets for Apache 2.4. Adapt paths and domain before use.
+# Prefer placing these directives inside the existing HTTPS VirtualHost.
+
+# Do not expose application source, SQL, test files, archives or configuration.
+<Directory "/var/www/preorder-shop/database">
+    Require all denied
+</Directory>
+<Directory "/var/www/preorder-shop/tools">
+    Require all denied
+</Directory>
+<Directory "/var/www/preorder-shop/tests">
+    Require all denied
+</Directory>
+<Directory "/var/www/preorder-shop/docs">
+    Require all denied
+</Directory>
+<Directory "/var/www/preorder-shop/config">
+    Require all denied
+</Directory>
+<Directory "/var/www/preorder-shop/backend/config">
+    Require all denied
+</Directory>
+
+Options -Indexes
+
+# Do not permit iframe embedding.
+Header always set X-Frame-Options "DENY"
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+# HSTS must only be enabled after HTTPS is working for the complete hostname.
+Header always set Strict-Transport-Security "max-age=15552000"
+
+# Force HTTP to HTTPS in a separate port 80 VirtualHost:
+# RewriteEngine On
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+
+# Example dedicated port-80 vhost (replace the hostname):
+# <VirtualHost *:80>
+#     ServerName shop.example.com
+#     RewriteEngine On
+#     RewriteRule ^ https://shop.example.com%{REQUEST_URI} [R=301,L]
+# </VirtualHost>
+
+# Internal staff URL (add inside the existing HTTPS VirtualHost):
+# RewriteEngine On
+# RewriteRule ^/backbone/?$ /frontend/index.html [END]
+# The browser keeps /backbone in the address bar. See
+# deploy/apache-backbone-route.conf.example for the complete instructions.

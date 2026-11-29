@@ -1,0 +1,9 @@
+# Package contents — v1.7.10 full project
+
+Complete Pre-order & Desk Platform with public storefront, private `/backbone` staff entry, Vue frontend, local Code 128-B SVG renderer optimized for screen scanning, cashier keyboard-wedge scan-to-cart behaviour, admin-controlled barcode visibility, PHP API, JSON-RPC myPOS integration, protected `.env` loader/template, SQL migrations 001–008 and verification scripts, Apache deployment examples, staff/backup/restore/health tools, product upload protections, documentation and regression/acceptance tests.
+
+Stage 8.10 removes the informational FIFO/backorder banner and the visible-product-count/filter-status row from the customer-facing storefront. The catalogue now starts level with the sticky cart. Search, category filtering and all store/business behaviour are unchanged. No database migration is required.
+
+The source archive contains Vue 3.5.13. Existing deployments upgraded manually to Vue 3.5.46 must preserve `frontend/vendor/vue/3.5.46/` and its `index.html` script reference, as documented in README.
+
+Intentionally excluded: the real `/etc/preorder-shop/.env`, database backups/data and uploaded product photos.

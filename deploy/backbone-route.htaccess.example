@@ -1,0 +1,6 @@
+# Alternative when DocumentRoot/.htaccess is enabled with AllowOverride FileInfo.
+# Copy these lines into the existing .htaccess at the project DocumentRoot.
+RewriteEngine On
+RewriteRule ^backbone/?$ frontend/index.html [END]
+
+# Keep backend/api.php authorization enabled. This rewrite only selects the UI.

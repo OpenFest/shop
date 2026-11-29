@@ -1,0 +1,6 @@
+.idea/
+uploads/products/*
+!uploads/products/.htaccess
+!uploads/products/index.html
+.env
+*.log

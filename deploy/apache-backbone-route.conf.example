@@ -1,0 +1,15 @@
+# Apache 2.4: add these directives INSIDE the existing HTTPS VirtualHost.
+# This internally serves the staff SPA at /backbone while keeping that URL
+# in the browser address bar. It does not redirect visitors to /frontend/.
+#
+# Requirements:
+#   - mod_rewrite enabled: sudo a2enmod rewrite
+#   - frontend/index.html exists below the VirtualHost DocumentRoot
+#   - update the base href in frontend/index.html if the frontend directory
+#     is mounted at a path other than /frontend/
+
+RewriteEngine On
+RewriteRule ^/backbone/?$ /frontend/index.html [END]
+
+# No public navigation link points to /backbone. Authentication and role checks
+# remain enforced by backend/api.php; the route itself is NOT an access control.

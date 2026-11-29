@@ -1,0 +1,14 @@
+'use strict';
+const assert = require('node:assert/strict');
+const KeyboardWedge = require('../frontend/js/keyboard_wedge.js');
+assert.equal(KeyboardWedge.character({key:'H',code:'KeyH'}), 'H');
+assert.equal(KeyboardWedge.character({key:'h',code:'KeyH'}), 'h');
+assert.equal(KeyboardWedge.character({key:'н',code:'KeyH',shiftKey:true,getModifierState:()=>false}), 'H');
+assert.equal(KeyboardWedge.character({key:'д',code:'KeyD',shiftKey:true,getModifierState:()=>false}), 'D');
+assert.equal(KeyboardWedge.character({key:'1',code:'Digit1'}), '1');
+assert.equal(KeyboardWedge.character({key:'-',code:'Minus'}), '-');
+assert.equal(KeyboardWedge.character({key:'_',code:'Minus',shiftKey:true}), '_');
+assert.equal(KeyboardWedge.character({key:'1',code:'Numpad1'}), '1');
+assert.equal(KeyboardWedge.character({key:'?',code:'Slash',shiftKey:true}), '?');
+assert.equal(KeyboardWedge.character({key:'ж',code:'Unidentified'}), '');
+console.log('Keyboard-wedge normalization tests: 10 checks passed');

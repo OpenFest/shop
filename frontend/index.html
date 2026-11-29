@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="app-version" content="1.7.10" />
+  <base href="/frontend/" />
+  <title>Магазин — Pre-order & Гише v1.7.10</title>
+  <script src="./vendor/vue/3.5.13/vue.global.prod.js"></script>
+  <script src="./js/code128.js"></script>
+  <script src="./js/keyboard_wedge.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #fff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --accent: #0d9488;
+      --danger: #e11d48;
+      --amber: #d97706;
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --red-bg: #ffe4e6;
+      --red-text: #9f1239;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 20px 24px; min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top left, rgba(79,70,229,.08), transparent 36%),
+                  radial-gradient(circle at top right, rgba(13,148,136,.08), transparent 34%), var(--bg);
+    }
+    .container { width: 100%; max-width: 1600px; margin: 0 auto; }
+    .topbar, .subtabs-bar, .card, .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(15,23,42,.04);
+    }
+    .topbar {
+      display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between; align-items:center;
+      padding:16px 22px; margin-bottom:20px;
+      background: linear-gradient(135deg,#fff 0%,#f8faff 100%);
+    }
+    .brand { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .brand-title {
+      font-size:18px; font-weight:800; letter-spacing:-.02em;
+      background:linear-gradient(135deg,var(--primary),var(--accent));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+    .tabs, .subtabs { display:flex; flex-wrap:wrap; gap:8px; }
+    .tabs { background:#eef2ff; padding:5px; border-radius:12px; }
+    .tab-btn, .subtab-btn, .btn {
+      border:0; border-radius:10px; cursor:pointer; font-weight:700;
+      transition:all .16s ease; font-family:inherit;
+    }
+    .tab-btn { background:transparent; color:#334155; padding:9px 16px; font-size:14px; }
+    .tab-btn:hover { color:var(--primary); background:rgba(255,255,255,.7); }
+    .tab-btn.active { color:#fff; background:linear-gradient(135deg,var(--primary),#6366f1); box-shadow:0 4px 12px rgba(79,70,229,.24); }
+    .subtabs-bar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding:10px 14px; margin-bottom:18px; }
+    .module-nav-bar { align-items:center; }
+    .module-nav { flex:1; min-width:0; }
+    .module-user-tools { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .keyboard-shortcut-hint { display:inline-flex; align-items:center; padding:5px 9px; border:1px solid var(--border); border-radius:8px; background:var(--surface-soft); color:var(--muted); font-size:12px; font-weight:700; white-space:nowrap; }
+    .module-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin:2px 2px 16px; }
+    .module-heading h2 { margin:0 0 4px; font-size:22px; letter-spacing:-.02em; }
+    .module-heading p { margin:0; color:var(--muted); font-size:13px; }
+    .management-card { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:18px; }
+    .management-barcode-toggle { margin:0; white-space:nowrap; }
+    .settings-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .settings-list > div { display:flex; flex-direction:column; gap:4px; padding:12px; border:1px solid var(--border); border-radius:11px; background:var(--surface-soft); }
+    .settings-list span { color:var(--muted); font-size:12px; line-height:1.45; }
+    .audit-meta { color:var(--muted); font-size:11px; line-height:1.45; }
+    .audit-details { max-width:360px; white-space:normal; overflow-wrap:anywhere; color:var(--muted); font-size:12px; }
+    .staff-user-row { display:grid; grid-template-columns:minmax(150px,1.4fr) minmax(110px,.8fr) minmax(120px,1fr) auto; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid var(--border); }
+    .staff-user-row:last-child { border-bottom:0; }
+    @media (max-width:760px) { .staff-user-row { grid-template-columns:1fr; } }
+
+    @media (max-width:760px) { .module-nav-bar { align-items:stretch; } .module-user-tools { width:100%; justify-content:space-between; } .keyboard-shortcut-hint { display:none; } .module-heading h2 { font-size:20px; } .settings-list { grid-template-columns:1fr; } }
+    .subtab-btn { padding:8px 16px; background:#f8fafc; border:1px solid transparent; color:#334155; font-size:14px; }
+    .subtab-btn:hover { color:var(--primary); background:#eef2ff; }
+    .subtab-btn.active { color:#fff; background:linear-gradient(135deg,var(--accent),#10b981); box-shadow:0 4px 12px rgba(13,148,136,.2); }
+    .grid { display:grid; grid-template-columns:minmax(0,2.2fr) minmax(320px,1fr); gap:20px; align-items:start; }
+    .two-col { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-items:start; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:18px; }
+    .card { padding:20px; margin-bottom:18px; min-width:0; }
+    .card h2,.card h3 { margin-top:0; letter-spacing:-.015em; }
+    .kpi-card { padding:16px 18px; }
+    .kpi-label { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin-bottom:6px; }
+    .kpi-value { font-size:24px; font-weight:800; letter-spacing:-.02em; overflow-wrap:anywhere; }
+    .kpi-value.paid { color:var(--accent); } .kpi-value.total { color:var(--primary); } .kpi-value.pending { color:var(--amber); }
+    .kpi-sub { margin-top:6px; color:var(--muted); font-size:12px; line-height:1.5; }
+    .product { display:flex; gap:16px; border-bottom:1px solid var(--border); padding-bottom:16px; margin-bottom:16px; }
+    .product:last-child { border-bottom:0; margin-bottom:0; padding-bottom:0; }
+    .product img { width:116px; height:88px; object-fit:cover; border-radius:12px; background:#e2e8f0; border:1px solid var(--border); flex-shrink:0; }
+    .product-main { flex:1; min-width:0; }
+    .variant-row {
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;
+      background:var(--surface-soft); border:1px solid var(--border); padding:10px 14px;
+      border-radius:12px; margin-top:10px;
+    }
+    .price-pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#eef2ff; color:var(--primary); font-weight:800; font-size:13px; white-space:nowrap; }
+    .btn { padding:8px 14px; font-size:13px; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+    .btn:active:not(:disabled) { transform:scale(.98); }
+    .btn:disabled { opacity:.42; cursor:not-allowed; box-shadow:none; }
+    .btn-primary { background:linear-gradient(135deg,var(--primary),#6366f1); color:#fff; box-shadow:0 3px 10px rgba(79,70,229,.2); }
+    .btn-accent { background:linear-gradient(135deg,var(--accent),#10b981); color:#fff; box-shadow:0 3px 10px rgba(13,148,136,.2); }
+    .btn-secondary { background:#f1f5f9; color:#1e293b; border:1px solid #cbd5e1; }
+    .btn-danger { background:linear-gradient(135deg,var(--danger),#f43f5e); color:#fff; }
+    .btn-pos { background:#fef3c7; color:#92400e; border:1px solid #fcd34d; }
+    .btn-sm { padding:5px 10px; font-size:12px; border-radius:8px; }
+    .btn-lg { width:100%; padding:11px 16px; font-size:14px; border-radius:12px; }
+    input,select,textarea { width:100%; max-width:100%; padding:9px 12px; border:1px solid #cbd5e1; background:#fff; color:var(--text); border-radius:10px; margin-top:6px; margin-bottom:12px; font-size:14px; font-family:inherit; }
+    input:focus,select:focus,textarea:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(79,70,229,.14); }
+    textarea { display:block; min-height:128px; resize:vertical; line-height:1.55; white-space:pre-wrap; }
+    label { display:block; font-size:13px; font-weight:700; }
+    .checkbox-line { display:flex; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .checkbox-line { display:flex; align-items:center; gap:8px; margin-bottom:14px; cursor:pointer; }
+    .checkbox-line input { width:auto; margin:0; }
+    .badge,.status-pill { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap; }
+    .badge.on { background:var(--green-bg); color:var(--green-text); }
+    .badge.off { background:var(--red-bg); color:var(--red-text); }
+    .status-pill { text-transform:uppercase; letter-spacing:.03em; }
+    .status-paid { background:var(--green-bg); color:var(--green-text); }
+    .status-pending { background:var(--amber-bg); color:var(--amber-text); }
+    .status-cancelled { background:var(--red-bg); color:var(--red-text); }
+    .status-fulfilled { background:#dbeafe; color:var(--green-text); }
+    .payment-approved { background:var(--green-bg); color:var(--green-text); }
+    .payment-declined,.payment-failed { background:var(--red-bg); color:var(--red-text); }
+    .payment-processing,.payment-initiated { background:var(--amber-bg); color:var(--amber-text); }
+    .payment-unknown { background:#ffedd5; color:#9a3412; }
+    .text-success { color:var(--green-text); font-weight:700; }
+    .text-warning { color:var(--amber-text); font-weight:700; }
+    .badge.ready { background:var(--green-bg); color:var(--green-text); }
+    .badge.waiting { background:var(--amber-bg); color:var(--amber-text); }
+    .stock-details { display:flex; flex-wrap:wrap; gap:6px 10px; margin-top:4px; color:var(--muted); font-size:12px; }
+    .delta-pos { color:var(--green-text); background:var(--green-bg); padding:2px 8px; border-radius:999px; font-weight:800; font-size:12px; }
+    .delta-neg { color:var(--red-text); background:var(--red-bg); padding:2px 8px; border-radius:999px; font-weight:800; font-size:12px; }
+    .notice { padding:12px 16px; border-radius:12px; margin-bottom:16px; font-size:14px; font-weight:600; border:1px solid #c7d2fe; background:linear-gradient(135deg,#eef2ff,#ecfeff); color:#1e1b4b; display:flex; justify-content:space-between; gap:12px; }
+    .notice.error { background:#fff1f2; border-color:#fecdd3; color:#9f1239; }
+    .notice.success { background:#f0fdf4; border-color:#bbf7d0; color:#166534; }
+    .notice button { border:0; background:transparent; color:inherit; cursor:pointer; font-size:18px; line-height:1; }
+    .search-bar { display:flex; gap:8px; align-items:center; margin-bottom:14px; }
+    .search-bar input { margin:0; flex:1; min-width:0; }
+    .orders-filters { display:grid; grid-template-columns:2fr 1fr 1fr 1fr auto; gap:10px; align-items:center; margin-bottom:14px; }
+    .orders-filters input,.orders-filters select { margin:0; min-width:0; }
+    .cart-line { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); }
+    .cart-line:last-child { border-bottom:0; }
+    .cart-line-main { min-width:0; flex:1; }
+    .quantity-controls { display:flex; align-items:center; gap:6px; white-space:nowrap; }
+    .quantity-controls button { width:27px; height:27px; border-radius:8px; border:1px solid var(--border); background:#f8fafc; cursor:pointer; font-weight:800; }
+    .table-wrap { width:100%; overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:13px; min-width:760px; }
+    th { text-align:left; padding:10px 8px; border-bottom:2px solid var(--border); color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.04em; }
+    td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--border); vertical-align:top; }
+    .order-items-list { margin:6px 0 0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:6px; }
+    .order-item-chip { display:inline-flex; align-items:center; gap:5px; background:var(--surface-soft); border:1px solid var(--border); border-radius:8px; padding:3px 8px; font-size:11px; color:var(--text); }
+    .order-item-chip code { color:var(--muted); font-size:10px; }
+    .muted { color:var(--muted); }
+    .empty { color:var(--muted); padding:12px 0; }
+    .login-wrap { max-width:460px; margin:36px auto; }
+    .login-wrap .card { padding:26px; }
+    .inline-summary { color:var(--muted); font-size:13px; }
+    .inline-summary strong { color:var(--accent); }
+    .section-heading { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px; }
+    .section-heading h3 { margin:0; }
+    .role-label { font-size:12px; color:var(--muted); }
+    .footer-note { color:var(--muted); font-size:11px; margin-top:10px; }
+    .filter-grid { display:grid; grid-template-columns:minmax(220px,2fr) repeat(4,minmax(130px,1fr)) auto; gap:9px; align-items:end; margin-bottom:12px; }
+    .filter-grid.payment-filters { grid-template-columns:minmax(200px,2fr) repeat(2,minmax(130px,1fr)) repeat(2,minmax(135px,1fr)) auto; }
+    .filter-grid.movement-filters { grid-template-columns:minmax(220px,2fr) repeat(2,minmax(135px,1fr)) auto; }
+    .filter-grid label { display:block; }
+    .filter-grid input,.filter-grid select { margin:5px 0 0; min-width:0; }
+    .pager { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; border-top:1px solid var(--border); padding-top:12px; margin-top:12px; }
+    .pager-controls { display:flex; align-items:center; gap:7px; }
+    .pager button { min-width:36px; }
+    .quick-tools { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .search-hint { color:var(--muted); font-size:11px; white-space:nowrap; }
+    .report-filter { display:flex; gap:10px; align-items:end; flex-wrap:wrap; }
+    .report-filter > div { min-width:150px; flex:1; }
+    .report-filter input { margin-bottom:0; }
+    .report-grid { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr); gap:18px; }
+    .chart-row { display:grid; grid-template-columns:82px minmax(80px,1fr) 94px; align-items:center; gap:10px; margin:9px 0; font-size:12px; }
+    .chart-track { height:12px; background:#eef2f7; border-radius:999px; overflow:hidden; }
+    .chart-bar { height:100%; background:linear-gradient(90deg,var(--primary),var(--accent)); border-radius:999px; min-width:2px; }
+    .top-product-row { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:9px 0; border-bottom:1px solid var(--border); }
+    .top-product-row:last-child { border-bottom:0; }
+    .modal-backdrop { position:fixed; inset:0; z-index:1000; background:rgba(15,23,42,.48); display:flex; justify-content:center; align-items:flex-start; padding:28px 14px; overflow-y:auto; }
+    .modal-card { width:min(900px,100%); background:#fff; border:1px solid var(--border); border-radius:18px; box-shadow:0 24px 70px rgba(15,23,42,.24); padding:22px; }
+    .modal-header { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:16px; }
+    .modal-header h2 { margin:0 0 4px; }
+    .detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
+    .detail-cell { padding:11px 13px; border:1px solid var(--border); border-radius:11px; background:var(--surface-soft); min-width:0; }
+    .detail-cell span { display:block; color:var(--muted); font-size:11px; margin-bottom:4px; }
+    .detail-cell strong { overflow-wrap:anywhere; }
+    .table-action { display:flex; gap:5px; flex-wrap:wrap; }
+    .orders-table { min-width:1080px; }
+    .orders-table th:nth-last-child(2), .orders-table td:nth-last-child(2) { width:116px; min-width:116px; }
+    .orders-table th:last-child, .orders-table td:last-child { width:104px; min-width:104px; }
+    .order-action-stack { display:flex; flex-direction:column; align-items:stretch; gap:6px; min-width:92px; }
+    .order-action-stack .btn { width:100%; justify-content:center; min-height:30px; white-space:nowrap; }
+    .order-action-note { display:block; color:var(--muted); font-size:11px; line-height:1.35; }
+    .link-button { border:0; padding:0; background:transparent; color:var(--primary); font:inherit; font-weight:750; cursor:pointer; text-decoration:underline; text-underline-offset:2px; }
+    .link-button:hover { color:var(--primary-hover); }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid rgba(79,70,229,.25); outline-offset:2px; }
+    .desk-cart-summary { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+    /* Stage 8.5: keep the desk cart visible while scrolling the product list. */
+    .desk-cart-sticky { position:sticky; top:14px; align-self:start; }
+
+    /* Stage 8.1: compact product thumbnails in the desk workflow and order review */
+    .desk-product-heading { display:flex; align-items:center; gap:11px; margin-bottom:8px; min-width:0; }
+    .desk-product-thumb { width:54px; height:54px; flex:0 0 54px; object-fit:contain; object-position:center; background:#fff; border:0; border-radius:9px; }
+    .desk-product-heading strong { min-width:0; overflow-wrap:anywhere; }
+    .desk-cart-line { display:flex; align-items:center; gap:10px; }
+    .desk-cart-thumb { width:46px; height:52px; flex:0 0 46px; object-fit:contain; object-position:center; background:#fff; border:0; border-radius:7px; }
+    .desk-cart-line .cart-line-main { min-width:0; flex:1; }
+    /* Stage 8.8: display Code 128 with integer-pixel modules for screen scanners. */
+    .desk-variant-row { display:grid; grid-template-columns:minmax(180px,.8fr) minmax(var(--barcode-required-width,484px),2.4fr) auto; align-items:center; gap:10px; }
+    .desk-variant-row.desk-variant-row-no-barcode { grid-template-columns:minmax(180px,1fr) auto; }
+    .desk-variant-info { min-width:0; }
+    .desk-barcode-wrap { width:100%; height:42px; min-width:0; display:flex; align-items:center; justify-content:center; padding:1px 6px; overflow:hidden; background:#fff; border-radius:6px; }
+    .desk-variant-barcode { display:block; width:auto; height:42px; max-width:none; flex:0 0 auto; object-fit:fill; }
+    .desk-barcode-unavailable { color:var(--muted); font-size:10px; text-align:center; line-height:1.2; }
+    .desk-variant-actions { display:flex; gap:6px; align-items:center; justify-content:flex-end; flex-wrap:wrap; }
+    .order-detail-product { display:flex; align-items:center; gap:10px; min-width:190px; }
+    .order-detail-thumb { width:52px; height:56px; flex:0 0 52px; object-fit:contain; object-position:center; background:#fff; border:0; border-radius:8px; }
+    .order-detail-product-copy { min-width:0; }
+    .order-detail-product-copy strong { display:block; overflow-wrap:anywhere; }
+    .confirmation-modal { width:min(760px,100%); }
+    .confirmation-intro { color:var(--muted); font-size:13px; line-height:1.5; margin:0 0 16px; }
+    .confirmation-items { border-top:1px solid var(--border); }
+    .confirmation-item { display:grid; grid-template-columns:58px minmax(0,1fr) auto; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); }
+    .confirmation-item-image { width:58px; height:64px; object-fit:contain; object-position:center; background:#fff; border:0; border-radius:8px; }
+    .confirmation-item-main { min-width:0; }
+    .confirmation-item-name { font-weight:750; line-height:1.35; overflow-wrap:anywhere; }
+    .confirmation-item-meta { color:var(--muted); font-size:11px; margin-top:4px; line-height:1.45; }
+    .confirmation-item-note { color:var(--amber-text); font-size:11px; margin-top:4px; }
+    .confirmation-item-total { font-weight:800; white-space:nowrap; text-align:right; }
+    .confirmation-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:16px 0; }
+    .confirmation-total { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:15px 0; border-top:2px solid var(--border); font-size:16px; }
+    .confirmation-total strong:last-child { font-size:22px; color:var(--primary); }
+    .confirmation-notice { padding:11px 13px; border-radius:10px; background:#eef2ff; color:#312e81; font-size:12px; line-height:1.5; margin:12px 0; }
+    .confirmation-actions { display:flex; justify-content:flex-end; gap:9px; flex-wrap:wrap; margin-top:18px; }
+    @media(max-width:1200px) {
+      .desk-variant-row { grid-template-columns:minmax(0,1fr) auto; gap:8px 10px; }
+      .desk-variant-row.desk-variant-row-no-barcode { grid-template-columns:minmax(0,1fr) auto; }
+      .desk-variant-info { grid-column:1; grid-row:1; }
+      .desk-barcode-wrap { grid-column:1 / -1; grid-row:2; height:42px; justify-content:center; overflow-x:auto; overflow-y:hidden; }
+      .desk-variant-actions { grid-column:2; grid-row:1; }
+      .desk-variant-row-no-barcode .desk-variant-actions { grid-column:2; grid-row:1; }
+    }
+    @media(max-width:640px) {
+      .desk-variant-row { grid-template-columns:minmax(0,1fr); gap:8px; }
+      .desk-variant-row.desk-variant-row-no-barcode { grid-template-columns:minmax(0,1fr); }
+      .desk-variant-info { grid-column:1; grid-row:1; }
+      .desk-barcode-wrap { grid-column:1; grid-row:2; height:42px; justify-content:flex-start; overflow-x:auto; overflow-y:hidden; }
+      .desk-variant-actions { grid-column:1; grid-row:3; justify-content:flex-start; }
+      .desk-variant-row-no-barcode .desk-variant-actions { grid-column:1; grid-row:2; }
+      .desk-product-thumb { width:46px; height:46px; flex-basis:46px; }
+      .desk-cart-thumb { width:40px; height:46px; flex-basis:40px; }
+      .confirmation-item { grid-template-columns:48px minmax(0,1fr); gap:9px; }
+      .confirmation-item-image { width:48px; height:54px; }
+      .confirmation-item-total { grid-column:2; text-align:left; margin-top:-3px; }
+      .confirmation-summary { grid-template-columns:1fr; }
+      .confirmation-actions { flex-direction:column-reverse; }
+      .confirmation-actions .btn { width:100%; }
+    }
+
+    @media (max-width:1100px) { .filter-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .filter-grid.payment-filters { grid-template-columns:repeat(3,minmax(0,1fr)); } .filter-grid.movement-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:880px) { .report-grid { grid-template-columns:1fr; } }
+    @media (max-width:640px) { .filter-grid,.filter-grid.payment-filters,.filter-grid.movement-filters { grid-template-columns:1fr 1fr; } .detail-grid { grid-template-columns:1fr; } .modal-card { padding:16px; } .chart-row { grid-template-columns:64px minmax(50px,1fr) 82px; gap:6px; } }
+    @media (max-width:1100px) { .orders-filters { grid-template-columns:1fr 1fr; } }
+    @media (max-width:980px) { .kpi-grid { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:880px) { .grid,.two-col,.form-row { grid-template-columns:1fr; } .desk-cart-sticky { position:static; } }
+    @media (max-width:640px) { body { padding:12px; } .topbar { padding:14px; } .grid { gap:12px; } .card { padding:15px; } .product { gap:10px; } .product img { width:84px; height:76px; } .kpi-grid { grid-template-columns:1fr 1fr; } .orders-filters { grid-template-columns:1fr; } .cart-line { align-items:flex-start; flex-wrap:wrap; } }
+    @media (max-width:420px) { .kpi-grid { grid-template-columns:1fr; } .tab-btn { padding:8px 10px; font-size:12px; } }
+
+    /* Stage 7: customer-facing online shop and product editor */
+    .shop-page { display:flex; flex-direction:column; gap:18px; }
+    .shop-hero { padding:22px 24px; border:1px solid var(--border); border-radius:18px; background:linear-gradient(135deg,#fff 0%,#f8faff 68%,#effcf9 100%); box-shadow:0 8px 26px rgba(15,23,42,.05); }
+    .shop-hero-top { display:flex; justify-content:space-between; align-items:flex-start; gap:18px; flex-wrap:wrap; }
+    .shop-hero h1 { margin:0 0 6px; font-size:clamp(24px,3vw,34px); letter-spacing:-.035em; }
+    .shop-hero p { margin:0; color:var(--muted); max-width:720px; line-height:1.55; }
+    .shop-tools { display:grid; grid-template-columns:minmax(220px,1fr) minmax(170px,240px); gap:10px; margin-top:18px; }
+    .shop-tools input,.shop-tools select { margin:0; background:#fff; }
+    .shop-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(310px,360px); gap:20px; align-items:start; }
+    .shop-catalog { min-width:0; }
+    .shop-product-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+    .shop-product-card { min-width:0; display:flex; flex-direction:column; overflow:hidden; background:#fff; border:1px solid var(--border); border-radius:16px; box-shadow:0 5px 18px rgba(15,23,42,.04); transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease; }
+    .shop-product-card:hover { transform:translateY(-2px); border-color:#c7d2fe; box-shadow:0 12px 26px rgba(15,23,42,.09); }
+    .shop-product-image { position:relative; display:block; width:100%; aspect-ratio:1/1; padding:8px; border:0; background:#fff; cursor:pointer; overflow:hidden; }
+    .shop-product-image img { width:100%; height:100%; object-fit:contain; object-position:center; display:block; background:#fff; transition:none; }
+    .shop-product-card:hover .shop-product-image img { transform:none; }
+    .shop-card-badges { position:absolute; top:10px; left:10px; right:10px; display:flex; flex-wrap:wrap; gap:6px; pointer-events:none; }
+    .shop-card-body { display:flex; flex-direction:column; flex:1; padding:14px; }
+    .shop-card-category { color:var(--muted); text-transform:uppercase; letter-spacing:.06em; font-size:10px; font-weight:800; margin-bottom:5px; }
+    .shop-card-body h3 { margin:0 0 7px; font-size:16px; line-height:1.3; }
+    .shop-card-description { color:var(--muted); font-size:12px; line-height:1.5; min-height:36px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .shop-card-bottom { display:flex; align-items:flex-end; justify-content:space-between; gap:8px; margin-top:auto; padding-top:14px; }
+    .shop-card-price-label { color:var(--muted); font-size:10px; }
+    .shop-card-price { font-size:18px; font-weight:850; color:var(--primary); white-space:nowrap; }
+    .shop-card-variants { color:var(--muted); font-size:11px; margin-top:4px; }
+    .shop-cart { position:sticky; top:14px; }
+    .shop-cart .card { margin-bottom:0; }
+    .shop-cart-empty { padding:18px 0; color:var(--muted); text-align:center; }
+    .shop-cart-item { display:grid; grid-template-columns:48px minmax(0,1fr); gap:10px; padding:11px 0; border-bottom:1px solid var(--border); }
+    .shop-cart-item img { width:48px; height:56px; object-fit:contain; object-position:center; border-radius:8px; background:#fff; padding:2px; }
+    .shop-cart-item-main { min-width:0; }
+    .shop-cart-item-title { font-size:12px; font-weight:750; line-height:1.35; }
+    .shop-cart-item-meta { color:var(--muted); font-size:10px; margin-top:3px; }
+    .shop-cart-item-actions { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px 12px; margin-top:8px; }
+    .shop-cart-item-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-width:0; }
+    .shop-cart-quantity { display:inline-flex; align-items:center; gap:7px; }
+    .shop-cart-quantity button { display:inline-flex; align-items:center; justify-content:center; flex:0 0 30px; width:30px; height:30px; padding:0; border:1px solid var(--border); border-radius:8px; background:#f8fafc; color:var(--text); cursor:pointer; font:inherit; font-size:15px; font-weight:800; }
+    .shop-cart-quantity button:hover { border-color:#a5b4fc; background:#eef2ff; }
+    .shop-cart-remove { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:30px; padding:5px 9px; border:1px solid #fecdd3; border-radius:8px; background:#fff1f2; color:#be123c; cursor:pointer; font-family:inherit; font-size:11px; font-weight:750; line-height:1.2; white-space:nowrap; }
+    .shop-cart-remove:hover { background:#ffe4e6; border-color:#fda4af; }
+    .shop-cart-remove svg { width:13px; height:13px; flex:0 0 auto; }
+    .quantity-controls button.quantity-remove { width:32px; height:32px; color:#be123c; border-color:#fecdd3; background:#fff1f2; font-size:17px; }
+    .quantity-controls button.quantity-remove:hover { background:#ffe4e6; border-color:#fda4af; }
+    .shop-cart-total { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; border-top:1px solid var(--border); margin-top:10px; }
+    .shop-modal { width:min(1040px,100%); padding:0; overflow:hidden; }
+    .shop-modal-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); }
+    .shop-gallery { padding:20px; background:#fff; min-width:0; }
+    .shop-gallery-main { width:100%; aspect-ratio:1/1; border-radius:14px; overflow:hidden; background:#fff; }
+    .shop-gallery-main img { width:100%; height:100%; object-fit:contain; object-position:center; display:block; background:#fff; }
+    .shop-gallery-thumbs { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .shop-gallery-thumb { width:66px; height:66px; padding:3px; overflow:hidden; border:1px solid var(--border); border-radius:9px; background:#fff; cursor:pointer; }
+    .shop-gallery-thumb.active { border:2px solid var(--primary); padding:2px; }
+    .shop-gallery-thumb img { width:100%; height:100%; object-fit:contain; background:#fff; }
+    .shop-detail-content { padding:24px; min-width:0; }
+    .shop-detail-content h2 { font-size:25px; line-height:1.2; margin:5px 0 10px; }
+    .shop-detail-description { color:#475569; font-size:14px; line-height:1.65; white-space:pre-line; }
+    .shop-variant-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:8px 0 15px; }
+    .shop-variant-option { display:flex; flex-direction:column; gap:4px; text-align:left; border:1px solid var(--border); border-radius:10px; padding:10px; background:#fff; cursor:pointer; min-width:0; }
+    .shop-variant-option.active { border-color:var(--primary); box-shadow:0 0 0 2px rgba(79,70,229,.1); background:#f8faff; }
+    .shop-variant-option:disabled { opacity:.45; cursor:not-allowed; }
+    .shop-variant-option small { color:var(--muted); font-size:10px; }
+    .shop-detail-buy { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; padding-top:16px; border-top:1px solid var(--border); }
+    .shop-qty-control { display:flex; gap:9px; align-items:center; }
+    .shop-qty-control button { width:34px; height:34px; border:1px solid var(--border); border-radius:9px; background:#f8fafc; font-weight:800; cursor:pointer; }
+    .catalog-toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+    .catalog-toolbar input { flex:1; min-width:220px; margin:0; }
+    .catalog-product-row { display:grid; grid-template-columns:66px minmax(0,1fr) auto; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid var(--border); }
+    .catalog-product-row:last-child { border-bottom:0; }
+    .catalog-product-row img { width:66px; height:66px; object-fit:cover; border-radius:10px; background:#f1f5f9; }
+    .catalog-product-meta { font-size:11px; color:var(--muted); line-height:1.5; }
+    .catalog-product-actions { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+    .product-editor-modal { width:min(980px,100%); }
+    .product-editor-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .product-editor-grid .full { grid-column:1/-1; }
+    .product-image-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(135px,1fr)); gap:10px; }
+    .product-image-item { border:1px solid var(--border); border-radius:11px; overflow:hidden; background:#fff; min-width:0; }
+    .product-image-item img { width:100%; aspect-ratio:4/3; object-fit:cover; display:block; background:#f1f5f9; }
+    .product-image-caption { padding:8px; display:flex; flex-direction:column; gap:7px; }
+    .product-image-actions { display:flex; gap:5px; flex-wrap:wrap; }
+    .variant-manage-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); }
+    .variant-manage-row:last-child { border-bottom:0; }
+    .product-editor-section { border-top:1px solid var(--border); padding-top:16px; margin-top:16px; }
+    .product-editor-section h3 { margin:0 0 10px; }
+    .catalog-inactive { opacity:.65; }
+    @media(max-width:1180px) { .shop-product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:980px) { .shop-layout { grid-template-columns:minmax(0,1fr) 300px; } .shop-modal-grid { grid-template-columns:1fr 1fr; } }
+    @media(max-width:760px) { .shop-layout { grid-template-columns:1fr; } .shop-cart { position:static; } .shop-product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .shop-modal-grid { grid-template-columns:1fr; } .shop-gallery { padding:14px; } .shop-gallery-main { aspect-ratio:16/10; } .shop-detail-content { padding:18px; } }
+    @media(max-width:520px) { .shop-hero { padding:17px; } .shop-tools { grid-template-columns:1fr; } .shop-product-grid { grid-template-columns:1fr 1fr; gap:9px; } .shop-product-image { padding:5px; } .shop-card-body { padding:10px; } .shop-card-body h3 { font-size:13px; } .shop-card-description { font-size:11px; min-height:32px; } .shop-card-price { font-size:15px; } .shop-card-bottom .btn { padding:7px 8px; font-size:11px; } .product-editor-grid { grid-template-columns:1fr; } .product-editor-grid .full { grid-column:auto; } .catalog-product-row { grid-template-columns:54px minmax(0,1fr); } .catalog-product-row img { width:54px; height:54px; } .catalog-product-actions { grid-column:1/-1; justify-content:flex-start; } .variant-manage-row { grid-template-columns:1fr auto; } .variant-manage-row .muted { grid-column:1/-1; } }
+
+  </style>
+</head>
+<body>
+<div id="app" class="container">
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-title">Магазин PoC</span>
+      <span v-if="!isBackboneEntry" class="badge" :class="preorderActive ? 'on' : 'off'">
+        {{ preorderActive ? '● Pre-order АКТИВЕН' : '● Pre-order СПРЯН (Само на място)' }}
+      </span>
+      <span v-else class="badge on">● Служебна система</span>
+      <span class="role-label">v{{ appVersion }}</span>
+    </div>
+  </div>
+
+  <div v-if="message" class="notice" :class="messageType" role="status" aria-live="polite">
+    <span>{{ message }}</span><button type="button" aria-label="Затвори съобщението" @click="message = ''">×</button>
+  </div>
+
+  <!-- Клиентски storefront: продуктов каталог, детайли и количка -->
+  <div v-if="mode === 'storefront'" class="shop-page">
+    <section class="shop-hero">
+      <div class="shop-hero-top">
+        <div>
+          <h1>Магазин</h1>
+          <p>Разгледай колекцията, избери размер или вариант и запази желаните артикули онлайн. Плащането и получаването са на гише.</p>
+        </div>
+        <span class="badge" :class="preorderActive ? 'on' : 'off'">{{ preorderActive ? 'Pre-order е активен' : 'Pre-order е приключил' }}</span>
+      </div>
+      <div class="shop-tools">
+        <input v-model.trim="storeSearch" aria-label="Търсене в магазина" placeholder="Търси продукт, описание или категория…" />
+        <select v-model="storeCategory" aria-label="Филтър по категория">
+          <option value="all">Всички категории</option>
+          <option v-for="category in storeCategories" :key="category" :value="category">{{ category }}</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="shop-layout">
+      <section class="shop-catalog">
+        <div v-if="loadingPublic" class="card empty">Зареждане на каталога…</div>
+        <div v-else-if="filteredStoreProducts.length===0" class="card empty">
+          {{ products.length ? 'Няма продукти, които отговарят на търсенето.' : 'В момента няма активни продукти.' }}
+        </div>
+        <div v-else class="shop-product-grid">
+          <article v-for="p in filteredStoreProducts" :key="p.id" class="shop-product-card">
+            <button type="button" class="shop-product-image" @click="openProductDetail(p)" :aria-label="'Виж детайли за '+p.name">
+              <img :src="productCover(p)" :alt="p.name" @error="$event.target.src='https://placehold.co/600x450?text=Product'" />
+              <span class="shop-card-badges">
+                <span v-if="p.is_featured" class="badge on">Препоръчано</span>
+                <span v-if="p.preorder_stock_policy==='backorder'" class="badge waiting">Pre-order / Backorder</span>
+              </span>
+            </button>
+            <div class="shop-card-body">
+              <div v-if="p.category" class="shop-card-category">{{ p.category }}</div>
+              <h3>{{ p.name }}</h3>
+              <div class="shop-card-description">{{ p.short_description || p.description || 'Разгледай подробностите и наличните варианти.' }}</div>
+              <div class="shop-card-bottom">
+                <div>
+                  <div class="shop-card-price-label">Цена от</div>
+                  <div class="shop-card-price">{{ money(startingPrice(p)) }}</div>
+                  <div class="shop-card-variants">{{ activeVariantCount(p) }} {{ activeVariantCount(p)===1 ? 'вариант' : 'варианта' }}</div>
+                </div>
+                <button type="button" class="btn btn-primary" @click="openProductDetail(p)">Избери</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <aside class="shop-cart">
+        <section class="card">
+          <div class="section-heading"><h3 style="margin:0">Твоята заявка</h3><span class="badge" :class="preorderCart.length?'on':'off'">{{ preorderCart.reduce((sum,item)=>sum+item.quantity,0) }} бр.</span></div>
+          <p class="muted" style="font-size:12px;margin:5px 0 8px">Резервираш онлайн и плащаш при получаване на гише.</p>
+          <div v-if="preorderCart.length===0" class="shop-cart-empty">Количката е празна.<br>Избери продукт от каталога.</div>
+          <div v-for="item in preorderCart" :key="item.variant_id" class="shop-cart-item">
+            <img :src="item.image_url || 'https://placehold.co/96x112?text=Product'" :alt="item.name" />
+            <div class="shop-cart-item-main">
+              <div class="shop-cart-item-title">{{ item.name }}</div>
+              <div class="shop-cart-item-meta">{{ item.label }} · {{ money(item.price_eur) }} / бр.</div>
+              <div class="shop-cart-item-actions">
+                <div class="shop-cart-item-controls">
+                  <div class="shop-cart-quantity">
+                    <button type="button" @click="changeCartQuantity('preorder',item.variant_id,-1)" aria-label="Намали количеството">−</button>
+                    <strong>{{ item.quantity }}</strong>
+                    <button type="button" @click="changeCartQuantity('preorder',item.variant_id,1)" aria-label="Увеличи количеството">+</button>
+                  </div>
+                  <button type="button" class="shop-cart-remove" @click="removeCartItem('preorder',item.variant_id)" :aria-label="'Премахни '+item.name+' от количката'" title="Премахни артикула от количката">
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 4.5h10M6 4.5V3h4v1.5m-5.5 0 .6 8.2c.04.5.45.8.95.8h3.9c.5 0 .9-.3.95-.8l.6-8.2M6.5 7v4M9.5 7v4" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Премахни
+                  </button>
+                </div>
+                <strong>{{ money(item.price_eur*item.quantity) }}</strong>
+              </div>
+            </div>
+          </div>
+          <template v-if="preorderCart.length">
+            <div class="shop-cart-total"><strong>Общо</strong><strong style="font-size:21px;color:var(--primary)">{{ money(preorderCartTotal) }}</strong></div>
+            <label for="customer-name">Име (по избор)</label>
+            <input id="customer-name" v-model.trim="customerName" placeholder="Иван Иванов" autocomplete="name" />
+            <label for="customer-contact">Телефон или имейл (по избор)</label>
+            <input id="customer-contact" v-model.trim="customerContact" placeholder="088… / email@example.com" autocomplete="email" />
+            <button class="btn btn-accent btn-lg" :disabled="!preorderActive || submitting" @click="submitOrder('preorder')">
+              {{ submitting ? 'Изпращане…' : 'Потвърди резервацията' }}
+            </button>
+            <button class="btn btn-secondary btn-lg" style="margin-top:7px" @click="clearPreorderCart">Изчисти количката</button>
+          </template>
+          <div class="footer-note">Не се изисква клиентски профил. Получаването и плащането са на гише.</div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- Детайли на продукт и избор на вариант -->
+    <div v-if="selectedProduct" class="modal-backdrop" @click.self="closeProductDetail" @keydown.esc="closeProductDetail">
+      <section class="modal-card shop-modal" role="dialog" aria-modal="true" aria-labelledby="shop-product-title">
+        <div class="modal-header" style="padding:16px 20px 0;margin-bottom:0">
+          <div class="muted" style="font-size:12px">{{ selectedProduct.category || 'Продукт' }}</div>
+          <button type="button" class="btn btn-secondary btn-sm" @click="closeProductDetail" aria-label="Затвори детайлите">Затвори ×</button>
+        </div>
+        <div class="shop-modal-grid">
+          <div class="shop-gallery">
+            <div class="shop-gallery-main"><img :src="selectedProductImage" :alt="selectedProduct.name" @error="$event.target.src='https://placehold.co/800x800?text=Product'" /></div>
+            <div v-if="selectedProductImages(selectedProduct).length>1" class="shop-gallery-thumbs">
+              <button v-for="(image,index) in selectedProductImages(selectedProduct)" :key="image.id || image.image_url" type="button" class="shop-gallery-thumb" :class="{active:selectedProductImageIndex===index}" @click="selectProductImage(index)" :aria-label="'Снимка '+(index+1)">
+                <img :src="image.image_url" :alt="image.alt_text || selectedProduct.name" />
+              </button>
+            </div>
+          </div>
+          <div class="shop-detail-content">
+            <div class="shop-card-category">{{ selectedProduct.category || 'Колекция' }}</div>
+            <h2 id="shop-product-title">{{ selectedProduct.name }}</h2>
+            <div class="shop-detail-description">{{ selectedProduct.description || selectedProduct.short_description || ' ' }}</div>
+
+            <h4 style="margin:18px 0 7px">Избери вариант</h4>
+            <div class="shop-variant-options">
+              <button v-for="v in selectedProduct.variants" :key="v.id" type="button" class="shop-variant-option" :class="{active:selectedVariantId===v.id}" :disabled="!canPreorderVariant(selectedProduct,v)" @click="selectProductVariant(v.id)">
+                <strong>{{ v.label }}</strong>
+                <span>{{ money(v.price_eur) }}</span>
+                <small>{{ variantAvailabilityLabel(selectedProduct,v) }}</small>
+              </button>
+            </div>
+            <div v-if="selectedVariant" class="detail-cell" style="margin-top:8px">
+              <div class="muted" style="font-size:11px">SKU: {{ selectedVariant.sku }}</div>
+              <strong>{{ money(selectedVariant.price_eur) }}</strong>
+              <div class="muted" style="font-size:11px;margin-top:4px">{{ variantAvailabilityLabel(selectedProduct,selectedVariant) }}</div>
+            </div>
+            <div class="shop-detail-buy">
+              <div class="shop-qty-control">
+                <button type="button" @click="selectedProductQuantity=Math.max(1,selectedProductQuantity-1)" aria-label="Намали количество">−</button>
+                <strong>{{ selectedProductQuantity }}</strong>
+                <button type="button" :disabled="selectedProductQuantity>=selectedVariantMaxAddQuantity" @click="selectedProductQuantity=Math.min(selectedVariantMaxAddQuantity,selectedProductQuantity+1)" aria-label="Увеличи количество">+</button>
+              </div>
+              <button type="button" class="btn btn-primary" :disabled="!selectedVariant || selectedVariantMaxAddQuantity<1 || selectedProductQuantity>selectedVariantMaxAddQuantity || !canPreorderVariant(selectedProduct,selectedVariant) || !preorderActive" @click="addSelectedProductToCart">
+                Добави в количката · {{ selectedVariant ? money(selectedVariant.price_eur*selectedProductQuantity) : money(0) }}
+              </button>
+            </div>
+            <div v-if="preorderActive && selectedVariant && selectedProduct.preorder_stock_policy==='stock_only' && selectedVariantMaxAddQuantity===0" class="footer-note">Няма допълнителни свободни бройки за добавяне. Можеш да коригираш вече добавеното количество от количката.</div>
+            <div v-if="!preorderActive" class="footer-note">Pre-order в момента е спрян.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Вътрешна част: вход -->
+  <div v-else-if="!authenticated" class="login-wrap">
+    <section class="card">
+      <h2 style="margin-top:0">Служебен вход</h2>
+      <p class="muted" style="font-size:13px">Вътрешната част е достъпна само за оторизирани служители.</p>
+      <form @submit.prevent="login">
+        <label for="login-username">Потребителско име</label>
+        <input id="login-username" v-model.trim="loginUsername" autocomplete="username" required />
+        <label for="login-password">Парола</label>
+        <input id="login-password" v-model="loginPassword" type="password" autocomplete="current-password" required />
+        <button class="btn btn-primary btn-lg" type="submit" :disabled="loginBusy">{{ loginBusy ? 'Влизане…' : 'Влез' }}</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Вътрешна част -->
+  <div v-else>
+    <div class="subtabs-bar module-nav-bar">
+      <nav class="subtabs module-nav" aria-label="Служебни модули">
+        <button type="button" class="subtab-btn" :class="{active: internalTab === 'desk'}" @click="switchInternalTab('desk')">Гише</button>
+        <button type="button" class="subtab-btn" :class="{active: internalTab === 'orders'}" @click="switchInternalTab('orders')">Поръчки</button>
+        <button v-if="staff.role === 'admin'" type="button" class="subtab-btn" :class="{active: internalTab === 'catalog'}" @click="switchInternalTab('catalog')">Каталог</button>
+        <button v-if="staff.role === 'admin'" type="button" class="subtab-btn" :class="{active: internalTab === 'stock'}" @click="switchInternalTab('stock')">Склад</button>
+        <button v-if="staff.role === 'admin'" type="button" class="subtab-btn" :class="{active: internalTab === 'payments'}" @click="switchInternalTab('payments')">Плащания</button>
+        <button v-if="staff.role === 'admin'" type="button" class="subtab-btn" :class="{active: internalTab === 'management'}" @click="switchInternalTab('management')">Менажиране</button>
+        <button v-if="staff.role === 'admin'" type="button" class="subtab-btn" :class="{active: internalTab === 'team'}" @click="switchInternalTab('team')">Екип</button>
+        <button v-if="staff.role === 'admin'" type="button" class="subtab-btn" :class="{active: internalTab === 'audit'}" @click="switchInternalTab('audit')">Одит</button>
+        <button v-if="staff.role === 'admin'" type="button" class="subtab-btn" :class="{active: internalTab === 'statistics'}" @click="switchInternalTab('statistics')">Статистики</button>
+      </nav>
+      <div class="module-user-tools">
+        <span class="keyboard-shortcut-hint" title="От всеки служебен таб F2 отваря Гише и фокусира търсенето">F2 → Търсене на гише</span>
+        <span class="role-label">{{ staff.username }} · {{ staff.role === 'admin' ? 'Администратор' : 'Касиер' }}</span>
+        <button class="btn btn-secondary btn-sm" @click="logout">Изход</button>
+      </div>
+    </div>
+
+    <div v-if="loadingStaff" class="card empty">Зареждане на служебните данни…</div>
+
+    <!-- Модул: Гише -->
+    <div v-else-if="internalTab === 'desk'">
+      <div class="module-heading"><div><h2>Гише</h2><p>Бърза продажба на място чрез SKU, наличности и касова сметка.</p></div></div>
+      <div class="grid">
+        <section class="card">
+          <h3>Бърза продажба на гише & наличности</h3>
+          <div class="search-bar">
+            <input ref="deskSearchInput" v-model="deskSearch" @keydown.enter.prevent="handleDeskSearchEnter" placeholder="Търси по SKU, вариант или име (Enter за точно SKU)…" />
+            <span class="search-hint">Сканирай баркода · Enter за SKU · F2 за фокус</span>
+            <button v-if="deskSearch" class="btn btn-secondary btn-sm" @click="deskSearch=''">Изчисти</button>
+          </div>
+          <div v-if="filteredDeskProducts.length===0" class="empty">Няма намерени артикули за „{{ deskSearch }}“.</div>
+          <div v-for="p in filteredDeskProducts" :key="p.id" style="margin-bottom:16px">
+            <div class="desk-product-heading">
+              <img class="desk-product-thumb" :src="productCover(p)" :alt="p.name" @error="$event.target.src='https://placehold.co/96x96?text=Product'" />
+              <strong>{{ p.name }}</strong>
+            </div>
+            <div v-for="v in p.variants" :key="v.id" class="variant-row desk-variant-row" :class="{ 'desk-variant-row-no-barcode': !showVariantBarcodes }" :style="showVariantBarcodes ? { '--barcode-required-width': barcodePixelWidth(v.sku) + 'px' } : null">
+              <div class="desk-variant-info">
+                {{ v.label }} <span class="muted" style="font-size:12px">({{ v.sku }})</span> —
+                <span class="price-pill">{{ money(v.price_eur) }}</span>
+                <div class="stock-details">
+                  <template v-if="staff.role === 'admin'">
+                    <span>Физически: <strong>{{ v.on_hand_qty }}</strong></span>
+                    <span>Резервирани: <strong>{{ v.reserved_qty }}</strong></span>
+                    <span>Свободни: <strong>{{ v.available_qty }}</strong></span>
+                    <span v-if="v.backordered_qty>0">Неосигурени Pre-order: <strong>{{ v.backordered_qty }}</strong></span>
+                  </template>
+                  <span v-else>Свободни за продажба: <strong>{{ v.available_qty }}</strong></span>
+                </div>
+              </div>
+              <div v-if="showVariantBarcodes" class="desk-barcode-wrap" :title="'Сканирай за добавяне на SKU ' + v.sku">
+                <img v-if="barcodeDataUri(v.sku)" class="desk-variant-barcode" :src="barcodeDataUri(v.sku)" :alt="'Code 128 баркод за SKU ' + v.sku" />
+                <span v-else class="desk-barcode-unavailable">SKU не може да се кодира</span>
+              </div>
+              <div class="desk-variant-actions">
+                <template v-if="staff.role === 'admin'">
+                  <button class="btn btn-secondary btn-sm" :disabled="v.available_qty<=0" @click="adjustStock(v.id,-1)">−1</button>
+                  <button class="btn btn-secondary btn-sm" @click="adjustStock(v.id,1)">+1</button>
+                </template>
+                <button class="btn btn-primary btn-sm" :disabled="v.available_qty <= deskCartQuantity(v.id)" @click="addToCart('desk',p,v)">Добави</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card desk-cart-sticky">
+          <div class="desk-cart-summary"><h3 style="margin:0">Сметка на гише</h3><div class="quick-tools"><span class="badge waiting">{{ deskCart.reduce((sum,item)=>sum+item.quantity,0) }} бр.</span><button v-if="deskCart.length" class="btn btn-secondary btn-sm" @click="clearDeskCart">Изчисти сметката</button></div></div>
+          <div v-if="deskCart.length===0" class="empty">Избери артикули отляво за продажба на място.</div>
+          <template v-else>
+            <div v-for="item in deskCart" :key="item.variant_id" class="cart-line desk-cart-line">
+              <img class="desk-cart-thumb" :src="item.image_url || 'https://placehold.co/96x112?text=Product'" :alt="item.name" />
+              <div class="cart-line-main">
+                <strong>{{ item.name }}</strong><div class="muted" style="font-size:12px">{{ item.label }} · {{ item.sku }} · {{ money(item.price_eur) }} / бр.</div>
+              </div>
+              <div class="quantity-controls">
+                <button @click="changeCartQuantity('desk',item.variant_id,-1)" aria-label="Намали">−</button>
+                <strong>{{ item.quantity }}</strong>
+                <button @click="changeCartQuantity('desk',item.variant_id,1)" aria-label="Увеличи">+</button>
+                <button class="quantity-remove" title="Премахни артикула от сметката" @click="removeCartItem('desk',item.variant_id)" aria-label="Премахни артикула от сметката">×</button>
+              </div>
+              <strong>{{ money(item.price_eur * item.quantity) }}</strong>
+            </div>
+            <hr style="border:0;border-top:1px solid var(--border);margin:12px 0" />
+            <p style="font-size:16px"><strong>Общо: <span style="color:var(--accent)">{{ money(deskCartTotal) }}</span></strong></p>
+            <label for="desk-payment">Начин на плащане</label>
+            <select id="desk-payment" v-model="deskPaymentMethod">
+              <option value="cash">В брой</option>
+              <option value="pos_terminal">Карта (myPOS терминал)</option>
+            </select>
+            <button class="btn btn-accent btn-lg" :disabled="submitting" @click="submitOrder('desk')">{{ submitting ? 'Обработка…' : 'Приключи продажбата на гише' }}</button>
+            <div v-if="deskPaymentMethod==='pos_terminal'" class="footer-note">Плащането се извършва през конфигурирания myPOS терминал. При неясен резултат не стартирай повторно плащане.</div>
+          </template>
+        </section>
+      </div>
+
+    </div>
+
+    <!-- Модул: Поръчки -->
+    <div v-else-if="internalTab === 'orders'">
+      <div class="module-heading"><div><h2>Поръчки</h2><p>Търсене, филтриране, плащане и отказ на Pre-order и продажби от гише.</p></div></div>
+      <section class="card">
+        <div class="section-heading">
+          <div><h3 style="margin:0">Поръчки</h3><div class="footer-note">{{ ordersMeta.total }} резултата · Страница {{ ordersMeta.page }} от {{ ordersMeta.total_pages }}</div></div>
+          <button class="btn btn-secondary btn-sm" :disabled="orders.length===0" @click="exportOrdersCsv">↓ CSV на текущата страница ({{ orders.length }})</button>
+        </div>
+        <div class="filter-grid">
+          <div><label for="order-search">Търсене</label><input id="order-search" v-model.trim="orderSearch" placeholder="Номер, клиент, контакт, SKU…" @keydown.enter.prevent="applyOrderFilters" /></div>
+          <div><label for="order-channel">Канал</label><select id="order-channel" v-model="orderChannelFilter"><option value="all">Всички</option><option value="preorder">Pre-order</option><option value="desk">Гише</option></select></div>
+          <div><label for="order-status">Статус</label><select id="order-status" v-model="orderStatusFilter"><option value="all">Всички</option><option value="pending">Чакащи</option><option value="paid">Платени</option><option value="cancelled">Отказани</option><option value="fulfilled">Приключени</option></select></div>
+          <div><label for="order-payment">Плащане</label><select id="order-payment" v-model="orderPaymentFilter"><option value="all">Всички</option><option value="pay_later">При получаване</option><option value="cash">В брой</option><option value="pos_terminal">POS</option><option value="bank">Банков превод</option></select></div>
+          <div><label for="order-readiness">Готовност</label><select id="order-readiness" v-model="orderReadinessFilter"><option value="all">Всички</option><option value="ready">Готови за гише</option><option value="waiting">Чакат зареждане</option></select></div>
+          <div class="quick-tools"><button class="btn btn-primary btn-sm" :disabled="ordersLoading" @click="applyOrderFilters">{{ ordersLoading?'Търсене…':'Приложи' }}</button><button v-if="hasOrderFilters" class="btn btn-secondary btn-sm" @click="resetOrderFilters">Нулирай</button></div>
+          <div><label for="order-date-from">От дата</label><input id="order-date-from" type="date" v-model="orderDateFrom" /></div>
+          <div><label for="order-date-to">До дата</label><input id="order-date-to" type="date" v-model="orderDateTo" /></div>
+        </div>
+        <div v-if="ordersLoading" class="empty">Зареждане на поръчките…</div>
+        <div v-else-if="orders.length===0" class="empty">Няма намерени поръчки по зададените критерии.</div>
+        <div v-else class="table-wrap">
+          <table>
+            <thead><tr><th>Номер & артикули</th><th>Канал</th><th>Клиент</th><th>Плащане</th><th>Статус</th><th>Сума</th><th>Детайли / отказ</th><th>Плащане</th></tr></thead>
+            <tbody>
+              <tr v-for="o in orders" :key="o.id">
+                <td><strong>{{ o.order_number }}</strong><ul v-if="o.items && o.items.length" class="order-items-list"><li v-for="it in o.items" :key="it.id" class="order-item-chip"><span>{{ it.product_name }} — {{ it.variant_label }}</span><code>({{ it.sku }})</code><strong>× {{ it.quantity }}</strong><span v-if="o.channel==='preorder' && o.status==='pending'" class="muted">Осигурени {{ it.reserved_quantity }}/{{ it.quantity }}</span></li></ul><div class="muted" style="font-size:11px;margin-top:4px">{{ dateTime(o.created_at) }}</div></td>
+                <td>{{ channelLabel(o.channel) }}</td>
+                <td>{{ o.customer_name || '—' }}<div v-if="o.customer_contact" class="muted" style="font-size:11px">{{ o.customer_contact }}</div></td>
+                <td>{{ paymentLabel(o.payment_method) }}<div v-if="o.pos_tx_ref" class="muted" style="font-size:11px">{{ o.pos_tx_ref }}</div><div v-if="o.latest_payment" style="margin-top:4px"><span class="status-pill" :class="'payment-'+o.latest_payment.status">{{ paymentStatusLabel(o.latest_payment.status) }}</span><div v-if="o.latest_payment.error_message" class="muted" style="font-size:11px;max-width:220px">{{ o.latest_payment.error_message }}</div></div></td>
+                <td><span class="status-pill" :class="'status-'+o.status">{{ statusLabel(o.status) }}</span><div v-if="o.status==='pending' && o.channel==='preorder'" style="margin-top:5px"><span class="badge" :class="o.ready_for_pickup?'ready':'waiting'">{{ o.ready_for_pickup?'Готова за гише':'Чака зареждане' }}</span><div v-if="!o.ready_for_pickup" class="muted" style="font-size:11px;margin-top:3px">Остават {{ o.backordered_quantity }} бр.</div></div></td>
+                <td><strong>{{ money(o.total_eur) }}</strong></td>
+                <td>
+                  <div class="order-action-stack">
+                    <button class="btn btn-secondary btn-sm" @click="openOrderDetail(o.id)">Детайли</button>
+                    <template v-if="o.status==='pending' && !['processing','initiated','unknown'].includes(o.latest_payment?.status)">
+                      <button class="btn btn-danger btn-sm" :disabled="paymentBusy[o.id]" @click="cancelOrder(o.id)">Откажи</button>
+                    </template>
+                    <span v-else-if="o.status==='pending'" class="order-action-note">Провери плащането</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="order-action-stack">
+                    <template v-if="o.status==='pending' && !['processing','initiated','unknown'].includes(o.latest_payment?.status)">
+                      <button class="btn btn-secondary btn-sm" :disabled="paymentBusy[o.id] || (o.channel==='preorder' && !o.ready_for_pickup)" @click="payOrder(o.id,'cash')">Кеш</button>
+                      <button class="btn btn-pos btn-sm" :disabled="paymentBusy[o.id] || (o.channel==='preorder' && !o.ready_for_pickup)" @click="payOrder(o.id,'pos_terminal')">POS</button>
+                    </template>
+                    <span v-else-if="o.status==='pending'" class="order-action-note">Изчаква сверка</span>
+                    <span v-else class="muted">—</span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span class="muted">Показани {{ orders.length ? ((ordersMeta.page-1)*ordersMeta.per_page+1) : 0 }}–{{ Math.min(ordersMeta.page*ordersMeta.per_page,ordersMeta.total) }} от {{ ordersMeta.total }}</span>
+          <div class="pager-controls"><button class="btn btn-secondary btn-sm" :disabled="ordersMeta.page<=1 || ordersLoading" @click="loadOrdersPage(ordersMeta.page-1)">← Предишна</button><strong>{{ ordersMeta.page }} / {{ ordersMeta.total_pages }}</strong><button class="btn btn-secondary btn-sm" :disabled="ordersMeta.page>=ordersMeta.total_pages || ordersLoading" @click="loadOrdersPage(ordersMeta.page+1)">Следваща →</button></div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Модул: Каталог -->
+    <div v-else-if="internalTab === 'catalog' && staff.role === 'admin'">
+      <div class="module-heading"><div><h2>Каталог</h2><p>Създаване и пълна редакция на продукти, галерии и варианти.</p></div><button class="btn btn-secondary btn-sm" @click="loadCatalogProducts" :disabled="catalogLoading">Обнови каталога</button></div>
+      <div class="two-col">
+        <section class="card">
+          <h3>Нов продукт + първи вариант</h3>
+          <form @submit.prevent="createProduct">
+            <label for="new-product-name">Име на продукт</label><input id="new-product-name" v-model.trim="newProduct.name" placeholder="Напр. Худи OpenFest 2027" required maxlength="160" />
+            <div class="form-row"><div><label for="new-product-category">Категория</label><input id="new-product-category" v-model.trim="newProduct.category" placeholder="Облекло, аксесоари…" maxlength="80" /></div><div><label for="new-product-short">Кратко описание</label><input id="new-product-short" v-model.trim="newProduct.short_description" placeholder="Текст за продуктовата карта" maxlength="300" /></div></div>
+            <label for="new-product-description">Подробно описание</label><textarea id="new-product-description" v-model.trim="newProduct.description" rows="4" maxlength="10000" placeholder="Материал, характеристики, инструкции, размери…"></textarea>
+            <label for="new-product-image">Основна снимка URL (по избор — галерията се управлява след създаване)</label><input id="new-product-image" v-model.trim="newProduct.image_url" placeholder="https://…" />
+            <div class="form-row"><div><label for="new-product-sku">SKU на първия вариант</label><input id="new-product-sku" v-model.trim="newProduct.sku" placeholder="HD-BLK-M" required maxlength="64" /></div><div><label for="new-product-label">Вариант</label><input id="new-product-label" v-model.trim="newProduct.label" placeholder="Размер M / Черен" required maxlength="120" /></div></div>
+            <div class="form-row"><div><label for="new-product-price">Цена (€)</label><input id="new-product-price" type="number" step="0.01" min="0" v-model.number="newProduct.price_eur" required /></div><div><label for="new-product-stock">Начална физическа наличност</label><input id="new-product-stock" type="number" step="1" min="0" v-model.number="newProduct.stock_qty" required /></div></div>
+            <label for="new-product-policy">Политика за Pre-order</label><select id="new-product-policy" v-model="newProduct.preorder_stock_policy"><option value="stock_only">Само налични количества</option><option value="backorder">Разреши бъдещо зареждане (Backorder)</option></select>
+            <label class="checkbox-line"><input type="checkbox" v-model="newProduct.allow_preorder" /> Разреши за Pre-order</label>
+            <button type="submit" class="btn btn-primary btn-lg" :disabled="savingCatalog">+ Създай продукт</button>
+          </form>
+        </section>
+        <section class="card">
+          <h3>Добави вариант</h3>
+          <form @submit.prevent="addVariant">
+            <label for="variant-product">Продукт</label><select id="variant-product" v-model.number="newVariant.product_id" required><option disabled value="">Избери продукт…</option><option v-for="p in catalogProducts.filter(row=>row.is_active)" :key="p.id" :value="p.id">{{ p.name }}</option></select>
+            <div class="form-row"><div><label for="variant-sku">SKU</label><input id="variant-sku" v-model.trim="newVariant.sku" placeholder="HD-BLK-XL" required maxlength="64" /></div><div><label for="variant-label">Вариант</label><input id="variant-label" v-model.trim="newVariant.label" placeholder="Размер XL / Черен" required maxlength="120" /></div></div>
+            <div class="form-row"><div><label for="variant-price">Цена (€)</label><input id="variant-price" type="number" step="0.01" min="0" v-model.number="newVariant.price_eur" required /></div><div><label for="variant-stock">Начална наличност</label><input id="variant-stock" type="number" step="1" min="0" v-model.number="newVariant.stock_qty" required /></div></div>
+            <label class="checkbox-line"><input type="checkbox" v-model="newVariant.allow_preorder" /> Разреши за Pre-order</label>
+            <button type="submit" class="btn btn-accent btn-lg" :disabled="savingCatalog || !catalogProducts.some(p=>p.is_active)">+ Добави вариант</button>
+          </form>
+          <div class="footer-note">Цената се управлява на ниво вариант. Промяната ѝ засяга новите поръчки; вече създадените поръчки запазват историческата си единична цена.</div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="section-heading"><div><h3 style="margin:0">Продукти</h3><div class="footer-note">Редакция на съдържание, снимки, активност и варианти.</div></div><span class="badge">{{ catalogProducts.length }} общо</span></div>
+        <div class="catalog-toolbar"><input v-model.trim="catalogSearch" placeholder="Търси продукт, категория, SKU или вариант…" /><select v-model="catalogStatusFilter" style="max-width:190px;margin:0"><option value="all">Всички продукти</option><option value="active">Само активни</option><option value="inactive">Само неактивни</option></select></div>
+        <div v-if="catalogLoading" class="empty">Зареждане на каталога…</div>
+        <div v-else-if="filteredCatalogProducts.length===0" class="empty">Няма продукти по зададените критерии.</div>
+        <div v-else>
+          <div v-for="p in filteredCatalogProducts" :key="p.id" class="catalog-product-row" :class="{'catalog-inactive':!p.is_active}">
+            <img :src="productCover(p)" :alt="p.name" @error="$event.target.src='https://placehold.co/120x120?text=Product'" />
+            <div style="min-width:0"><strong>{{ p.name }}</strong><div class="catalog-product-meta">{{ p.category || 'Без категория' }} · {{ p.variants.length }} варианта · {{ p.images.length }} снимки</div><div class="catalog-product-meta">{{ p.is_active ? 'Активен' : 'Скрит от магазина' }} · {{ p.preorder_stock_policy==='backorder' ? 'Backorder' : 'Само налични' }}</div></div>
+            <div class="catalog-product-actions"><button class="btn btn-primary btn-sm" @click="openProductEditor(p)">Редактирай</button></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Модул: Склад -->
+    <div v-else-if="internalTab === 'stock' && staff.role === 'admin'">
+      <div class="module-heading"><div><h2>Склад</h2><p>Зареждане на физически количества, FIFO разпределение и история на движенията.</p></div><button type="button" class="btn btn-secondary" :disabled="savingCatalog" @click="reallocateFifo">Преразпредели чакащи Pre-order</button></div>
+      <section v-if="staff.role==='admin'" class="card">
+        <h3>Зареждане на склад</h3>
+        <p class="muted" style="font-size:13px">Добавените физически бройки се разпределят по FIFO независимо за всеки вариант. Поръчка се отключва за гише само когато всички нейни артикули са осигурени.</p>
+        <form class="form-row" @submit.prevent="restockStock">
+          <div><label for="restock-variant">Вариант</label><select id="restock-variant" v-model.number="restockForm.variant_id" required><option disabled value="">Избери вариант…</option><optgroup v-for="p in products" :key="'group-'+p.id" :label="p.name"><option v-for="v in p.variants" :key="v.id" :value="v.id">{{ v.label }} ({{ v.sku }}) — свободни {{ v.available_qty }}</option></optgroup></select></div>
+          <div><label for="restock-quantity">Получено количество</label><input id="restock-quantity" type="number" min="1" max="100000000" step="1" v-model.number="restockForm.quantity" required /></div>
+          <div style="grid-column:1/-1"><button type="submit" class="btn btn-accent" :disabled="savingCatalog || !restockForm.variant_id">Зареди и разпредели по FIFO</button></div>
+        </form>
+      </section>
+      <section class="card">
+        <div class="section-heading"><div><h3 style="margin:0">История на склада</h3><div class="footer-note">{{ movementsMeta.total }} движения · Страница {{ movementsMeta.page }} / {{ movementsMeta.total_pages }}</div></div><button class="btn btn-secondary btn-sm" :disabled="movements.length===0" @click="exportMovementsCsv">↓ CSV на текущата страница</button></div>
+        <div class="filter-grid movement-filters"><div><label for="movement-search">Търсене</label><input id="movement-search" v-model.trim="movementSearch" placeholder="Артикул, вариант, SKU, причина или референция…" @keydown.enter.prevent="applyMovementFilters" /></div><div><label for="movement-date-from">От дата</label><input id="movement-date-from" type="date" v-model="movementDateFrom" /></div><div><label for="movement-date-to">До дата</label><input id="movement-date-to" type="date" v-model="movementDateTo" /></div><div class="quick-tools"><button class="btn btn-primary btn-sm" :disabled="movementsLoading" @click="applyMovementFilters">Търси</button><button v-if="hasMovementFilters" class="btn btn-secondary btn-sm" @click="resetMovementFilters">Нулирай</button></div></div>
+        <div v-if="movements.length===0" class="empty">Няма записани складови движения по този критерий.</div>
+        <div v-else class="table-wrap"><table><thead><tr><th>Дата / час</th><th>Артикул & вариант</th><th>SKU</th><th>Физическа промяна</th><th>Резервация</th><th>Причина</th><th>Референция</th></tr></thead><tbody><tr v-for="m in movements" :key="m.id"><td class="muted">{{ dateTime(m.created_at) }}</td><td><strong>{{ m.product_name }}</strong> · {{ m.variant_label }}</td><td><code>{{ m.sku }}</code></td><td><span v-if="m.delta_qty!==0" :class="m.delta_qty>=0?'delta-pos':'delta-neg'">{{ m.delta_qty>0?'+'+m.delta_qty:m.delta_qty }}</span><span v-else class="muted">—</span></td><td><span v-if="m.reserved_delta_qty!==0" :class="m.reserved_delta_qty>=0?'delta-pos':'delta-neg'">{{ m.reserved_delta_qty>0?'+'+m.reserved_delta_qty:m.reserved_delta_qty }}</span><span v-else class="muted">—</span></td><td><code>{{ m.reason }}</code><div v-if="m.stock_model_version===0" class="muted" style="font-size:10px">Исторически запис (v1.0)</div></td><td>{{ m.reference_id || '—' }}</td></tr></tbody></table></div>
+        <div class="pager"><span class="muted">Показани {{ movements.length ? ((movementsMeta.page-1)*movementsMeta.per_page+1) : 0 }}–{{ Math.min(movementsMeta.page*movementsMeta.per_page,movementsMeta.total) }} от {{ movementsMeta.total }}</span><div class="pager-controls"><button class="btn btn-secondary btn-sm" :disabled="movementsMeta.page<=1 || movementsLoading" @click="loadMovementsPage(movementsMeta.page-1)">← Предишна</button><strong>{{ movementsMeta.page }} / {{ movementsMeta.total_pages }}</strong><button class="btn btn-secondary btn-sm" :disabled="movementsMeta.page>=movementsMeta.total_pages || movementsLoading" @click="loadMovementsPage(movementsMeta.page+1)">Следваща →</button></div></div>
+        <div class="footer-note">Историческите записи от v1.0 не могат да бъдат разделени напълно на физически и резервирани движения.</div>
+      </section>
+
+    </div>
+
+    <!-- Модул: Плащания -->
+    <div v-else-if="internalTab === 'payments' && staff.role === 'admin'">
+      <div class="module-heading"><div><h2>Плащания</h2><p>История на платежните опити, фискални резултати и ръчна сверка.</p></div></div>
+      <section class="card">
+        <div class="section-heading"><div><h3 style="margin:0">История на плащанията</h3><div class="footer-note">{{ paymentsMeta.total }} платежни опита · Страница {{ paymentsMeta.page }} / {{ paymentsMeta.total_pages }}</div></div><div class="quick-tools"><button class="btn btn-secondary btn-sm" :disabled="payments.length===0" @click="exportPaymentsCsv">↓ CSV на текущата страница</button><button class="btn btn-secondary btn-sm" :disabled="myposChecking" @click="checkMyPosConnection">{{ myposChecking?'Проверка…':'Провери myPOS' }}</button><button class="btn btn-secondary btn-sm" :disabled="loadingStaff" @click="loadStaffData">Обнови</button></div></div>
+        <div class="filter-grid payment-filters"><div><label for="payment-search">Търсене</label><input id="payment-search" v-model.trim="paymentSearch" placeholder="Поръчка, референция, грешка…" @keydown.enter.prevent="applyPaymentFilters" /></div><div><label for="payment-status">Статус</label><select id="payment-status" v-model="paymentStatusFilter"><option value="all">Всички</option><option value="approved">Одобрени</option><option value="declined">Отказани</option><option value="failed">Неуспешни</option><option value="unknown">Неясни</option><option value="processing">В процес</option><option value="initiated">Създадени</option></select></div><div><label for="payment-method">Метод</label><select id="payment-method" v-model="paymentMethodFilter"><option value="all">Всички</option><option value="cash">Кеш</option><option value="pos_terminal">POS</option><option value="bank">Банка</option></select></div><div><label for="payment-date-from">От дата</label><input id="payment-date-from" type="date" v-model="paymentDateFrom" /></div><div><label for="payment-date-to">До дата</label><input id="payment-date-to" type="date" v-model="paymentDateTo" /></div><div class="quick-tools"><button class="btn btn-primary btn-sm" :disabled="paymentsLoading" @click="applyPaymentFilters">Приложи</button><button v-if="hasPaymentFilters" class="btn btn-secondary btn-sm" @click="resetPaymentFilters">Нулирай</button></div></div>
+        <div v-if="payments.length===0" class="empty">Няма платежни опити по зададените критерии.</div>
+        <div v-else class="table-wrap"><table><thead><tr><th>Дата / час</th><th>Поръчка</th><th>Метод / доставчик</th><th>Сума</th><th>Резултат</th><th>Референция / детайли</th><th>Действия</th></tr></thead><tbody>
+          <tr v-for="payment in payments" :key="payment.id"><td class="muted">{{ dateTime(payment.created_at) }}</td><td><button class="link-button" @click="openOrderDetail(payment.order_id)">{{ payment.order_number }}</button><div class="muted" style="font-size:11px">{{ channelLabel(payment.order_channel) }}</div></td><td>{{ paymentLabel(payment.payment_method) }}<div class="muted" style="font-size:11px">{{ providerLabel(payment.provider) }} · {{ payment.created_by_username || 'Система' }}</div></td><td><strong>{{ money(payment.amount_eur) }}</strong></td><td><span class="status-pill" :class="'payment-'+payment.status">{{ paymentStatusLabel(payment.status) }}</span><div v-if="payment.error_code" class="muted" style="font-size:10px">{{ payment.error_code }}</div></td><td><code v-if="payment.transaction_ref">{{ payment.transaction_ref }}</code><span v-else class="muted">—</span><div v-if="payment.receipt_number || payment.invoice_number" class="muted" style="font-size:11px">Фискален бон: {{ payment.receipt_number || ('фактура '+payment.invoice_number) }} · Z {{ payment.z_number || '—' }}</div><div v-if="payment.fiscal_print_result" :class="payment.fiscal_print_result==='SUCCESS'?'text-success':'text-warning'" style="font-size:11px">Печат: {{ payment.fiscal_print_result }}</div><div v-if="payment.fiscal_warning" class="text-warning" style="font-size:11px;max-width:280px">{{ payment.fiscal_warning }}</div><div v-if="payment.error_message" class="muted" style="font-size:11px;max-width:280px">{{ payment.error_message }}</div><div v-if="payment.resolution_note" class="muted" style="font-size:11px">{{ payment.resolution_note }}</div></td><td><div v-if="staff.role==='admin' && isPaymentReconcileReady(payment)" class="table-action"><button class="btn btn-accent btn-sm" :disabled="paymentResolveBusy[payment.id]" @click="resolvePayment(payment,'approved')">Потвърди</button><button class="btn btn-danger btn-sm" :disabled="paymentResolveBusy[payment.id]" @click="resolvePayment(payment,'declined')">Откажи</button></div><span v-else class="muted">{{ payment.resolved_by_username ? 'Сверено от '+payment.resolved_by_username : '—' }}</span></td></tr>
+        </tbody></table></div>
+        <div class="pager"><span class="muted">Показани {{ payments.length ? ((paymentsMeta.page-1)*paymentsMeta.per_page+1) : 0 }}–{{ Math.min(paymentsMeta.page*paymentsMeta.per_page,paymentsMeta.total) }} от {{ paymentsMeta.total }}</span><div class="pager-controls"><button class="btn btn-secondary btn-sm" :disabled="paymentsMeta.page<=1 || paymentsLoading" @click="loadPaymentsPage(paymentsMeta.page-1)">← Предишна</button><strong>{{ paymentsMeta.page }} / {{ paymentsMeta.total_pages }}</strong><button class="btn btn-secondary btn-sm" :disabled="paymentsMeta.page>=paymentsMeta.total_pages || paymentsLoading" @click="loadPaymentsPage(paymentsMeta.page+1)">Следваща →</button></div></div>
+        <div class="notice error" v-if="payments.some(p=>['unknown','processing'].includes(p.status))" style="margin-top:12px;margin-bottom:0">Има платежни опити с неясен или незавършен резултат в текущата страница. Не стартирай повторно плащане, преди да провериш терминала.</div>
+      </section>
+
+    </div>
+
+    <!-- Модул: Менажиране -->
+    <div v-else-if="internalTab === 'management' && staff.role === 'admin'">
+      <div class="module-heading"><div><h2>Менажиране</h2><p>Глобални настройки на магазина и контрол върху приемането на Pre-order заявки.</p></div></div>
+      <section class="card management-card">
+        <div>
+          <h3 style="margin:0 0 5px">Режим Pre-order</h3>
+          <p class="muted" style="margin:0;font-size:13px">При спиране клиентите не могат да създават нови резервации. Продажбите на гише и управлението на вече създадените поръчки продължават.</p>
+          <div style="margin-top:12px"><span class="badge" :class="preorderActive ? 'on' : 'off'">{{ preorderActive ? 'Активен — приемат се резервации' : 'Спрян — само продажби на гише' }}</span></div>
+        </div>
+        <button class="btn" :class="preorderActive ? 'btn-danger' : 'btn-accent'" @click="togglePreorder">{{ preorderActive ? 'Спри Pre-order режима' : 'Активирай Pre-order режима' }}</button>
+      </section>
+      <section class="card management-card">
+        <div>
+          <h3 style="margin:0 0 5px">Баркодове във вариантите на гише</h3>
+          <p class="muted" style="margin:0;font-size:13px">Контролира визуалното показване на Code 128 баркодовете в редовете на вариантите. Изключването им не деактивира сканирането — външен етикет със същия SKU продължава да се разпознава.</p>
+          <div style="margin-top:12px"><span class="badge" :class="showVariantBarcodes ? 'on' : 'off'">{{ showVariantBarcodes ? 'Баркодовете се показват' : 'Баркодовете са скрити' }}</span></div>
+        </div>
+        <label class="checkbox-line management-barcode-toggle">
+          <input type="checkbox" :checked="showVariantBarcodes" :disabled="barcodeVisibilitySaving" @change="updateVariantBarcodeVisibility($event.target.checked)" />
+          {{ barcodeVisibilitySaving ? 'Записване…' : 'Показвай баркодове на гише' }}
+        </label>
+      </section>
+      <section class="card">
+        <h3>Правила на платформата</h3>
+        <div class="settings-list">
+          <div><strong>Резервации</strong><span>Остават активни до плащане на гише или отказ от служител.</span></div>
+          <div><strong>Наличности</strong><span>Физическата, резервираната и свободната наличност се следят отделно.</span></div>
+          <div><strong>FIFO по вариант</strong><span>Всеки SKU има независима FIFO опашка. Backorder за един вариант не блокира наличностите на други. Поръчката става готова за гише, когато всички нейни артикули са осигурени.</span></div>
+          <div><strong>Плащания</strong><span>Поръчката става платена след успешно потвърждение от избрания метод, включително myPOS.</span></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Модул: Екип -->
+    <div v-else-if="internalTab === 'team' && staff.role === 'admin'">
+      <div class="module-heading"><div><h2>Екип</h2><p>Служебни профили, роли и достъп до вътрешните модули.</p></div><button class="btn btn-secondary btn-sm" @click="loadStaffUsers">Обнови</button></div>
+      <div class="two-col">
+        <section class="card">
+          <h3>Нов служебен профил</h3>
+          <form @submit.prevent="createStaffUser">
+            <label for="staff-new-username">Потребителско име</label>
+            <input id="staff-new-username" v-model.trim="newStaffUser.username" maxlength="80" autocomplete="off" required />
+            <label for="staff-new-role">Роля</label>
+            <select id="staff-new-role" v-model="newStaffUser.role"><option value="cashier">Касиер</option><option value="admin">Администратор</option></select>
+            <label for="staff-new-password">Временна парола (минимум 12 символа)</label>
+            <input id="staff-new-password" v-model="newStaffUser.password" type="password" minlength="12" autocomplete="new-password" required />
+            <button class="btn btn-primary btn-lg" type="submit" :disabled="staffUserSaving">{{ staffUserSaving ? 'Създаване…' : 'Създай профил' }}</button>
+          </form>
+          <p class="footer-note">Паролата се съхранява само като password hash и не се показва повторно.</p>
+        </section>
+        <section class="card">
+          <h3>Правила за достъп</h3>
+          <div class="settings-list">
+            <div><strong>Администратор</strong><span>Всички модули, включително Каталог, Менажиране, Екип и Одит.</span></div>
+            <div><strong>Касиер</strong><span>Гише, Поръчки, Склад, Плащания и Статистики.</span></div>
+            <div><strong>Последен администратор</strong><span>Не може да бъде деактивиран или понижен, докато няма друг активен администратор.</span></div>
+            <div><strong>Собствен профил</strong><span>Администраторът не може сам да деактивира или понижи собствения си профил.</span></div>
+          </div>
+        </section>
+      </div>
+      <section class="card">
+        <div class="section-heading"><div><h3 style="margin:0">Служители</h3><div class="footer-note">{{ staffUsers.length }} профила</div></div></div>
+        <div v-if="staffUsersLoading" class="empty">Зареждане на служителите…</div>
+        <div v-else-if="staffUsers.length===0" class="empty">Няма служители.</div>
+        <div v-else>
+          <div v-for="user in staffUsers" :key="user.id" class="staff-user-row">
+            <div><strong>{{ user.username }}</strong><div class="audit-meta">Създаден: {{ dateTime(user.created_at) }} · Последен вход: {{ user.last_login_at ? dateTime(user.last_login_at) : 'Няма' }}</div></div>
+            <div><span class="badge" :class="user.is_active ? 'on' : 'off'">{{ user.is_active ? 'Активен' : 'Деактивиран' }}</span></div>
+            <div><select v-model="user.role" :disabled="user.id===staff.id" aria-label="Роля на служителя"><option value="cashier">Касиер</option><option value="admin">Администратор</option></select></div>
+            <div class="quick-tools"><button class="btn btn-secondary btn-sm" :disabled="staffUserSaving" @click="saveStaffUser(user)">Запази</button><button class="btn btn-secondary btn-sm" :disabled="user.id===staff.id || staffUserSaving" @click="toggleStaffUser(user)">{{ user.is_active ? 'Деактивирай' : 'Активирай' }}</button><button class="btn btn-secondary btn-sm" :disabled="staffUserSaving" @click="resetStaffPassword(user)">Нова парола</button></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Модул: Одит -->
+    <div v-else-if="internalTab === 'audit' && staff.role === 'admin'">
+      <div class="module-heading"><div><h2>Одитен журнал</h2><p>История на служебни входове, поръчки, плащания, складови и административни действия.</p></div><button class="btn btn-secondary btn-sm" @click="loadAuditPage(1)">Обнови</button></div>
+      <section class="card">
+        <div class="filter-grid">
+          <div><label for="audit-search">Търсене</label><input id="audit-search" v-model.trim="auditSearch" placeholder="Потребител, събитие, обект…" @keydown.enter.prevent="applyAuditFilters" /></div>
+          <div><label for="audit-event">Тип събитие</label><input id="audit-event" v-model.trim="auditEventFilter" placeholder="Напр. payment, stock…" /></div>
+          <div><label for="audit-from">От дата</label><input id="audit-from" type="date" v-model="auditDateFrom" /></div>
+          <div><label for="audit-to">До дата</label><input id="audit-to" type="date" v-model="auditDateTo" /></div>
+          <div class="quick-tools"><button class="btn btn-primary btn-sm" @click="applyAuditFilters" :disabled="auditLoading">Приложи</button><button v-if="hasAuditFilters" class="btn btn-secondary btn-sm" @click="resetAuditFilters">Нулирай</button></div>
+        </div>
+        <div class="section-heading"><div><h3 style="margin:0">Събития</h3><div class="footer-note">{{ auditMeta.total }} записа · Страница {{ auditMeta.page }} от {{ auditMeta.total_pages }}</div></div></div>
+        <div v-if="auditLoading" class="empty">Зареждане на одитния журнал…</div>
+        <div v-else-if="auditRows.length===0" class="empty">Няма събития по зададените критерии.</div>
+        <div v-else class="table-wrap"><table><thead><tr><th>Дата / час</th><th>Извършител</th><th>Събитие</th><th>Обект</th><th>Детайли</th><th>Request ID</th></tr></thead><tbody>
+          <tr v-for="event in auditRows" :key="event.id"><td>{{ dateTime(event.created_at) }}</td><td><strong>{{ event.actor_username || (event.actor_type==='public' ? 'Клиент' : 'Система/неизвестен') }}</strong><div class="audit-meta">{{ event.actor_role || event.actor_type }}</div></td><td><code>{{ event.event_key }}</code><div class="audit-meta">{{ event.summary }}</div></td><td>{{ event.entity_type || '—' }} {{ event.entity_id || '' }}</td><td><div class="audit-details">{{ formatAuditDetails(event.details) }}</div></td><td><code>{{ event.request_id || '—' }}</code></td></tr>
+        </tbody></table></div>
+        <div class="pagination" v-if="auditMeta.total_pages>1"><button class="btn btn-secondary btn-sm" :disabled="auditMeta.page<=1" @click="loadAuditPage(auditMeta.page-1)">← Предишна</button><span>Страница {{ auditMeta.page }} / {{ auditMeta.total_pages }}</span><button class="btn btn-secondary btn-sm" :disabled="auditMeta.page>=auditMeta.total_pages" @click="loadAuditPage(auditMeta.page+1)">Следваща →</button></div>
+      </section>
+      <div class="footer-note">Журналът не записва пароли, токени, сурови IP адреси или QR payload от фискалния терминал. Препоръчителният срок за съхранение се управлява от AUDIT_RETENTION_DAYS.</div>
+    </div>
+
+    <!-- Модул: Статистики -->
+    <div v-else-if="internalTab === 'statistics' && staff.role === 'admin'">
+      <div class="module-heading"><div><h2>Статистики</h2><p>Оборот, плащания, поръчки и най-продавани артикули за избран период.</p></div></div>
+      <section class="card">
+        <div class="section-heading"><div><h3 style="margin:0">Справка за избран период</h3><div class="footer-note">Оборотът е по дата на одобрено плащане.</div></div><div class="report-filter"><div><label for="report-from">От</label><input id="report-from" type="date" v-model="reportFrom" /></div><div><label for="report-to">До</label><input id="report-to" type="date" v-model="reportTo" /></div><button class="btn btn-primary" :disabled="reportLoading" @click="loadReportSummary">{{ reportLoading?'Зареждане…':'Обнови справката' }}</button></div></div>
+        <div class="quick-tools" style="margin:4px 0 14px"><button class="btn btn-secondary btn-sm" @click="setReportPreset('today')">Днес</button><button class="btn btn-secondary btn-sm" @click="setReportPreset('7days')">Последни 7 дни</button><button class="btn btn-secondary btn-sm" @click="setReportPreset('30days')">Последни 30 дни</button><button class="btn btn-secondary btn-sm" @click="setReportPreset('month')">Този месец</button></div>
+        <div v-if="reportLoading" class="empty">Изчисляване на справката…</div>
+        <div v-else-if="report" class="report-grid">
+          <div><div class="kpi-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px"><div class="kpi-card"><div class="kpi-label">Платен оборот</div><div class="kpi-value paid">{{ money(report.summary.paidTotalEur) }}</div><div class="kpi-sub">{{ report.summary.paidOrders }} платени поръчки</div></div><div class="kpi-card"><div class="kpi-label">Чакащи</div><div class="kpi-value pending">{{ report.summary.pendingCount }}</div><div class="kpi-sub">{{ money(report.summary.pendingTotalEur) }} за събиране</div></div><div class="kpi-card"><div class="kpi-label">Кеш</div><div class="kpi-value">{{ money(report.summary.cashPaidEur) }}</div></div><div class="kpi-card"><div class="kpi-label">Карта / POS</div><div class="kpi-value">{{ money(report.summary.posPaidEur) }}</div></div><div class="kpi-card"><div class="kpi-label">Създадени поръчки</div><div class="kpi-value total">{{ report.summary.totalOrders }}</div></div><div class="kpi-card"><div class="kpi-label">Отказани</div><div class="kpi-value">{{ report.summary.cancelledCount }}</div></div></div>
+            <h4 style="margin:10px 0">Оборот по дни</h4>
+            <div v-if="report.daily.length===0" class="empty">Няма одобрени плащания за този период.</div>
+            <div v-for="day in report.daily" :key="day.day" class="chart-row"><span>{{ shortDate(day.day) }}</span><div class="chart-track"><div class="chart-bar" :style="{width:dailyBarWidth(day.revenue)}"></div></div><strong style="text-align:right">{{ money(day.revenue) }}</strong></div>
+          </div>
+          <div><h4 style="margin:10px 0">Най-продавани артикули</h4><div v-if="report.top_products.length===0" class="empty">Няма продажби за периода.</div><div v-for="(item,index) in report.top_products" :key="item.sku" class="top-product-row"><div><strong>{{ index+1 }}. {{ item.product_name }}</strong><div class="muted" style="font-size:11px">{{ item.variant_label }} · {{ item.sku }}</div></div><div style="text-align:right;white-space:nowrap"><strong>{{ item.quantity }} бр.</strong><div class="muted" style="font-size:11px">{{ money(item.revenue) }}</div></div></div><div class="footer-note" style="margin-top:14px">{{ report.report_basis }}</div></div>
+        </div>
+      </section>
+      <div class="footer-note" style="margin:2px 0 8px">Обобщени показатели за цялата история на поръчките.</div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Платен оборот</div><div class="kpi-value paid">{{ money(summary.paidTotalEur) }}</div><div class="kpi-sub">Кеш: <strong>{{ money(summary.cashPaidEur) }}</strong> · POS: <strong>{{ money(summary.posPaidEur) }}</strong><br>Гише: {{ money(summary.deskPaidEur) }} · Pre-order: {{ money(summary.preorderPaidEur) }}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Общ оборот (активни)</div><div class="kpi-value total">{{ money(summary.activeTotalEur) }}</div><div class="kpi-sub">Платени + чакащи, без отказани</div></div>
+        <div class="kpi-card"><div class="kpi-label">Чакащи поръчки</div><div class="kpi-value pending">{{ summary.pendingCount }}</div><div class="kpi-sub">Готови: {{ summary.readyPendingCount || 0 }} · Чакат зареждане: {{ summary.backorderPendingCount || 0 }}<br>За събиране: {{ money(summary.pendingTotalEur) }}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Брой поръчки</div><div class="kpi-value">{{ summary.totalOrders }}</div><div class="kpi-sub">Платени: {{ summary.paidCount }} · Отказани: {{ summary.cancelledCount }}</div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Редактор на продукт -->
+  <div v-if="productEditorOpen" class="modal-backdrop" @click.self="closeProductEditor">
+    <section class="modal-card product-editor-modal" role="dialog" aria-modal="true" aria-labelledby="product-editor-title">
+      <div class="modal-header"><div><h2 id="product-editor-title">Редакция на продукт</h2><div class="muted" style="font-size:12px">{{ editingProduct?.name || '' }} · промяната на цените не променя вече създадени поръчки.</div></div><button class="btn btn-secondary btn-sm" @click="closeProductEditor">Затвори ×</button></div>
+      <template v-if="editingProduct">
+        <form @submit.prevent="saveProduct">
+          <div class="product-editor-grid">
+            <div><label for="edit-product-name">Име</label><input id="edit-product-name" v-model.trim="editingProduct.name" required maxlength="160" /></div>
+            <div><label for="edit-product-category">Категория</label><input id="edit-product-category" v-model.trim="editingProduct.category" maxlength="80" /></div>
+            <div class="full"><label for="edit-product-short">Кратко описание</label><input id="edit-product-short" v-model.trim="editingProduct.short_description" maxlength="300" /></div>
+            <div class="full"><label for="edit-product-description">Подробно описание</label><textarea id="edit-product-description" v-model.trim="editingProduct.description" rows="5" maxlength="10000"></textarea></div>
+            <div><label for="edit-product-policy">Политика за Pre-order</label><select id="edit-product-policy" v-model="editingProduct.preorder_stock_policy"><option value="stock_only">Само налични количества</option><option value="backorder">Backorder</option></select></div>
+            <div><label for="edit-product-order">Ред на показване</label><input id="edit-product-order" type="number" min="0" step="1" v-model.number="editingProduct.display_order" /></div>
+            <div class="full quick-tools"><label class="checkbox-line"><input type="checkbox" v-model="editingProduct.is_active" /> Активен продукт (видим в магазина)</label><label class="checkbox-line"><input type="checkbox" v-model="editingProduct.is_featured" /> Препоръчан продукт</label></div>
+          </div>
+          <div class="modal-actions"><button type="submit" class="btn btn-primary" :disabled="productSaving">{{ productSaving?'Запазване…':'Запази промените' }}</button></div>
+        </form>
+
+        <div class="product-editor-section">
+          <div class="section-heading"><h3>Снимки и галерия</h3><span class="muted" style="font-size:11px">До 12 снимки · JPEG, PNG, WebP · максимум 5 MB на файл</span></div>
+          <div v-if="editingProduct.images.length" class="product-image-list">
+            <div v-for="image in editingProduct.images" :key="image.id || image.image_url" class="product-image-item">
+              <img :src="image.image_url" :alt="image.alt_text || editingProduct.name" />
+              <div class="product-image-caption">
+                <span v-if="image.is_primary" class="badge on">Основна снимка</span>
+                <span v-else class="muted" style="font-size:10px">Допълнителна снимка</span>
+                <div class="product-image-actions"><button v-if="!image.is_primary" class="btn btn-secondary btn-sm" @click="setPrimaryImage(image)">Направи основна</button><button class="btn btn-danger btn-sm" @click="deleteProductImage(image)">Премахни</button></div>
+              </div>
+            </div>
+          </div>
+          <div v-else class="empty">Няма добавени снимки.</div>
+          <div class="form-row" style="margin-top:14px;align-items:end">
+            <div><label for="product-image-upload">Качи снимки от компютъра</label><input id="product-image-upload" type="file" accept="image/jpeg,image/png,image/webp" multiple @change="uploadProductImages" :disabled="imageUploading" /></div>
+            <div><label for="product-image-url">Или добави URL</label><div style="display:flex;gap:6px"><input id="product-image-url" v-model.trim="productImageUrl" placeholder="https://…" style="margin:0" /><button class="btn btn-secondary" @click="addProductImageUrl" :disabled="!productImageUrl || imageUploading">Добави</button></div></div>
+          </div>
+          <div v-if="imageUploading" class="footer-note">Качване на снимки…</div>
+        </div>
+
+        <div class="product-editor-section">
+          <div class="section-heading"><h3>Варианти и цени</h3><span class="muted" style="font-size:11px">Наличностите се управляват в модула „Склад“.</span></div>
+          <div v-if="editingProduct.variants.length===0" class="empty">Няма варианти.</div>
+          <div v-for="variant in editingProduct.variants" :key="variant.id" class="variant-manage-row">
+            <div><strong>{{ variant.label }}</strong><div class="muted" style="font-size:11px">{{ variant.sku }} · {{ money(variant.price_eur) }} · {{ variant.is_active?'Активен':'Неактивен' }}</div></div>
+            <div class="muted" style="font-size:11px">Свободни: {{ variant.available_qty }}</div>
+            <button class="btn btn-secondary btn-sm" @click="openVariantEditor(variant)">Редактирай</button>
+          </div>
+        </div>
+        <div class="modal-actions"><button class="btn btn-secondary" @click="closeProductEditor">Готово</button></div>
+      </template>
+    </section>
+  </div>
+
+  <!-- Редактор на вариант -->
+  <div v-if="variantEditorOpen" class="modal-backdrop" style="z-index:1100" @click.self="variantEditorOpen=false">
+    <section class="modal-card" style="width:min(560px,100%)" role="dialog" aria-modal="true" aria-labelledby="variant-editor-title">
+      <div class="modal-header"><div><h2 id="variant-editor-title">Редакция на вариант</h2><div class="muted" style="font-size:12px">Цената се прилага за нови поръчки.</div></div><button class="btn btn-secondary btn-sm" @click="variantEditorOpen=false">Затвори ×</button></div>
+      <form v-if="variantEditor" @submit.prevent="saveVariant">
+        <label for="edit-variant-sku">SKU</label><input id="edit-variant-sku" v-model.trim="variantEditor.sku" required maxlength="64" />
+        <label for="edit-variant-label">Наименование на вариант</label><input id="edit-variant-label" v-model.trim="variantEditor.label" required maxlength="120" />
+        <label for="edit-variant-price">Цена (€)</label><input id="edit-variant-price" type="number" min="0" step="0.01" v-model.number="variantEditor.price_eur" required />
+        <label for="edit-variant-order">Ред на показване</label><input id="edit-variant-order" type="number" min="0" step="1" v-model.number="variantEditor.display_order" />
+        <label class="checkbox-line"><input type="checkbox" v-model="variantEditor.allow_preorder" /> Разреши за Pre-order</label>
+        <label class="checkbox-line"><input type="checkbox" v-model="variantEditor.is_active" /> Активен вариант (видим и продаваем)</label>
+        <div class="modal-actions"><button class="btn btn-primary" type="submit" :disabled="variantSaving">{{ variantSaving?'Запазване…':'Запази вариант' }}</button></div>
+      </form>
+    </section>
+  </div>
+
+  <!-- Преглед и потвърждение на поръчка -->
+  <div v-if="confirmationOpen" class="modal-backdrop" style="z-index:1200" @click.self="closeOrderConfirmation" @keydown.esc="closeOrderConfirmation">
+    <section class="modal-card confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="order-confirmation-title">
+      <div class="modal-header">
+        <div>
+          <h2 id="order-confirmation-title">{{ confirmationChannel === 'desk' ? 'Потвърждение на продажба' : 'Преглед на резервацията' }}</h2>
+          <div class="muted" style="font-size:12px">Провери артикулите, вариантите и сумата преди окончателното потвърждение.</div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" @click="closeOrderConfirmation" aria-label="Затвори">Затвори ×</button>
+      </div>
+
+      <p class="confirmation-intro">
+        {{ confirmationChannel === 'desk'
+          ? 'След потвърждение продажбата ще бъде изпратена към избрания метод на плащане. При myPOS плащането започва едва след това действие.'
+          : 'Това е последният преглед преди изпращане на заявката. Резервацията не се заплаща онлайн — плащането и получаването са на гише.' }}
+      </p>
+
+      <div class="confirmation-items">
+        <div v-for="item in confirmationCartItems" :key="item.variant_id" class="confirmation-item">
+          <img class="confirmation-item-image" :src="item.image_url || 'https://placehold.co/96x112?text=Product'" :alt="item.name" @error="$event.target.src='https://placehold.co/96x112?text=Product'" />
+          <div class="confirmation-item-main">
+            <div class="confirmation-item-name">{{ item.name }}</div>
+            <div class="confirmation-item-meta">{{ item.label }} · SKU: {{ item.sku }}<br />{{ item.quantity }} × {{ money(item.price_eur) }}</div>
+            <div v-if="confirmationChannel === 'preorder' && item.preorder_stock_policy === 'backorder'" class="confirmation-item-note">Разрешен е backorder — част от количеството може да очаква бъдещо зареждане.</div>
+          </div>
+          <div class="confirmation-item-total">{{ money(item.price_eur * item.quantity) }}</div>
+        </div>
+      </div>
+
+      <div class="confirmation-summary">
+        <div class="detail-cell"><span>Общо артикули</span><strong>{{ confirmationItemCount }} бр.</strong></div>
+        <div class="detail-cell" v-if="confirmationChannel === 'desk'"><span>Начин на плащане</span><strong>{{ paymentLabel(deskPaymentMethod) }}</strong></div>
+        <div class="detail-cell" v-if="confirmationChannel === 'preorder'"><span>Клиент</span><strong>{{ customerName || 'Не е посочено' }}</strong></div>
+        <div class="detail-cell" v-if="confirmationChannel === 'preorder'"><span>Контакт</span><strong>{{ customerContact || 'Не е посочен' }}</strong></div>
+        <div class="detail-cell" v-if="confirmationChannel === 'preorder'"><span>Получаване</span><strong>На гише</strong></div>
+        <div class="detail-cell" v-if="confirmationChannel === 'preorder'"><span>Плащане</span><strong>При получаване</strong></div>
+      </div>
+
+      <div v-if="confirmationChannel === 'preorder'" class="confirmation-notice">
+        При продуктите с Backorder не всички количества непременно са налични веднага. FIFO разпределението се изпълнява поотделно за всеки вариант; поръчката ще бъде готова за плащане, когато всички нейни артикули бъдат осигурени.
+      </div>
+      <div v-else-if="deskPaymentMethod === 'pos_terminal'" class="confirmation-notice">
+        Ще бъде стартирана реална картова операция през myPOS. Не натискай повторно потвърждение при неясен резултат от терминала.
+      </div>
+
+      <div class="confirmation-total"><strong>Крайна сума</strong><strong>{{ money(confirmationTotal) }}</strong></div>
+      <div class="confirmation-actions">
+        <button type="button" class="btn btn-secondary" @click="closeOrderConfirmation" :disabled="submitting">Назад към редакция</button>
+        <button type="button" class="btn btn-accent" @click="confirmOrderSubmission" :disabled="submitting || confirmationCartItems.length === 0">
+          {{ submitting ? 'Обработка…' : (confirmationChannel === 'desk' ? 'Потвърди продажбата' : 'Потвърди резервацията') }}
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <div v-if="orderDetailOpen" class="modal-backdrop" @click.self="closeOrderDetail" @keydown.esc="closeOrderDetail">
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="order-detail-title">
+      <div class="modal-header"><div><h2 id="order-detail-title">Поръчка {{ orderDetail?.order?.order_number || '' }}</h2><div class="muted" style="font-size:12px">Подробности и история на плащанията</div></div><button class="btn btn-secondary" @click="closeOrderDetail" aria-label="Затвори">Затвори ×</button></div>
+      <div v-if="orderDetailLoading" class="empty">Зареждане на детайлите…</div>
+      <template v-else-if="orderDetail">
+        <div class="detail-grid"><div class="detail-cell"><span>Статус</span><strong><span class="status-pill" :class="'status-'+orderDetail.order.status">{{ statusLabel(orderDetail.order.status) }}</span></strong></div><div class="detail-cell"><span>Създадена</span><strong>{{ dateTime(orderDetail.order.created_at) }}</strong></div><div class="detail-cell"><span>Клиент</span><strong>{{ orderDetail.order.customer_name || '—' }}</strong></div><div class="detail-cell"><span>Контакт</span><strong>{{ orderDetail.order.customer_contact || '—' }}</strong></div><div class="detail-cell"><span>Канал</span><strong>{{ channelLabel(orderDetail.order.channel) }}</strong></div><div class="detail-cell"><span>Общо</span><strong>{{ money(orderDetail.order.total_eur) }}</strong></div></div>
+        <h3>Артикули</h3><div class="table-wrap"><table style="min-width:560px"><thead><tr><th>Артикул</th><th>SKU</th><th>Количество</th><th>Осигурени</th><th>Ед. цена</th><th>Общо</th></tr></thead><tbody><tr v-for="item in orderDetail.order.items" :key="item.id"><td><div class="order-detail-product"><img class="order-detail-thumb" :src="item.image_url || 'https://placehold.co/96x112?text=Product'" :alt="item.product_name" @error="$event.target.src='https://placehold.co/96x112?text=Product'" /><div class="order-detail-product-copy"><strong>{{ item.product_name }}</strong><div class="muted" style="font-size:11px">{{ item.variant_label }}</div></div></div></td><td><code>{{ item.sku }}</code></td><td>{{ item.quantity }}</td><td>{{ item.reserved_quantity }}<span v-if="item.backordered_quantity>0" class="text-warning"> (чакат {{ item.backordered_quantity }})</span></td><td>{{ money(item.unit_price_eur) }}</td><td><strong>{{ money(item.unit_price_eur*item.quantity) }}</strong></td></tr></tbody></table></div>
+        <h3 style="margin-top:22px">Платежна история</h3><div v-if="orderDetail.payments.length===0" class="empty">Няма записани платежни опити.</div><div v-else class="table-wrap"><table style="min-width:560px"><thead><tr><th>Дата</th><th>Метод</th><th>Сума</th><th>Статус</th><th>Референция / бележка</th></tr></thead><tbody><tr v-for="payment in orderDetail.payments" :key="payment.id"><td>{{ dateTime(payment.created_at) }}</td><td>{{ paymentLabel(payment.payment_method) }}<div class="muted" style="font-size:11px">{{ providerLabel(payment.provider) }}</div></td><td>{{ money(payment.amount_eur) }}</td><td><span class="status-pill" :class="'payment-'+payment.status">{{ paymentStatusLabel(payment.status) }}</span><div v-if="payment.fiscal_print_result" class="muted" style="font-size:11px">{{ payment.fiscal_print_result }}</div></td><td><code v-if="payment.transaction_ref">{{ payment.transaction_ref }}</code><span v-else class="muted">—</span><div v-if="payment.error_message" class="muted" style="font-size:11px">{{ payment.error_message }}</div><div v-if="payment.resolution_note" class="muted" style="font-size:11px">{{ payment.resolution_note }}</div></td></tr></tbody></table></div>
+        <div class="modal-actions"><button class="btn btn-secondary" @click="closeOrderDetail">Затвори</button></div>
+      </template>
+      <div v-else class="empty">Детайлите за поръчката не са налични.</div>
+    </section>
+  </div>
+</div>
+
+<script>
+// Apache internally rewrites /backbone to /frontend/index.html. The path check
+// keeps the staff entry point unavailable from the public storefront UI.
+const IS_BACKBONE_ENTRY = /^\/backbone\/?$/.test(window.location.pathname);
+const API_URL = '../backend/api.php';
+const { createApp } = Vue;
+function localDateISO(date) { const parts = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Sofia',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(date)); const values = Object.fromEntries(parts.map(part=>[part.type,part.value])); return `${values.year}-${values.month}-${values.day}`; }
+function shiftDateISO(dateISO, days) { const [year,month,day]=dateISO.split('-').map(Number); const shifted=new Date(Date.UTC(year,month-1,day+days)); return `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth()+1).padStart(2,'0')}-${String(shifted.getUTCDate()).padStart(2,'0')}`; }
+
+createApp({
+  data() {
+    return {
+      appVersion: '1.7.10',
+      isBackboneEntry: IS_BACKBONE_ENTRY,
+      mode: IS_BACKBONE_ENTRY ? 'desk' : 'storefront',
+      internalTab: 'desk',
+      preorderActive: true,
+      showVariantBarcodes: true,
+      barcodeVisibilitySaving: false,
+      products: [],
+      catalogProducts: [],
+      catalogLoading: false,
+      catalogSearch: '',
+      catalogStatusFilter: 'all',
+      storeSearch: '',
+      storeCategory: 'all',
+      selectedProduct: null,
+      selectedProductImageIndex: 0,
+      selectedVariantId: null,
+      selectedProductQuantity: 1,
+      productEditorOpen: false,
+      editingProduct: null,
+      productSaving: false,
+      productImageUrl: '',
+      imageUploading: false,
+      variantEditorOpen: false,
+      variantEditor: null,
+      variantSaving: false,
+      orders: [],
+      payments: [],
+      movements: [],
+      ordersMeta: { page:1, per_page:20, total:0, total_pages:1 },
+      paymentsMeta: { page:1, per_page:20, total:0, total_pages:1 },
+      movementsMeta: { page:1, per_page:20, total:0, total_pages:1 },
+      ordersLoading: false,
+      paymentsLoading: false,
+      movementsLoading: false,
+      orderReadinessFilter: 'all',
+      orderDateFrom: '',
+      orderDateTo: '',
+      paymentSearch: '',
+      paymentStatusFilter: 'all',
+      paymentMethodFilter: 'all',
+      paymentDateFrom: '',
+      paymentDateTo: '',
+      movementDateFrom: '',
+      movementDateTo: '',
+      report: null,
+      reportLoading: false,
+      reportFrom: `${localDateISO(new Date()).slice(0,7)}-01`,
+      reportTo: localDateISO(new Date()),
+      orderDetail: null,
+      orderDetailOpen: false,
+      orderDetailLoading: false,
+      confirmationOpen: false,
+      confirmationChannel: null,
+      summary: { paidTotalEur:0, cashPaidEur:0, posPaidEur:0, deskPaidEur:0, preorderPaidEur:0, activeTotalEur:0, pendingTotalEur:0, paidCount:0, pendingCount:0, readyPendingCount:0, backorderPendingCount:0, cancelledCount:0, totalOrders:0 },
+      preorderCart: [],
+      deskCart: [],
+      deskSearch: '',
+      deskScanBuffer: '',
+      deskScanLastKeyAt: 0,
+      barcodeCache: {},
+      orderSearch: '',
+      orderChannelFilter: 'all',
+      orderStatusFilter: 'all',
+      orderPaymentFilter: 'all',
+      movementSearch: '',
+      customerName: '',
+      customerContact: '',
+      deskPaymentMethod: 'pos_terminal',
+      submitting: false,
+      savingCatalog: false,
+      paymentBusy: {},
+      paymentResolveBusy: {},
+      paymentRequestKeys: {},
+      preorderOrderRequestKey: null,
+      deskOrderRequestKey: null,
+      deskPaymentRequestKey: null,
+      loadingPublic: false,
+      loadingStaff: false,
+      myposChecking: false,
+      loginBusy: false,
+      authenticated: false,
+      staff: null,
+      csrfToken: '',
+      loginUsername: '',
+      loginPassword: '',
+      message: '',
+      messageType: '',
+      newProduct: { name:'', category:'', short_description:'', description:'', image_url:'', sku:'', label:'Стандартен', price_eur:10, stock_qty:0, allow_preorder:true, preorder_stock_policy:'stock_only' },
+      newVariant: { product_id:'', sku:'', label:'', price_eur:10, stock_qty:0, allow_preorder:true },
+      restockForm: { variant_id:'', quantity:10 },
+      staffUsers: [],
+      staffUsersLoading: false,
+      staffUserSaving: false,
+      newStaffUser: { username:'', role:'cashier', password:'' },
+      auditRows: [],
+      auditMeta: { page:1, per_page:25, total:0, total_pages:1 },
+      auditLoading: false,
+      auditSearch: '',
+      auditEventFilter: '',
+      auditDateFrom: '',
+      auditDateTo: '',
+    };
+  },
+  computed: {
+    preorderCartTotal() { return this.cartTotal(this.preorderCart); },
+    deskCartTotal() { return this.cartTotal(this.deskCart); },
+    confirmationCartItems() {
+      const cart = this.confirmationChannel === 'desk' ? this.deskCart : this.preorderCart;
+      return cart.map(item => {
+        const found = this.findVariant(item.variant_id);
+        return { ...item, preorder_stock_policy: found?.product?.preorder_stock_policy || 'stock_only' };
+      });
+    },
+    confirmationItemCount() { return this.confirmationCartItems.reduce((sum,item)=>sum+Number(item.quantity||0),0); },
+    confirmationTotal() { return this.cartTotal(this.confirmationCartItems); },
+    selectedVariant() { return this.selectedProduct?.variants?.find(v => Number(v.id) === Number(this.selectedVariantId)) || null; },
+    selectedProductImage() {
+      const images = this.selectedProductImages(this.selectedProduct);
+      return images[this.selectedProductImageIndex]?.image_url || this.productCover(this.selectedProduct);
+    },
+    selectedVariantMaxAddQuantity() {
+      if (!this.selectedProduct || !this.selectedVariant || !this.selectedVariant.allow_preorder || !this.preorderActive) return 0;
+      if (this.selectedProduct.preorder_stock_policy === 'backorder') return 100;
+      const available = Number(this.selectedVariant.available_qty) || 0;
+      const alreadyInCart = this.preorderCartQuantity(this.selectedVariant.id);
+      return Math.max(0, Math.min(100, available - alreadyInCart));
+    },
+    storeCategories() { return [...new Set(this.products.map(p => (p.category || '').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'bg')); },
+    filteredStoreProducts() {
+      const query = this.storeSearch.trim().toLocaleLowerCase('bg');
+      return this.products.filter(p => {
+        if (this.storeCategory !== 'all' && p.category !== this.storeCategory) return false;
+        if (!query) return true;
+        const variantsText = (p.variants || []).map(v => `${v.sku} ${v.label}`).join(' ');
+        return `${p.name || ''} ${p.category || ''} ${p.short_description || ''} ${p.description || ''} ${variantsText}`.toLocaleLowerCase('bg').includes(query);
+      }).sort((a,b) => Number(b.is_featured)-Number(a.is_featured) || Number(a.display_order||0)-Number(b.display_order||0) || Number(b.id)-Number(a.id));
+    },
+    filteredCatalogProducts() {
+      const q = this.catalogSearch.trim().toLocaleLowerCase('bg');
+      return this.catalogProducts.filter(p => {
+        if (this.catalogStatusFilter === 'active' && !p.is_active) return false;
+        if (this.catalogStatusFilter === 'inactive' && p.is_active) return false;
+        if (!q) return true;
+        const variantsText = (p.variants || []).map(v => `${v.sku} ${v.label}`).join(' ');
+        return `${p.name || ''} ${p.category || ''} ${variantsText}`.toLocaleLowerCase('bg').includes(q);
+      });
+    },
+    filteredDeskProducts() {
+      const q = this.deskSearch.trim().toLowerCase();
+      if (!q) return this.products;
+      return this.products.map(p => {
+        const nameMatch = (p.name || '').toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q);
+        const variants = (p.variants || []).filter(v => nameMatch || (v.sku || '').toLowerCase().includes(q) || (v.label || '').toLowerCase().includes(q));
+        return variants.length ? { ...p, variants } : null;
+      }).filter(Boolean);
+    },
+    filteredOrders() { return this.orders; },
+    filteredMovements() { return this.movements; },
+    hasOrderFilters() {
+      return !!this.orderSearch || this.orderChannelFilter !== 'all' || this.orderStatusFilter !== 'all' || this.orderPaymentFilter !== 'all' || this.orderReadinessFilter !== 'all' || !!this.orderDateFrom || !!this.orderDateTo;
+    },
+    hasPaymentFilters() { return !!this.paymentSearch || this.paymentStatusFilter !== 'all' || this.paymentMethodFilter !== 'all' || !!this.paymentDateFrom || !!this.paymentDateTo; },
+    hasMovementFilters() { return !!this.movementSearch || !!this.movementDateFrom || !!this.movementDateTo; },
+    hasAuditFilters() { return !!this.auditSearch || !!this.auditEventFilter || !!this.auditDateFrom || !!this.auditDateTo; },
+    reportMaxDaily() { return this.report?.daily?.reduce((max,row)=>Math.max(max,Number(row.revenue)||0),0) || 0; },
+  },
+  async mounted() {
+    document.addEventListener('keydown', this.handleGlobalKeydown);
+    // Public visitors load only the storefront. The /backbone entry loads the
+    // existing staff session/login flow without fetching public catalogue data.
+    if (!this.isBackboneEntry) await this.loadPublicData();
+    await this.loadAuthStatus();
+  },
+  beforeUnmount() {
+    document.removeEventListener('keydown', this.handleGlobalKeydown);
+  },
+  methods: {
+    async apiRequest(action, options = {}) {
+      const method = options.method || 'GET';
+      const headers = { 'Accept':'application/json' };
+      if (options.body !== undefined && options.body !== null) headers['Content-Type'] = 'application/json';
+      if (this.csrfToken) headers['X-CSRF-Token'] = this.csrfToken;
+      const query = new URLSearchParams({ action });
+      Object.entries(options.query || {}).forEach(([key,value]) => {
+        if (value !== undefined && value !== null && String(value) !== '') query.set(key, String(value));
+      });
+      let response;
+      try {
+        response = await fetch(`${API_URL}?${query.toString()}`, {
+          method, headers, credentials:'same-origin',
+          body: options.body !== undefined && options.body !== null ? JSON.stringify(options.body) : undefined,
+        });
+      } catch (error) {
+        throw new Error('Няма връзка със сървъра. Провери интернет връзката и опитай отново.');
+      }
+      let data;
+      try { data = await response.json(); }
+      catch { throw new Error('Сървърът върна невалиден отговор.'); }
+      if (response.status === 401 && action !== 'login') {
+        this.authenticated = false;
+        this.staff = null;
+        this.orders = []; this.payments = []; this.movements = []; this.report = null;
+        this.catalogProducts = []; this.staffUsers = []; this.auditRows = [];
+        this.summary = this.emptySummary();
+        this.orderDetail = null; this.orderDetailOpen = false;
+      }
+      if (!response.ok || data.error) throw new Error(data.error || `Грешка при заявката (${response.status}).`);
+      return data;
+    },
+    showMessage(text, type = '') { this.message = text; this.messageType = type; },
+    async loadPublicData() {
+      this.loadingPublic = true;
+      try {
+        const data = await this.apiRequest('public_bootstrap');
+        this.preorderActive = !!data.preorder_active;
+        this.showVariantBarcodes = data.show_variant_barcodes !== false;
+        this.products = Array.isArray(data.products) ? data.products : [];
+      } catch (error) { this.showMessage(error.message, 'error'); }
+      finally { this.loadingPublic = false; }
+    },
+    async loadAuthStatus() {
+      try {
+        const data = await this.apiRequest('auth_status');
+        this.csrfToken = data.csrf_token || '';
+        this.authenticated = !!data.authenticated;
+        this.staff = data.staff || null;
+        if (this.authenticated && this.mode === 'desk') await this.loadStaffData();
+      } catch (error) { this.showMessage(error.message, 'error'); }
+    },
+    emptySummary() {
+      return {paidTotalEur:0,cashPaidEur:0,posPaidEur:0,deskPaidEur:0,preorderPaidEur:0,activeTotalEur:0,pendingTotalEur:0,paidCount:0,pendingCount:0,readyPendingCount:0,backorderedPendingCount:0,cancelledCount:0,totalOrders:0};
+    },
+    async loadStaffData() {
+      if (!this.authenticated) return;
+      this.loadingStaff = true;
+      try {
+        const data = await this.apiRequest('staff_context');
+        this.preorderActive = !!data.preorder_active;
+        this.products = Array.isArray(data.products) ? data.products : [];
+        if (this.staff?.role === 'admin') {
+          this.summary = data.summary || this.summary;
+          await Promise.all([this.loadOrdersPage(1), this.loadPaymentsPage(1), this.loadMovementsPage(1)]);
+          if (this.internalTab === 'statistics') await this.loadReportSummary();
+        } else if (this.staff?.role === 'cashier') {
+          // Cashier scope is deliberately limited to Desk and Orders.
+          this.summary = this.emptySummary();
+          this.payments = []; this.movements = []; this.report = null;
+          this.catalogProducts = []; this.staffUsers = []; this.auditRows = [];
+          this.paymentsMeta = {page:1,per_page:20,total:0,total_pages:1};
+          this.movementsMeta = {page:1,per_page:20,total:0,total_pages:1};
+          await this.loadOrdersPage(1);
+        }
+        if (!this.newVariant.product_id && this.products.length) this.newVariant.product_id = this.products[0].id;
+      } catch (error) { this.showMessage(error.message, 'error'); }
+      finally { this.loadingStaff = false; }
+    },
+    async loadCatalogProducts() {
+      if (!this.authenticated || this.staff?.role !== 'admin') return;
+      this.catalogLoading = true;
+      try {
+        const data = await this.apiRequest('catalog_products');
+        this.catalogProducts = Array.isArray(data.products) ? data.products : [];
+        if (!this.newVariant.product_id && this.catalogProducts.some(p=>p.is_active)) {
+          this.newVariant.product_id = this.catalogProducts.find(p=>p.is_active).id;
+        }
+      } catch (error) { this.showMessage(error.message, 'error'); }
+      finally { this.catalogLoading = false; }
+    },
+    async switchMode(nextMode) {
+      // Internal mode can only be entered through the unadvertised /backbone URL.
+      if (!this.isBackboneEntry || nextMode !== 'desk') return;
+      this.mode = 'desk';
+      this.message = '';
+      if (this.authenticated) { await this.loadStaffData(); this.focusDeskSearch(); }
+    },
+    canAccessInternalTab(tab) {
+      if (!this.staff) return false;
+      const cashierTabs = ['desk', 'orders'];
+      const adminTabs = ['desk', 'orders', 'catalog', 'stock', 'payments', 'management', 'team', 'audit', 'statistics'];
+      if (this.staff.role === 'admin') return adminTabs.includes(tab);
+      if (this.staff.role === 'cashier') return cashierTabs.includes(tab);
+      return false;
+    },
+    async switchInternalTab(tab) {
+      if (!this.canAccessInternalTab(tab)) {
+        if (!this.canAccessInternalTab(this.internalTab)) this.internalTab = 'desk';
+        return;
+      }
+      this.internalTab = tab;
+      this.message = '';
+
+      try {
+        if (tab === 'desk') {
+          this.focusDeskSearch();
+        } else if (tab === 'catalog') {
+          await this.loadCatalogProducts();
+        } else if (tab === 'orders') {
+          await this.loadOrdersPage(this.ordersMeta.page || 1);
+        } else if (tab === 'stock') {
+          await this.loadMovementsPage(this.movementsMeta.page || 1);
+        } else if (tab === 'payments') {
+          await this.loadPaymentsPage(this.paymentsMeta.page || 1);
+        } else if (tab === 'statistics') {
+          await this.loadReportSummary();
+        } else if (tab === 'team') {
+          await this.loadStaffUsers();
+        } else if (tab === 'audit') {
+          await this.loadAuditPage(1);
+        }
+      } catch (error) {
+        this.showMessage(error.message, 'error');
+      }
+    },
+    async login() {
+      this.loginBusy = true;
+      try {
+        const data = await this.apiRequest('login', { method:'POST', body:{ username:this.loginUsername, password:this.loginPassword } });
+        this.authenticated = true;
+        this.staff = data.staff;
+        this.csrfToken = data.csrf_token || '';
+        this.loginPassword = '';
+        this.showMessage(`Успешен вход: ${this.staff.username}.`, 'success');
+        await this.loadStaffData();
+      } catch (error) { this.showMessage(error.message, 'error'); }
+      finally { this.loginBusy = false; }
+    },
+    async logout() {
+      try { const logoutData = await this.apiRequest('logout', { method:'POST', body:{} }); this.csrfToken = logoutData.csrf_token || ''; }
+      catch (error) { this.showMessage(error.message, 'error'); }
+      this.authenticated = false; this.staff = null; this.orders = []; this.payments = []; this.movements = []; this.report = null; this.summary = this.emptySummary();
+      this.catalogProducts = []; this.staffUsers = []; this.auditRows = [];
+      this.deskCart = []; this.orderDetail = null; this.orderDetailOpen = false; this.confirmationOpen = false; this.confirmationChannel = null; this.csrfToken = ''; this.internalTab = 'desk';
+      if (!this.isBackboneEntry) await this.loadPublicData();
+      this.showMessage('Излезе от служебната част.', 'success');
+    },
+    newUuid() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0;
+        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+      });
+    },
+    paymentStatusLabel(status) {
+      return ({ initiated:'Създаден', processing:'В процес', approved:'Одобрено', declined:'Отказано', unknown:'Неясен резултат', failed:'Неуспешно' })[status] || status || '—';
+    },
+    async checkMyPosConnection() {
+      if (this.myposChecking) return;
+      this.myposChecking = true;
+      try {
+        const result = await this.apiRequest('mypos_health', { method:'POST', body:{} });
+        this.showMessage(result.message || 'myPOS отговори успешно на ReadItems.', 'success');
+      } catch (error) {
+        this.showMessage(error.message || 'Неуспешна проверка на myPOS.', 'error');
+      } finally {
+        this.myposChecking = false;
+      }
+    },
+    isPaymentReconcileReady(payment) {
+      if (payment.status === 'unknown') return true;
+      if (payment.status !== 'processing' || !payment.updated_at) return false;
+      const updatedAt = new Date(payment.updated_at).getTime();
+      return Number.isFinite(updatedAt) && (Date.now() - updatedAt) >= 120000;
+    },
+    providerLabel(provider) {
+      return ({ cash:'Каса', mockpos:'MOCK POS', mypos:'myPOS', legacy:'Исторически импорт', manual_reconciliation:'Ръчна сверка' })[provider] || provider || '—';
+    },
+    money(value) {
+      const number = Number(value || 0);
+      return new Intl.NumberFormat('bg-BG', { style:'currency', currency:'EUR' }).format(Number.isFinite(number) ? number : 0);
+    },
+    dateTime(value) {
+      if (!value) return '—';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return value;
+      return new Intl.DateTimeFormat('bg-BG', { dateStyle:'short', timeStyle:'short', timeZone:'Europe/Sofia' }).format(date);
+    },
+    localDate(value) { return localDateISO(value instanceof Date ? value : new Date(value)); },
+    shortDate(value) { const date = new Date(`${value}T12:00:00Z`); return new Intl.DateTimeFormat('bg-BG',{day:'2-digit',month:'2-digit',timeZone:'Europe/Sofia'}).format(date); },
+    dailyBarWidth(value) { return `${this.reportMaxDaily > 0 ? Math.max(1, Number(value) / this.reportMaxDaily * 100) : 0}%`; },
+    async loadStaffUsers() {
+      this.staffUsersLoading = true;
+      try {
+        const data = await this.apiRequest('staff_users');
+        this.staffUsers = data.users || [];
+      } catch (error) { this.showMessage(error.message, 'error'); }
+      finally { this.staffUsersLoading = false; }
+    },
+    async createStaffUser() {
+      if (this.staffUserSaving) return;
+      this.staffUserSaving = true;
+      try {
+        const created = await this.apiRequest('create_staff_user', { method:'POST', body:{ ...this.newStaffUser } });
+        this.showMessage(`Създаден е служебен профил ${created.username}.`, 'success');
+        this.newStaffUser = { username:'', role:'cashier', password:'' };
+        await this.loadStaffUsers();
+      } catch (error) { this.showMessage(error.message, 'error'); }
+      finally { this.staffUserSaving = false; }
+    },
+    async saveStaffUser(user) {
+      if (this.staffUserSaving) return;
+      this.staffUserSaving = true;
+      try {
+        await this.apiRequest('update_staff_user', { method:'POST', body:{ user_id:user.id, role:user.role, is_active:user.is_active } });
+        this.showMessage(`Профилът ${user.username} е обновен.`, 'success');
+        await this.loadStaffUsers();
+      } catch (error) { this.showMessage(error.message, 'error'); await this.loadStaffUsers(); }
+      finally { this.staffUserSaving = false; }
+    },
+    async toggleStaffUser(user) {
+      const next = !user.is_active;
+      if (!window.confirm(`${next ? 'Активиране' : 'Деактивиране'} на профил ${user.username}?`)) return;
+      if (this.staffUserSaving) return;
+      this.staffUserSaving = true;
+      try {
+        await this.apiRequest('update_staff_user', { method:'POST', body:{ user_id:user.id, role:user.role, is_active:next } });
+        this.showMessage(`Профилът ${user.username} е ${next ? 'активиран' : 'деактивиран'}.`, 'success');
+        await this.loadStaffUsers();
+      } catch (error) { this.showMessage(error.message, 'error'); await this.loadStaffUsers(); }
+      finally { this.staffUserSaving = false; }
+    },
+    async resetStaffPassword(user) {
+      const password = window.prompt(`Нова парола за ${user.username} (минимум 12 символа):`);
+      if (password === null) return;
+      if (password.length < 12) { this.showMessage('Паролата трябва да е минимум 12 символа.', 'error'); return; }
+      if (!window.confirm(`Да се промени ли паролата на ${user.username}?`)) return;
+      this.staffUserSaving = true;
+      try {
+        await this.apiRequest('update_staff_user', { method:'POST', body:{ user_id:user.id, role:user.role, is_active:user.is_active, password } });
+        this.showMessage(`Паролата на ${user.username} е променена.`, 'success');
+        await this.loadStaffUsers();
+      } catch (error) { this.showMessage(error.message, 'error'); }
+      finally { this.staffUserSaving = false; }
+    },
+    async loadAuditPage(page = this.auditMeta.page) {
+      this.auditLoading = true;
+      try {
+        const data = await this.apiRequest('audit_log', { query:{ page, per_page:this.auditMeta.per_page, q:this.auditSearch, event:this.auditEventFilter, date_from:this.auditDateFrom, date_to:this.auditDateTo } });
+        this.auditRows = data.audit || [];
+        this.auditMeta = { page:data.page, per_page:data.per_page, total:data.total, total_pages:data.total_pages };
+      } catch (error) { this.showMessage(error.message, 'error'); }
+      finally { this.auditLoading = false; }
+    },
+    applyAuditFilters() { this.loadAuditPage(1); },
+    resetAuditFilters() { this.auditSearch=''; this.auditEventFilter=''; this.auditDateFrom=''; this.auditDateTo=''; this.loadAuditPage(1); },
+    formatAuditDetails(details) {
+      if (!details || typeof details !== 'object') return '—';
+      const entries = Object.entries(details).filter(([key,value]) => value !== null && value !== undefined && value !== '');
+      return entries.length ? entries.map(([key,value]) => `${key}: ${typeof value === 'object' ? JSON.stringify(value) : String(value)}`).join(' · ') : '—';
+    },
+    setReportPreset(preset) {
+      const today = localDateISO(new Date());
+      let from = today;
+      if (preset === '7days') from = shiftDateISO(today, -6);
+      else if (preset === '30days') from = shiftDateISO(today, -29);
+      else if (preset === 'month') from = `${today.slice(0,7)}-01`;
+      this.reportFrom = from; this.reportTo = today; this.loadReportSummary();
+    },
+    async loadReportSummary() {
+      if (!this.reportFrom || !this.reportTo) { this.showMessage('Избери начална и крайна дата.', 'error'); return; }
+      if (this.reportFrom > this.reportTo) { this.showMessage('Началната дата не може да е след крайната.', 'error'); return; }
+      this.reportLoading = true;
+      try { this.report = await this.apiRequest('report_summary',{query:{date_from:this.reportFrom,date_to:this.reportTo}}); }
+      catch (error) { this.showMessage(error.message,'error'); }
+      finally { this.reportLoading = false; }
+    },
+    async loadOrdersPage(page = this.ordersMeta.page) {
+      this.ordersLoading = true;
+      try {
+        const data = await this.apiRequest('staff_orders',{query:{page,per_page:this.ordersMeta.per_page,q:this.orderSearch,channel:this.orderChannelFilter==='all'?'':this.orderChannelFilter,status:this.orderStatusFilter==='all'?'':this.orderStatusFilter,payment:this.orderPaymentFilter==='all'?'':this.orderPaymentFilter,readiness:this.orderReadinessFilter==='all'?'':this.orderReadinessFilter,date_from:this.orderDateFrom,date_to:this.orderDateTo}});
+        this.orders = data.orders || []; this.ordersMeta = {page:data.page,per_page:data.per_page,total:data.total,total_pages:data.total_pages};
+      } catch (error) { this.showMessage(error.message,'error'); }
+      finally { this.ordersLoading = false; }
+    },
+    applyOrderFilters() { this.loadOrdersPage(1); },
+    resetOrderFilters() { this.orderSearch=''; this.orderChannelFilter='all'; this.orderStatusFilter='all'; this.orderPaymentFilter='all'; this.orderReadinessFilter='all'; this.orderDateFrom=''; this.orderDateTo=''; this.loadOrdersPage(1); },
+    async loadPaymentsPage(page = this.paymentsMeta.page) {
+      this.paymentsLoading = true;
+      try {
+        const data = await this.apiRequest('staff_payments',{query:{page,per_page:this.paymentsMeta.per_page,q:this.paymentSearch,status:this.paymentStatusFilter==='all'?'':this.paymentStatusFilter,method:this.paymentMethodFilter==='all'?'':this.paymentMethodFilter,date_from:this.paymentDateFrom,date_to:this.paymentDateTo}});
+        this.payments = data.payments || []; this.paymentsMeta = {page:data.page,per_page:data.per_page,total:data.total,total_pages:data.total_pages};
+      } catch (error) { this.showMessage(error.message,'error'); }
+      finally { this.paymentsLoading = false; }
+    },
+    applyPaymentFilters() { this.loadPaymentsPage(1); },
+    resetPaymentFilters() { this.paymentSearch=''; this.paymentStatusFilter='all'; this.paymentMethodFilter='all'; this.paymentDateFrom=''; this.paymentDateTo=''; this.loadPaymentsPage(1); },
+    async loadMovementsPage(page = this.movementsMeta.page) {
+      this.movementsLoading = true;
+      try {
+        const data = await this.apiRequest('staff_movements',{query:{page,per_page:this.movementsMeta.per_page,q:this.movementSearch,date_from:this.movementDateFrom,date_to:this.movementDateTo}});
+        this.movements = data.movements || []; this.movementsMeta = {page:data.page,per_page:data.per_page,total:data.total,total_pages:data.total_pages};
+      } catch (error) { this.showMessage(error.message,'error'); }
+      finally { this.movementsLoading = false; }
+    },
+    applyMovementFilters() { this.loadMovementsPage(1); },
+    resetMovementFilters() { this.movementSearch=''; this.movementDateFrom=''; this.movementDateTo=''; this.loadMovementsPage(1); },
+    async openOrderDetail(orderId) {
+      this.orderDetailOpen = true; this.orderDetailLoading = true; this.orderDetail = null;
+      try { this.orderDetail = await this.apiRequest('order_detail',{query:{order_id:orderId}}); }
+      catch (error) { this.showMessage(error.message,'error'); this.orderDetailOpen = false; }
+      finally { this.orderDetailLoading = false; }
+    },
+    closeOrderDetail() { this.orderDetailOpen = false; this.orderDetail = null; },
+    barcodeDataUri(sku) {
+      const key = String(sku || '');
+      if (!key) return '';
+      if (!Object.prototype.hasOwnProperty.call(this.barcodeCache, key)) {
+        this.barcodeCache[key] = window.PreorderCode128?.toDataUri(key) || '';
+      }
+      return this.barcodeCache[key];
+    },
+    barcodePixelWidth(sku) {
+      return window.PreorderCode128?.screenMetrics(String(sku || ''))?.width || 484;
+    },
+    addDeskBySku(rawSku) {
+      const original = String(rawSku || '').trim();
+      const query = original.toLowerCase();
+      if (!query) return false;
+      for (const product of this.products) {
+        for (const variant of (product.variants || [])) {
+          if (String(variant.sku || '').trim().toLowerCase() === query) {
+            const added = this.addToCart('desk', product, variant);
+            if (added) this.showMessage(`Добавен към сметката: ${product.name} (${variant.sku}).`, 'success');
+            this.deskSearch = '';
+            return added;
+          }
+        }
+      }
+      this.deskSearch = '';
+      this.showMessage(`Не е намерен точен SKU: ${original}.`, 'error');
+      return false;
+    },
+    captureDeskScannerKey(event) {
+      if (!this.authenticated || this.mode !== 'desk' || this.internalTab !== 'desk' || !this.canAccessInternalTab('desk')) return false;
+      const dialogOpen = this.confirmationOpen || this.orderDetailOpen || !!this.selectedProduct || this.productEditorOpen;
+      if (dialogOpen) { this.deskScanBuffer = ''; this.deskScanLastKeyAt = 0; return false; }
+
+      const target = event.target;
+      const isDeskSearch = target === this.$refs.deskSearchInput;
+      const editable = target && (
+        (target.matches && target.matches('input, textarea, select')) ||
+        target.isContentEditable ||
+        (target.closest && target.closest('[contenteditable="true"], input, textarea, select'))
+      );
+      if ((editable && !isDeskSearch) || event.ctrlKey || event.altKey || event.metaKey) return false;
+
+      if (event.key === 'Enter') {
+        const scanned = this.deskScanBuffer.trim();
+        this.deskScanBuffer = '';
+        this.deskScanLastKeyAt = 0;
+        if (scanned.length >= 3) {
+          event.preventDefault();
+          this.deskSearch = '';
+          // Do not move focus back to the search field after a scan.
+          // The document-level keyboard-wedge listener remains active, so
+          // the next scan is captured even when focus stays on a lower row.
+          // This keeps the cashier's current scroll position unchanged.
+          this.addDeskBySku(scanned);
+          return true;
+        }
+        return false;
+      }
+
+      if (event.key === 'Escape') { this.deskScanBuffer = ''; this.deskScanLastKeyAt = 0; return false; }
+      const character = window.PreorderKeyboardWedge?.character(event) || '';
+      if (!character) return false;
+
+      const now = Date.now();
+      if (isDeskSearch) {
+        // Preserve normal typing in the search input. A fast keyboard-wedge
+        // sequence is recognized after the second key; the first typed key is
+        // removed and the captured scan is then handled on its Enter suffix.
+        const elapsed = this.deskScanLastKeyAt ? now - this.deskScanLastKeyAt : Infinity;
+        if (elapsed > 70 || !this.deskScanBuffer) {
+          this.deskScanBuffer = character;
+          this.deskScanLastKeyAt = now;
+          return false;
+        }
+        if (this.deskScanBuffer.length === 1) this.deskSearch = '';
+        this.deskScanBuffer += character;
+        this.deskScanLastKeyAt = now;
+        event.preventDefault();
+        return true;
+      }
+
+      if (!this.deskScanLastKeyAt || now - this.deskScanLastKeyAt > 120) this.deskScanBuffer = '';
+      this.deskScanBuffer += character;
+      this.deskScanLastKeyAt = now;
+      event.preventDefault();
+      return true;
+    },
+    focusDeskSearch() { this.$nextTick(() => { this.$refs.deskSearchInput?.focus(); }); },
+    handleGlobalKeydown(event) {
+      if (this.captureDeskScannerKey(event)) return;
+      if (event.key === 'F2' && this.authenticated && this.mode === 'desk' && !event.repeat) {
+        // F2 is global across the authenticated internal modules. It returns
+        // the operator to Desk and focuses the SKU/product search field.
+        // Keep an open dialog/editor intact; shortcuts must not navigate behind it.
+        event.preventDefault();
+        const dialogOpen = this.confirmationOpen || this.orderDetailOpen || !!this.selectedProduct || this.productEditorOpen;
+        if (!dialogOpen && this.canAccessInternalTab('desk')) {
+          if (this.internalTab === 'desk') this.focusDeskSearch();
+          else this.switchInternalTab('desk');
+        }
+      }
+      if (event.key === 'Escape' && this.confirmationOpen) this.closeOrderConfirmation();
+      if (event.key === 'Escape' && this.orderDetailOpen) this.closeOrderDetail();
+      if (event.key === 'Escape' && this.selectedProduct) this.closeProductDetail();
+      if (event.key === 'Escape' && this.productEditorOpen) this.closeProductEditor();
+    },
+    clearDeskCart() { if (this.deskCart.length && window.confirm('Да се изчисти ли цялата сметка?')) this.deskCart = []; },
+    statusLabel(status) { return ({ pending:'Чакаща', paid:'Платена', cancelled:'Отказана', fulfilled:'Приключена' })[status] || status || '—'; },
+    paymentLabel(method) { return ({ pay_later:'При получаване', cash:'В брой', pos_terminal:'POS терминал', bank:'Банков превод' })[method] || method || '—'; },
+    channelLabel(channel) { return channel === 'desk' ? 'Гише' : 'Pre-order'; },
+    cartTotal(cart) { return cart.reduce((sum,item) => sum + Number(item.price_eur) * item.quantity, 0); },
+    getCart(cartType) { return cartType === 'desk' ? this.deskCart : this.preorderCart; },
+    setCart(cartType, value) { if (cartType === 'desk') this.deskCart = value; else this.preorderCart = value; },
+    deskCartQuantity(variantId) { const item = this.deskCart.find(row => row.variant_id === variantId); return item ? item.quantity : 0; },
+    preorderCartQuantity(variantId) { const item = this.preorderCart.find(row => row.variant_id === variantId); return item ? item.quantity : 0; },
+    findVariant(variantId) {
+      for (const product of this.products) {
+        const variant = (product.variants || []).find(row => row.id === variantId);
+        if (variant) return { product, variant };
+      }
+      return null;
+    },
+    addToCart(cartType, product, variant, addQuantity = 1) {
+      const quantity = Math.max(1, Math.min(100000, Number(addQuantity) || 1));
+      if (cartType === 'preorder' && (!this.preorderActive || !variant.allow_preorder || variant.is_active === false)) return false;
+      const cart = [...this.getCart(cartType)];
+      const existing = cart.find(row => row.variant_id === variant.id);
+      const currentQuantity = existing ? existing.quantity : 0;
+      const nextQuantity = currentQuantity + quantity;
+      const available = Number(variant.available_qty ?? variant.stock_qty ?? 0);
+      if (cartType === 'desk' && (!Number.isFinite(available) || nextQuantity > available)) {
+        this.showMessage(`Няма достатъчна свободна наличност за ${variant.sku}.`, 'error'); return false;
+      }
+      if (cartType === 'preorder' && product.preorder_stock_policy === 'stock_only' && (!Number.isFinite(available) || nextQuantity > available)) {
+        this.showMessage(`Няма достатъчна свободна наличност за ${variant.sku}.`, 'error'); return false;
+      }
+      if (existing) existing.quantity = nextQuantity;
+      else cart.push({ variant_id:variant.id, name:product.name, label:variant.label, sku:variant.sku, image_url:this.productCover(product), price_eur:Number(variant.price_eur), quantity });
+      this.setCart(cartType, cart);
+      return true;
+    },
+    changeCartQuantity(cartType, variantId, delta) {
+      const cart = [...this.getCart(cartType)];
+      const item = cart.find(row => row.variant_id === variantId);
+      if (!item) return;
+      const next = item.quantity + delta;
+      if (next <= 0) { this.setCart(cartType, cart.filter(row => row.variant_id !== variantId)); return; }
+      if (cartType === 'desk' || cartType === 'preorder') {
+        const found = this.findVariant(variantId);
+        const stockPolicy = found?.product?.preorder_stock_policy || 'stock_only';
+        const available = Number(found?.variant?.available_qty ?? found?.variant?.stock_qty ?? 0);
+        if (!found || (cartType === 'desk' && next > available) || (cartType === 'preorder' && stockPolicy === 'stock_only' && (next > available))) {
+          this.showMessage('Количеството надвишава свободната наличност.', 'error'); return;
+        }
+      }
+      item.quantity = next;
+      this.setCart(cartType, cart);
+    },
+    removeCartItem(cartType, variantId) { this.setCart(cartType, this.getCart(cartType).filter(row => row.variant_id !== variantId)); },
+    handleDeskSearchEnter() {
+      this.addDeskBySku(this.deskSearch);
+    },
+    submitOrder(channel) {
+      const cart = this.getCart(channel);
+      if (!cart.length) { this.showMessage('Количката е празна.', 'error'); return; }
+      if (channel === 'preorder' && !this.preorderActive) { this.showMessage('Pre-order режимът е спрян.', 'error'); return; }
+      this.confirmationChannel = channel;
+      this.confirmationOpen = true;
+    },
+    closeOrderConfirmation() {
+      if (this.submitting) return;
+      this.confirmationOpen = false;
+      this.confirmationChannel = null;
+    },
+    async confirmOrderSubmission() {
+      const channel = this.confirmationChannel;
+      if (!channel || this.submitting) return;
+      if (!this.getCart(channel).length) {
+        this.closeOrderConfirmation();
+        this.showMessage('Количката е празна.', 'error');
+        return;
+      }
+      this.confirmationOpen = false;
+      await this.executeOrderSubmission(channel);
+      this.confirmationChannel = null;
+    },
+    async executeOrderSubmission(channel) {
+      const cart = this.getCart(channel);
+      if (!cart.length) { this.showMessage('Количката е празна.', 'error'); return; }
+      if (channel === 'preorder' && !this.preorderActive) { this.showMessage('Pre-order режимът е спрян.', 'error'); return; }
+      this.submitting = true; this.message = '';
+      try {
+        const requestKeyField = channel === 'desk' ? 'deskOrderRequestKey' : 'preorderOrderRequestKey';
+        if (!this[requestKeyField]) this[requestKeyField] = this.newUuid();
+        if (channel === 'desk' && !this.deskPaymentRequestKey) this.deskPaymentRequestKey = this.newUuid();
+        const body = {
+          channel,
+          request_key:this[requestKeyField],
+          customer_name:this.customerName,
+          customer_contact:this.customerContact,
+          payment_method:channel === 'desk' ? this.deskPaymentMethod : 'pay_later',
+          items:cart.map(item => ({ variant_id:item.variant_id, quantity:item.quantity })),
+        };
+        if (channel === 'desk') body.payment_idempotency_key = this.deskPaymentRequestKey;
+        const data = await this.apiRequest('create_order', { method:'POST', body });
+        this.setCart(channel, []);
+        this[requestKeyField] = null;
+        if (channel === 'preorder') {
+          this.customerName=''; this.customerContact='';
+          const readyText = data.ready_for_pickup ? ' Всички артикули са осигурени и поръчката може да бъде платена на гише.' : ` Очаква бъдещо зареждане: ${data.backordered_quantity} бр.`;
+          this.showMessage(`Създадена е резервация ${data.order_number} (${this.money(data.total_eur)}).${readyText}`, 'success');
+          await this.loadPublicData();
+        } else {
+          this.deskPaymentRequestKey = null;
+          const payment = data.payment || null;
+          if (data.status === 'paid' && payment && payment.status === 'approved') {
+            const mockNotice = payment.provider === 'mockpos' ? ' MOCK POS — няма реално плащане или фискално отпечатване.' : '';
+            if (payment.fiscal_print_result === 'NO_PAPER') {
+              this.showMessage(`Плащането на ${data.order_number} е одобрено и продажбата е приключена, но фискалният бон НЕ е отпечатан поради липса на хартия. Не повтаряй плащането. Провери устройството и процедурата за дубликат. Референция: ${payment.transaction_ref || '—'}.`, 'error');
+            } else {
+              this.showMessage(`Продажбата ${data.order_number} е приключена успешно чрез ${this.paymentLabel(payment.payment_method)}.${payment.receipt_number ? ' Фискален бон №'+payment.receipt_number+'.' : ''}${payment.transaction_ref ? ' Референция: '+payment.transaction_ref+'.' : ''}${mockNotice}`, 'success');
+            }
+          } else if (payment && payment.status === 'declined') {
+            this.showMessage(`Поръчка ${data.order_number} е създадена, но плащането е отказано. Наличността е освободена. Можеш да опиташ отново от списъка с поръчки.`, 'error');
+          } else if (payment && ['unknown','processing'].includes(payment.status)) {
+            this.showMessage(`Поръчка ${data.order_number}: резултатът от плащането е неясен. НЕ стартирай ново плащане. Провери терминала и платежната история.`, 'error');
+          } else if (payment && payment.status === 'failed') {
+            this.showMessage(`Поръчка ${data.order_number} е създадена, но платежната операция не е стартирала: ${payment.error_message || 'провери POS настройките'}.`, 'error');
+          } else {
+            this.showMessage(`Създадена е поръчка ${data.order_number}. Провери нейния платежен статус.`, 'success');
+          }
+          await this.loadStaffData();
+        }
+      } catch (error) { this.showMessage(error.message, 'error'); }
+      finally { this.submitting = false; }
+    },
+    async togglePreorder() {
+      if (!this.staff || this.staff.role !== 'admin') return;
+      try {
+        const data = await this.apiRequest('toggle_preorder', { method:'POST', body:{ preorder_active:!this.preorderActive } });
+        this.preorderActive = !!data.preorder_active;
+        this.showMessage(this.preorderActive ? 'Pre-order режимът е активиран.' : 'Pre-order режимът е спрян.', 'success');
+        await this.loadStaffData();
+      } catch (error) { this.showMessage(error.message, 'error'); }
+    },
+    async updateVariantBarcodeVisibility(visible) {
+      if (!this.staff || this.staff.role !== 'admin' || this.barcodeVisibilitySaving) return;
+      const previous = this.showVariantBarcodes;
+      this.barcodeVisibilitySaving = true;
+      try {
+        const data = await this.apiRequest('update_variant_barcode_visibility', {
+          method:'POST',
+          body:{ show_variant_barcodes: !!visible },
+        });
+        this.showVariantBarcodes = !!data.show_variant_barcodes;
+        this.showMessage(this.showVariantBarcodes ? 'Баркодовете на гише вече се показват.' : 'Баркодовете на гише са скрити.', 'success');
+      } catch (error) {
+        this.showVariantBarcodes = previous;
+        this.showMessage(error.message, 'error');
+      } finally {
+        this.barcodeVisibilitySaving = false;
+      }
+    },
+    async createProduct() {
+      this.savingCatalog = true;
+      try {
+        const data = await this.apiRequest('create_product', { method:'POST', body:this.newProduct });
+        this.showMessage(`Създаден продукт „${data.name}“ (SKU: ${data.sku}).`, 'success');
+        this.newVariant.product_id = data.product_id;
+        this.newProduct = { name:'', category:'', short_description:'', description:'', image_url:'', sku:'', label:'Стандартен', price_eur:10, stock_qty:0, allow_preorder:true, preorder_stock_policy:'stock_only' };
+        await this.loadStaffData();
+        await this.loadCatalogProducts();
+      } catch (error) { this.showMessage(error.message, 'error'); }
+      finally { this.savingCatalog = false; }
+    },
+    async addVariant() {
+      this.savingCatalog = true;
+      try {
+        const data = await this.apiRequest('add_variant', { method:'POST', body:this.newVariant });
+        this.showMessage(`Добавен вариант със SKU ${data.sku}.`, 'success');
+        this.newVariant.sku=''; this.newVariant.label='';
+        await this.loadStaffData();
+        await this.loadCatalogProducts();
+      } catch (error) { this.showMessage(error.message, 'error'); }
+      finally { this.savingCatalog = false; }
+    },
+    productCover(product) {
+      return product?.image_url || product?.images?.[0]?.image_url || 'https://placehold.co/600x450?text=Product';
+    },
+    selectedProductImages(product) {
+      if (Array.isArray(product?.images) && product.images.length) return product.images;
+      return product?.image_url ? [{id:null,image_url:product.image_url,alt_text:product.name,is_primary:true}] : [];
+    },
+    startingPrice(product) {
+      const prices = (product?.variants || []).filter(v=>v.allow_preorder && v.is_active !== false).map(v=>Number(v.price_eur)).filter(Number.isFinite);
+      return prices.length ? Math.min(...prices) : 0;
+    },
+    activeVariantCount(product) { return (product?.variants || []).filter(v=>v.is_active !== false && v.allow_preorder).length; },
+    variantAvailabilityLabel(product, variant) {
+      if (!variant.allow_preorder) return 'Временно не се предлага за Pre-order';
+      if (product.preorder_stock_policy === 'backorder') return Number(variant.available_qty)>0 ? `Свободни ${variant.available_qty} бр. · приема Backorder` : 'Очаква се зареждане · приема Backorder';
+      return Number(variant.available_qty)>0 ? `Свободни ${variant.available_qty} бр.` : 'Няма свободна наличност';
+    },
+    canPreorderVariant(product, variant) {
+      if (!this.preorderActive || !product || !variant || !variant.allow_preorder || variant.is_active === false) return false;
+      if (product.preorder_stock_policy === 'backorder') return true;
+      // Permit opening/selecting a variant already in the cart; addToCart checks
+      // the combined quantity against current stock before accepting it.
+      return Number(variant.available_qty) > 0;
+    },
+    openProductDetail(product) {
+      this.selectedProduct = product;
+      this.selectedProductImageIndex = 0;
+      const first = (product.variants || []).find(v=>this.canPreorderVariant(product,v)) || (product.variants || []).find(v=>v.allow_preorder && v.is_active !== false);
+      this.selectedVariantId = first ? first.id : null;
+      this.selectedProductQuantity = 1;
+    },
+    closeProductDetail() { this.selectedProduct = null; this.selectedVariantId = null; this.selectedProductImageIndex = 0; this.selectedProductQuantity = 1; },
+    selectProductImage(index) { this.selectedProductImageIndex = index; },
+    selectProductVariant(variantId) { this.selectedVariantId = Number(variantId); this.selectedProductQuantity = 1; },
+    addSelectedProductToCart() {
+      if (!this.selectedProduct || !this.selectedVariant) return;
+      const added = this.addToCart('preorder', this.selectedProduct, this.selectedVariant, this.selectedProductQuantity);
+      if (added) {
+        this.showMessage(`${this.selectedProduct.name} (${this.selectedVariant.label}) е добавен в количката.`, 'success');
+        this.closeProductDetail();
+      }
+    },
+    clearPreorderCart() {
+      if (this.preorderCart.length && window.confirm('Да се изчисти ли цялата заявка?')) this.preorderCart = [];
+    },
+    async loadCatalogEditorProduct(productId) {
+      await this.loadCatalogProducts();
+      const found = this.catalogProducts.find(p=>Number(p.id)===Number(productId));
+      if (found && this.productEditorOpen) this.editingProduct = JSON.parse(JSON.stringify(found));
+      return found;
+    },
+    openProductEditor(product) {
+      this.editingProduct = JSON.parse(JSON.stringify(product));
+      this.productEditorOpen = true;
+      this.productImageUrl = '';
+    },
+    closeProductEditor() { this.productEditorOpen = false; this.editingProduct = null; this.productImageUrl = ''; },
+    async saveProduct() {
+      if (!this.editingProduct) return;
+      this.productSaving = true;
+      try {
+        const body = {
+          product_id:this.editingProduct.id,
+          name:this.editingProduct.name,
+          category:this.editingProduct.category || '',
+          short_description:this.editingProduct.short_description || '',
+          description:this.editingProduct.description || '',
+          preorder_stock_policy:this.editingProduct.preorder_stock_policy,
+          is_active:!!this.editingProduct.is_active,
+          is_featured:!!this.editingProduct.is_featured,
+          display_order:Number(this.editingProduct.display_order)||0,
+        };
+        await this.apiRequest('update_product',{method:'POST',body});
+        this.showMessage('Данните на продукта са запазени.', 'success');
+        await this.loadCatalogEditorProduct(this.editingProduct.id);
+        await this.loadPublicData();
+        await this.loadStaffData();
+      } catch (error) { this.showMessage(error.message,'error'); }
+      finally { this.productSaving=false; }
+    },
+    async addProductImageUrl() {
+      if (!this.editingProduct || !this.productImageUrl.trim()) return;
+      this.imageUploading=true;
+      try {
+        await this.apiRequest('add_product_image',{method:'POST',body:{product_id:this.editingProduct.id,image_url:this.productImageUrl.trim(),alt_text:this.editingProduct.name}});
+        this.productImageUrl='';
+        await this.loadCatalogEditorProduct(this.editingProduct.id);
+        await this.loadPublicData();
+        this.showMessage('Снимката е добавена в галерията.','success');
+      } catch (error) { this.showMessage(error.message,'error'); }
+      finally { this.imageUploading=false; }
+    },
+    async uploadProductImages(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length || !this.editingProduct) return;
+      if ((this.editingProduct.images?.length || 0) + files.length > 12) {
+        this.showMessage('Един продукт може да има максимум 12 снимки.','error'); event.target.value=''; return;
+      }
+      this.imageUploading=true;
+      let uploadedCount=0;
+      const productId=this.editingProduct.id;
+      try {
+        for (const file of files) {
+          const form = new FormData();
+          form.append('product_id',String(productId));
+          form.append('alt_text',this.editingProduct.name);
+          form.append('image',file);
+          const response = await fetch(`${API_URL}?action=upload_product_image`,{
+            method:'POST',credentials:'same-origin',
+            headers:{'Accept':'application/json','X-CSRF-Token':this.csrfToken},
+            body:form,
+          });
+          let data;
+          try { data=await response.json(); } catch { throw new Error('Сървърът върна невалиден отговор при качване.'); }
+          if (!response.ok || data.error) throw new Error(data.error || `Грешка при качване (${response.status}).`);
+          uploadedCount++;
+        }
+        await this.loadCatalogEditorProduct(productId);
+        await this.loadPublicData();
+        this.showMessage(`Качени са ${uploadedCount} снимки.`, 'success');
+      } catch (error) {
+        // Files are sent one by one; refresh the gallery if earlier files were
+        // saved successfully before a later file failed.
+        if (uploadedCount > 0) {
+          await this.loadCatalogEditorProduct(productId);
+          await this.loadPublicData();
+          this.showMessage(`Качени са ${uploadedCount} от ${files.length} снимки. Последна грешка: ${error.message}`, 'error');
+        } else {
+          this.showMessage(error.message,'error');
+        }
+      }
+      finally { this.imageUploading=false; event.target.value=''; }
+    },
+    async setPrimaryImage(image) {
+      if (!this.editingProduct || !image.id) return;
+      try {
+        await this.apiRequest('set_product_primary_image',{method:'POST',body:{product_id:this.editingProduct.id,image_id:image.id}});
+        await this.loadCatalogEditorProduct(this.editingProduct.id);
+        await this.loadPublicData();
+        this.showMessage('Основната снимка е променена.','success');
+      } catch (error) { this.showMessage(error.message,'error'); }
+    },
+    async deleteProductImage(image) {
+      if (!this.editingProduct || !image.id) return;
+      if (!window.confirm('Да се премахне ли тази снимка от продукта?')) return;
+      try {
+        await this.apiRequest('delete_product_image',{method:'POST',body:{product_id:this.editingProduct.id,image_id:image.id}});
+        await this.loadCatalogEditorProduct(this.editingProduct.id);
+        await this.loadPublicData();
+        this.showMessage('Снимката е премахната.','success');
+      } catch (error) { this.showMessage(error.message,'error'); }
+    },
+    openVariantEditor(variant) {
+      this.variantEditor = JSON.parse(JSON.stringify(variant));
+      this.variantEditorOpen = true;
+    },
+    async saveVariant() {
+      if (!this.variantEditor) return;
+      this.variantSaving=true;
+      try {
+        await this.apiRequest('update_variant',{method:'POST',body:{
+          variant_id:this.variantEditor.id,sku:this.variantEditor.sku,label:this.variantEditor.label,
+          price_eur:Number(this.variantEditor.price_eur),allow_preorder:!!this.variantEditor.allow_preorder,
+          is_active:!!this.variantEditor.is_active,display_order:Number(this.variantEditor.display_order)||0,
+        }});
+        const productId=this.editingProduct.id;
+        this.variantEditorOpen=false; this.variantEditor=null;
+        await this.loadCatalogEditorProduct(productId);
+        await this.loadPublicData();
+        await this.loadStaffData();
+        this.showMessage('Вариантът е обновен. Новата цена важи за нови поръчки.','success');
+      } catch (error) { this.showMessage(error.message,'error'); }
+      finally { this.variantSaving=false; }
+    },
+    async updateProductPolicy(productId, policy) {
+      try {
+        await this.apiRequest('set_product_stock_policy', { method:'POST', body:{ product_id:productId, preorder_stock_policy:policy } });
+        this.showMessage('Политиката за Pre-order е обновена.', 'success');
+        await this.loadStaffData();
+      } catch (error) { this.showMessage(error.message, 'error'); await this.loadStaffData(); }
+    },
+    async reallocateFifo() {
+      if (!window.confirm('Да се преразпределят ли всички чакащи Pre-order количества по FIFO за всеки вариант?')) return;
+      this.savingCatalog = true;
+      try {
+        const result = await this.apiRequest('reallocate_fifo', { method:'POST', body:{} });
+        this.showMessage(`FIFO преразпредели ${result.allocated_quantity} бр. Оставащи неосигурени редове: ${result.pending_lines} в ${result.pending_variants} варианта.`, 'success');
+        await this.loadStaffData();
+      } catch (error) { this.showMessage(error.message, 'error'); }
+      finally { this.savingCatalog = false; }
+    },
+    async restockStock() {
+      const quantity = Number(this.restockForm.quantity);
+      const variantId = Number(this.restockForm.variant_id);
+      if (!Number.isInteger(quantity) || quantity <= 0 || !variantId) { this.showMessage('Избери вариант и валидно положително количество.', 'error'); return; }
+      this.savingCatalog = true;
+      try {
+        const result = await this.apiRequest('adjust_stock', { method:'POST', body:{ variant_id:variantId, delta_qty:quantity, reason:'restock' } });
+        this.showMessage(`Заредени са ${quantity} бр. Новата свободна наличност е ${result.available_qty}. FIFO е разпределило ${result.allocated_quantity} бр. към чакащи поръчки.`, 'success');
+        this.restockForm.quantity = 10;
+        await this.loadStaffData();
+      } catch (error) { this.showMessage(error.message, 'error'); }
+      finally { this.savingCatalog = false; }
+    },
+    async adjustStock(variantId, deltaQty) {
+      try {
+        const result = await this.apiRequest('adjust_stock', { method:'POST', body:{ variant_id:variantId, delta_qty:deltaQty, reason:'quick_adjust' } });
+        if (deltaQty > 0 && result.allocated_quantity > 0) this.showMessage(`Коригирана наличност. FIFO резервира ${result.allocated_quantity} бр. за чакащи поръчки.`, 'success');
+        await this.loadStaffData();
+      } catch (error) { this.showMessage(error.message, 'error'); }
+    },
+    async payOrder(orderId, paymentMethod) {
+      if (this.paymentBusy[orderId]) return;
+      const key = `${orderId}:${paymentMethod}`;
+      if (!this.paymentRequestKeys[key]) this.paymentRequestKeys[key] = this.newUuid();
+      this.paymentBusy[orderId] = true;
+      try {
+        const data = await this.apiRequest('pay_order', { method:'POST', body:{ order_id:orderId, payment_method:paymentMethod, idempotency_key:this.paymentRequestKeys[key] } });
+        const payment = data.payment || null;
+        if (payment && ['approved','declined','failed'].includes(payment.status)) delete this.paymentRequestKeys[key];
+        if (payment && payment.status === 'approved' && data.status === 'paid') {
+          const mockNotice = payment.provider === 'mockpos' ? ' MOCK POS — няма реално плащане или фискален бон.' : '';
+          if (payment.fiscal_print_result === 'NO_PAPER') {
+            this.showMessage(`Плащането на ${data.order_number} е одобрено и поръчката е приключена, но фискалният бон НЕ е отпечатан поради липса на хартия. Не повтаряй плащането. Провери устройството и процедурата за дубликат. Референция: ${payment.transaction_ref || '—'}.`, 'error');
+          } else {
+            this.showMessage(`Поръчка ${data.order_number} е платена чрез ${this.paymentLabel(paymentMethod)}.${payment.receipt_number ? ' Фискален бон №'+payment.receipt_number+'.' : ''}${payment.transaction_ref ? ' Референция: '+payment.transaction_ref+'.' : ''}${mockNotice}`, 'success');
+          }
+        } else if (payment && payment.status === 'declined') {
+          this.showMessage(`Плащането на ${data.order_number} е отказано. Можеш да направиш нов опит.`, 'error');
+        } else if (payment && payment.status === 'failed') {
+          this.showMessage(`Плащането не е стартирано: ${payment.error_message || 'провери настройките'}.`, 'error');
+        } else {
+          this.showMessage(`Плащането на ${data.order_number} е с неясен/незавършен резултат. Не стартирай нов опит, преди да провериш терминала.`, 'error');
+        }
+        await this.loadStaffData();
+      } catch (error) {
+        // Keep the same key until the server state is known. If the previous
+        // request actually completed as declined/failed, clear it so the next
+        // explicit cashier click can start a fresh attempt.
+        this.showMessage(error.message, 'error');
+        await this.loadStaffData();
+        const refreshedOrder = this.orders.find(row => row.id === orderId);
+        if (refreshedOrder?.latest_payment && ['declined','failed'].includes(refreshedOrder.latest_payment.status)) {
+          delete this.paymentRequestKeys[key];
+        }
+      } finally { this.paymentBusy[orderId] = false; }
+    },
+    async resolvePayment(payment, decision) {
+      if (!this.staff || this.staff.role !== 'admin' || this.paymentResolveBusy[payment.id]) return;
+      let transactionRef = '';
+      if (decision === 'approved' && (payment.provider === 'mypos' || payment.payment_method === 'pos_terminal')) {
+        transactionRef = window.prompt(`Въведи потвърдената фискална референция от myPOS за ${payment.order_number}:`, payment.transaction_ref || '');
+        if (transactionRef === null || !transactionRef.trim()) return;
+      } else if (decision === 'approved' && payment.payment_method === 'cash') {
+        if (!window.confirm(`Потвърждаваш ли, че парите в брой за ${payment.order_number} действително са получени?`)) return;
+      } else if (decision === 'declined') {
+        const confirmation = payment.payment_method === 'cash'
+          ? `Потвърждаваш ли, че пари в брой за поръчка ${payment.order_number} НЕ са получени? След това ще бъде разрешен нов опит.`
+          : `Потвърждаваш ли, че терминалът НЕ е таксувал поръчка ${payment.order_number}? След това ще бъде разрешен нов опит.`;
+        if (!window.confirm(confirmation)) return;
+      }
+      const note = window.prompt('Бележка за ръчната сверка (по желание):', '') || '';
+      this.paymentResolveBusy[payment.id] = true;
+      try {
+        const data = await this.apiRequest('resolve_payment', { method:'POST', body:{ payment_id:payment.id, decision, transaction_ref:transactionRef, note } });
+        if (decision === 'declined') delete this.paymentRequestKeys[`${payment.order_id}:${payment.payment_method}`];
+        this.showMessage(decision === 'approved' ? `Плащането за ${data.order_number} е потвърдено след ръчна сверка. Поръчката е приключена.` : `Плащането за ${data.order_number} е потвърдено като отказано. Вече може да се направи нов опит.`, 'success');
+        await this.loadStaffData();
+      } catch (error) { this.showMessage(error.message, 'error'); await this.loadStaffData(); }
+      finally { this.paymentResolveBusy[payment.id] = false; }
+    },
+    async cancelOrder(orderId) {
+      const order = this.orders.find(row => row.id === orderId);
+      if (!order || !window.confirm(`Да се откаже ли поръчка ${order.order_number}? Резервираните бройки ще бъдат освободени.`)) return;
+      try {
+        const data = await this.apiRequest('cancel_order', { method:'POST', body:{ order_id:orderId } });
+        this.showMessage(`Поръчка ${data.order_number} е отказана. Освободените бройки са разпределени по FIFO към следващите чакащи поръчки, когато е приложимо.`, 'success');
+        await this.loadStaffData();
+      } catch (error) { this.showMessage(error.message, 'error'); }
+    },
+    escapeCsvCell(value) {
+      let text = String(value ?? '');
+      // Mitigate CSV formula injection in spreadsheet applications.
+      if (/^[\s\u0000-\u001f]*[=+@-]/.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    },
+    downloadCsv(lines, prefix, countLabel) {
+      const content = '\uFEFF' + lines.join('\r\n');
+      const blob = new Blob([content], { type:'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const stamp = localDateISO(new Date());
+      const filename = `${prefix}-${stamp}.csv`;
+      const link = document.createElement('a'); link.href=url; link.download=filename;
+      document.body.appendChild(link); link.click(); link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      this.showMessage(`Експортирани са ${countLabel} в ${filename}.`, 'success');
+    },
+    exportOrdersCsv() {
+      const rows = this.filteredOrders;
+      if (!rows.length) return;
+      const headers = ['Номер на поръчка','Канал','Статус','Клиент','Контакт','Метод на плащане','POS референция','Артикули','Сума (EUR)','Създадена на'];
+      const lines = [headers.map(value=>this.escapeCsvCell(value)).join(',')];
+      for (const order of rows) {
+        const items = (order.items || []).map(item => `${item.product_name} - ${item.variant_label} (${item.sku}) x${item.quantity}`).join('; ');
+        const record = [order.order_number,this.channelLabel(order.channel),this.statusLabel(order.status),order.customer_name || '',order.customer_contact || '',this.paymentLabel(order.payment_method),order.pos_tx_ref || '',items,Number(order.total_eur || 0).toFixed(2),order.created_at || ''];
+        lines.push(record.map(value=>this.escapeCsvCell(value)).join(','));
+      }
+      this.downloadCsv(lines,'orders-page',`${rows.length} поръчки от текущата страница`);
+    },
+    exportPaymentsCsv() {
+      const rows = this.payments;
+      if (!rows.length) return;
+      const headers = ['Поръчка','Канал','Метод','Доставчик','Статус','Сума (EUR)','Валута','Референция','Фискален резултат','Фискален бон','Z отчет','Грешка','Създадено на','Завършено на','Ръчна сверка'];
+      const lines = [headers.map(value=>this.escapeCsvCell(value)).join(',')];
+      for (const payment of rows) {
+        const record = [payment.order_number,this.channelLabel(payment.order_channel),this.paymentLabel(payment.payment_method),this.providerLabel(payment.provider),this.paymentStatusLabel(payment.status),Number(payment.amount_eur || 0).toFixed(2),payment.currency || 'EUR',payment.transaction_ref || '',payment.fiscal_print_result || '',payment.receipt_number || payment.invoice_number || '',payment.z_number || '',[payment.error_code,payment.error_message].filter(Boolean).join(' — '),payment.created_at || '',payment.completed_at || '',payment.resolution_note || ''];
+        lines.push(record.map(value=>this.escapeCsvCell(value)).join(','));
+      }
+      this.downloadCsv(lines,'payments-page',`${rows.length} платежни опита от текущата страница`);
+    },
+    exportMovementsCsv() {
+      const rows = this.filteredMovements;
+      if (!rows.length) return;
+      const headers = ['Дата / час','Продукт','Вариант','SKU','Физическа промяна','Резервирана промяна','Причина','Референция','Версия на модела'];
+      const lines = [headers.map(value=>this.escapeCsvCell(value)).join(',')];
+      for (const movement of rows) {
+        const record = [movement.created_at || '',movement.product_name || '',movement.variant_label || '',movement.sku || '',movement.delta_qty,movement.reserved_delta_qty || 0,movement.reason || '',movement.reference_id || '',movement.stock_model_version];
+        lines.push(record.map(value=>this.escapeCsvCell(value)).join(','));
+      }
+      this.downloadCsv(lines,'stock-movements-page',`${rows.length} движения от текущата страница`);
+    },
+  },
+}).mount('#app');
+</script>
+</body>
+</html>
