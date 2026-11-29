@@ -553,12 +553,9 @@ function createOrderNumber(PDO $pdo, string $channel): string
 
 function generatePickupCode(PDO $pdo): string
 {
-    // No 0/O/1/I/L to avoid look-alike characters when read aloud or typed.
-    $alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
     $check = $pdo->prepare('SELECT 1 FROM orders WHERE UPPER(pickup_code) = :code');
     for ($attempt = 0; $attempt < 20; $attempt++) {
-        $code = '';
-        for ($i = 0; $i < 6; $i++) $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+        $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $check->execute([':code' => $code]);
         if (!$check->fetchColumn()) return $code;
     }

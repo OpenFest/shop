@@ -14,6 +14,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_orders_pickup_code
     WHERE pickup_code IS NOT NULL;
 
 COMMENT ON COLUMN orders.pickup_code IS
-    'Random 6-character verification code for Pre-orders, generated server-side. NULL for desk orders and orders created before migration 009.';
+    'Random 6-digit verification code for Pre-orders, generated server-side. NULL for desk orders and orders created before migration 009.';
 
 COMMIT;

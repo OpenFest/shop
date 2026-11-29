@@ -2,7 +2,7 @@
 
 ## Unreleased — Pre-order identification
 - Pre-orders stay anonymous: name and contact remain optional. Order number + pickup code identify the customer.
-- Each pre-order gets a random 6-character pickup code (no look-alike characters), shown with a QR of the order number in a receipt modal after creation.
+- Each pre-order gets a random 6-digit pickup code, shown with a QR of the order number in a receipt modal after creation.
 - Staff order list, order detail and search show/accept the pickup code.
 - Upgrade: apply `database/009_stage9_pickup_code.sql` (verify with `database/verify_stage9.sql`). Old orders keep a NULL code.
 - Added vendored `qrcode-generator` 2.0.4 (MIT), see `THIRD_PARTY_NOTICES.md`.
