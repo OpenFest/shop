@@ -24,3 +24,9 @@ production build, update the script path and this notice, then run
 ## Code 128 barcode renderer
 
 `frontend/js/code128.js` is a small project-authored SVG renderer for the standardized Code 128-B symbology. It has no third-party runtime dependency and does not load code from a CDN. The codeword patterns are the standard Code 128 symbology data; the encoder, checksum calculation, SVG rendering and scanner integration were written for this project.
+
+## qrcode-generator 2.0.4
+
+`frontend/vendor/qrcode-generator/2.0.4/qrcode.js` is the unmodified `dist/qrcode.js` from the npm package `qrcode-generator` 2.0.4 by Kazuhiko Arase, distributed under the MIT License. It is loaded locally by `frontend/index.html` to draw the pre-order QR code in the browser. QR Code is a registered trademark of Denso Wave Incorporated.
+
+Package: https://www.npmjs.com/package/qrcode-generator

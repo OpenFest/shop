@@ -10,7 +10,7 @@ const htmlPath = path.join(projectRoot, 'frontend', 'index.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
 
 const scriptTags = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)];
-assert.equal(scriptTags.length, 3, 'The frontend should load exactly three local scripts: Vue, Code 128 and keyboard-wedge normalization.');
+assert.equal(scriptTags.length, 4, 'The frontend should load exactly four local scripts: Vue, QR code, Code 128 and keyboard-wedge normalization.');
 
 const vueTag = scriptTags.find(match => /vue\.global\.prod\.js$/.test(match[1]));
 assert(vueTag, 'The local Vue bundle script tag is missing.');

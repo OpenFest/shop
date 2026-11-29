@@ -1,4 +1,13 @@
-# Changelog — v1.7.10
+# Changelog
+
+## Unreleased — Pre-order identification
+- Pre-orders now require name and phone (7–15 digits); validated on client and server.
+- Each pre-order gets a random 6-character pickup code (no look-alike characters), shown with a QR of the order number in a receipt modal after creation.
+- Staff order list, order detail and search show/accept the pickup code.
+- Upgrade: apply `database/009_stage9_pickup_code.sql` (verify with `database/verify_stage9.sql`). Old orders keep a NULL code.
+- Added vendored `qrcode-generator` 2.0.4 (MIT), see `THIRD_PARTY_NOTICES.md`.
+
+## v1.7.10
 
 ## Changed
 - Removed the FIFO/backorder informational notice from the public storefront home page. Backend FIFO and backorder enforcement is unchanged.
