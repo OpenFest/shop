@@ -5,7 +5,7 @@ Run these against a staging copy after applying Stage 3 migration. Use test prod
 ## A. Migration and legacy history
 
 1. Apply `003_stage3_payments.sql` once after Stage 2.
-2. Confirm that all previously `paid`/`fulfilled` orders have one `legacy` payment row with status `approved`.
+2. Confirm that all previously `paid` orders have one `legacy` payment row with status `approved`.
 3. Confirm pending Pre-orders did not receive a fake payment row.
 4. Run `verify_stage3.sql`; the duplicate-approved, duplicate-active, paid-with-backorder and invalid-inventory result sets should be empty.
 5. Confirm `payments.idempotency_key` is NULL only for imported legacy rows.

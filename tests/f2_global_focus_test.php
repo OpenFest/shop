@@ -14,8 +14,8 @@ $end = strpos($html, '    clearDeskCart()', $start === false ? 0 : $start);
 $handler = ($start !== false && $end !== false) ? substr($html, $start, $end - $start) : '';
 
 $checks = [
-    'frontend version is 1.8.8' => str_contains($html, '<meta name="app-version" content="1.8.8"'),
-    'backend version is 1.8.8' => str_contains($api, "const APP_VERSION = '1.8.8';"),
+    'frontend version is 1.9.0' => str_contains($html, '<meta name="app-version" content="1.9.0"'),
+    'backend version is 1.9.0' => str_contains($api, "const APP_VERSION = '1.9.0';"),
     'F2 handler is global to authenticated internal mode' => str_contains($handler, "event.key === 'F2' && this.authenticated && this.mode === 'desk' && !event.repeat"),
     'F2 no longer requires the Desk tab to already be active' => !str_contains($handler, "this.internalTab === 'desk') { event.preventDefault(); this.focusDeskSearch();"),
     'F2 prevents browser default behaviour' => str_contains($handler, 'event.preventDefault();'),

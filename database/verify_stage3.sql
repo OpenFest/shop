@@ -10,10 +10,10 @@ WHERE schemaname = 'public'
   AND (indexname LIKE '%payment%' OR indexname = 'uq_orders_request_key')
 ORDER BY tablename, indexname;
 
--- 2) Existing paid/fulfilled orders should have an approved payment history row.
+-- 2) Existing paid orders should have an approved payment history row.
 SELECT o.id, o.order_number, o.status, o.payment_method
 FROM orders o
-WHERE o.status IN ('paid', 'fulfilled')
+WHERE o.status = 'paid'
   AND NOT EXISTS (
       SELECT 1 FROM payments p
       WHERE p.order_id = o.id AND p.status = 'approved'
@@ -48,7 +48,7 @@ SELECT o.id, o.order_number, o.status,
        SUM(oi.quantity - oi.reserved_quantity) AS not_reserved_quantity
 FROM orders o
 JOIN order_items oi ON oi.order_id = o.id
-WHERE o.status IN ('paid', 'fulfilled')
+WHERE o.status = 'paid'
 GROUP BY o.id, o.order_number, o.status
 HAVING SUM(oi.quantity - oi.reserved_quantity) > 0;
 

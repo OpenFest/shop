@@ -17,7 +17,7 @@ $checks = [
     'actual order API call remains in execution method' => str_contains($html, "this.apiRequest('create_order'"),
     'backend includes primary gallery image fallback' => str_contains($api, 'AS product_image_url') && str_contains($api, 'pi.is_primary DESC'),
     'backend attaches image_url to order item payload' => str_contains($api, "'image_url' => \$item['product_image_url']"),
-    'version updated' => str_contains($html, "appVersion: '1.8.8'") && str_contains($api, "const APP_VERSION = '1.8.8';"),
+    'version updated' => str_contains($html, "appVersion: '1.9.0'") && str_contains($api, "const APP_VERSION = '1.9.0';"),
 ];
 $failed = 0;
 foreach ($checks as $label => $passed) {

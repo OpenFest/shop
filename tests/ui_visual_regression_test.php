@@ -9,7 +9,7 @@ if ($html === false) {
 }
 
 $checks = [
-    'version metadata updated' => str_contains($html, 'content="1.8.8"'),
+    'version metadata updated' => str_contains($html, 'content="1.9.0"'),
     'textarea full-width form-control styling' => preg_match('/input,select,textarea\s*\{[^}]*width:100%/s', $html) === 1,
     'textarea rendered as block' => preg_match('/textarea\s*\{[^}]*display:block/s', $html) === 1,
     'textarea vertical resize enabled' => preg_match('/textarea\s*\{[^}]*resize:vertical/s', $html) === 1,

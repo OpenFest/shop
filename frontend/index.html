@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="1.8.8" />
+  <meta name="app-version" content="1.9.0" />
   <base href="/frontend/" />
-  <title>Магазин — Pre-order & Гише v1.8.8</title>
+  <title>Магазин — Pre-order & Гише v1.9.0</title>
   <script src="./vendor/vue/3.5.46/vue.global.prod.js"></script>
   <script src="./vendor/qrcode-generator/2.0.4/qrcode.js"></script>
   <script src="./js/code128.js"></script>
@@ -72,7 +72,6 @@
     .module-heading h2 { margin:0 0 4px; font-size:22px; letter-spacing:-.02em; }
     .module-heading p { margin:0; color:var(--muted); font-size:13px; }
     .management-card { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:18px; }
-    .management-barcode-toggle { margin:0; white-space:nowrap; }
     .settings-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
     .settings-list > div { display:flex; flex-direction:column; gap:4px; padding:12px; border:1px solid var(--border); border-radius:11px; background:var(--surface-soft); }
     .settings-list span { color:var(--muted); font-size:12px; line-height:1.45; }
@@ -131,7 +130,6 @@
     .status-paid { background:var(--green-bg); color:var(--green-text); }
     .status-pending { background:var(--amber-bg); color:var(--amber-text); }
     .status-cancelled { background:var(--red-bg); color:var(--red-text); }
-    .status-fulfilled { background:#dbeafe; color:var(--green-text); }
     .payment-approved { background:var(--green-bg); color:var(--green-text); }
     .payment-declined,.payment-failed { background:var(--red-bg); color:var(--red-text); }
     .payment-processing,.payment-initiated { background:var(--amber-bg); color:var(--amber-text); }
@@ -677,8 +675,8 @@
         <div class="filter-grid">
           <div><label for="order-search">Търсене</label><input id="order-search" ref="orderSearchInput" v-model.trim="orderSearch" placeholder="Номер, код, клиент, телефон, SKU…" @keydown.enter.prevent="applyOrderFilters" /></div>
           <div><label for="order-channel">Канал</label><select id="order-channel" v-model="orderChannelFilter"><option value="all">Всички</option><option value="preorder">Pre-order</option><option value="desk">Гише</option></select></div>
-          <div><label for="order-status">Статус</label><select id="order-status" v-model="orderStatusFilter"><option value="all">Всички</option><option value="pending">Чакащи</option><option value="paid">Платени</option><option value="cancelled">Отказани</option><option value="fulfilled">Приключени</option></select></div>
-          <div><label for="order-payment">Плащане</label><select id="order-payment" v-model="orderPaymentFilter"><option value="all">Всички</option><option value="pay_later">При получаване</option><option value="cash">В брой</option><option value="pos_terminal">POS</option><option value="bank">Банков превод</option></select></div>
+          <div><label for="order-status">Статус</label><select id="order-status" v-model="orderStatusFilter"><option value="all">Всички</option><option value="pending">Чакащи</option><option value="paid">Платени</option><option value="cancelled">Отказани</option></select></div>
+          <div><label for="order-payment">Плащане</label><select id="order-payment" v-model="orderPaymentFilter"><option value="all">Всички</option><option value="pay_later">При получаване</option><option value="cash">В брой</option><option value="pos_terminal">POS</option></select></div>
           <div><label for="order-readiness">Готовност</label><select id="order-readiness" v-model="orderReadinessFilter"><option value="all">Всички</option><option value="ready">Готови за гише</option><option value="waiting">Чакат зареждане</option></select></div>
           <div class="quick-tools"><button class="btn btn-primary btn-sm" :disabled="ordersLoading" @click="applyOrderFilters">{{ ordersLoading?'Търсене…':'Приложи' }}</button><button v-if="hasOrderFilters" class="btn btn-secondary btn-sm" @click="resetOrderFilters">Нулирай</button></div>
           <div><label for="order-date-from">От дата</label><input id="order-date-from" type="date" v-model="orderDateFrom" /></div>
@@ -802,7 +800,7 @@
       <div class="module-heading"><div><h2>Плащания</h2><p>История на платежните опити, фискални резултати и ръчна сверка.</p></div></div>
       <section class="card">
         <div class="section-heading"><div><h3 style="margin:0">История на плащанията</h3><div class="footer-note">{{ paymentsMeta.total }} платежни опита · Страница {{ paymentsMeta.page }} / {{ paymentsMeta.total_pages }}</div></div><div class="quick-tools"><button class="btn btn-secondary btn-sm" :disabled="payments.length===0" @click="exportPaymentsCsv">↓ CSV на текущата страница</button><button class="btn btn-secondary btn-sm" :disabled="myposChecking" @click="checkMyPosConnection">{{ myposChecking?'Проверка…':'Провери myPOS' }}</button><button class="btn btn-secondary btn-sm" :disabled="loadingStaff" @click="loadStaffData">Обнови</button></div></div>
-        <div class="filter-grid payment-filters"><div><label for="payment-search">Търсене</label><input id="payment-search" v-model.trim="paymentSearch" placeholder="Поръчка, референция, грешка…" @keydown.enter.prevent="applyPaymentFilters" /></div><div><label for="payment-status">Статус</label><select id="payment-status" v-model="paymentStatusFilter"><option value="all">Всички</option><option value="approved">Одобрени</option><option value="declined">Отказани</option><option value="failed">Неуспешни</option><option value="unknown">Неясни</option><option value="processing">В процес</option><option value="initiated">Създадени</option></select></div><div><label for="payment-method">Метод</label><select id="payment-method" v-model="paymentMethodFilter"><option value="all">Всички</option><option value="cash">Кеш</option><option value="pos_terminal">POS</option><option value="bank">Банка</option></select></div><div><label for="payment-date-from">От дата</label><input id="payment-date-from" type="date" v-model="paymentDateFrom" /></div><div><label for="payment-date-to">До дата</label><input id="payment-date-to" type="date" v-model="paymentDateTo" /></div><div class="quick-tools"><button class="btn btn-primary btn-sm" :disabled="paymentsLoading" @click="applyPaymentFilters">Приложи</button><button v-if="hasPaymentFilters" class="btn btn-secondary btn-sm" @click="resetPaymentFilters">Нулирай</button></div></div>
+        <div class="filter-grid payment-filters"><div><label for="payment-search">Търсене</label><input id="payment-search" v-model.trim="paymentSearch" placeholder="Поръчка, референция, грешка…" @keydown.enter.prevent="applyPaymentFilters" /></div><div><label for="payment-status">Статус</label><select id="payment-status" v-model="paymentStatusFilter"><option value="all">Всички</option><option value="approved">Одобрени</option><option value="declined">Отказани</option><option value="failed">Неуспешни</option><option value="unknown">Неясни</option><option value="processing">В процес</option><option value="initiated">Създадени</option></select></div><div><label for="payment-method">Метод</label><select id="payment-method" v-model="paymentMethodFilter"><option value="all">Всички</option><option value="cash">Кеш</option><option value="pos_terminal">POS</option></select></div><div><label for="payment-date-from">От дата</label><input id="payment-date-from" type="date" v-model="paymentDateFrom" /></div><div><label for="payment-date-to">До дата</label><input id="payment-date-to" type="date" v-model="paymentDateTo" /></div><div class="quick-tools"><button class="btn btn-primary btn-sm" :disabled="paymentsLoading" @click="applyPaymentFilters">Приложи</button><button v-if="hasPaymentFilters" class="btn btn-secondary btn-sm" @click="resetPaymentFilters">Нулирай</button></div></div>
         <div v-if="payments.length===0" class="empty">Няма платежни опити по зададените критерии.</div>
         <div v-else class="table-wrap"><table><thead><tr><th>Дата / час</th><th>Поръчка</th><th>Метод / доставчик</th><th>Сума</th><th>Резултат</th><th>Референция / детайли</th><th>Действия</th></tr></thead><tbody>
           <tr v-for="payment in payments" :key="payment.id"><td class="muted">{{ dateTime(payment.created_at) }}</td><td><button class="link-button" @click="openOrderDetail(payment.order_id)">{{ payment.order_number }}</button><div class="muted" style="font-size:11px">{{ channelLabel(payment.order_channel) }}</div></td><td>{{ paymentLabel(payment.payment_method) }}<div class="muted" style="font-size:11px">{{ providerLabel(payment.provider) }} · {{ payment.created_by_username || 'Система' }}</div></td><td><strong>{{ money(payment.amount_eur) }}</strong></td><td><span class="status-pill" :class="'payment-'+payment.status">{{ paymentStatusLabel(payment.status) }}</span><div v-if="payment.error_code" class="muted" style="font-size:10px">{{ payment.error_code }}</div></td><td><code v-if="payment.transaction_ref">{{ payment.transaction_ref }}</code><span v-else class="muted">—</span><div v-if="payment.receipt_number || payment.invoice_number" class="muted" style="font-size:11px">Фискален бон: {{ payment.receipt_number || ('фактура '+payment.invoice_number) }} · Z {{ payment.z_number || '—' }}</div><div v-if="payment.fiscal_print_result" :class="payment.fiscal_print_result==='SUCCESS'?'text-success':'text-warning'" style="font-size:11px">Печат: {{ payment.fiscal_print_result }}</div><div v-if="payment.fiscal_warning" class="text-warning" style="font-size:11px;max-width:280px">{{ payment.fiscal_warning }}</div><div v-if="payment.error_message" class="muted" style="font-size:11px;max-width:280px">{{ payment.error_message }}</div><div v-if="payment.resolution_note" class="muted" style="font-size:11px">{{ payment.resolution_note }}</div></td><td><div v-if="staff.role==='admin' && isPaymentReconcileReady(payment)" class="table-action"><button class="btn btn-accent btn-sm" :disabled="paymentResolveBusy[payment.id]" @click="resolvePayment(payment,'approved')">Потвърди</button><button class="btn btn-danger btn-sm" :disabled="paymentResolveBusy[payment.id]" @click="resolvePayment(payment,'declined')">Откажи</button></div><span v-else class="muted">{{ payment.resolved_by_username ? 'Сверено от '+payment.resolved_by_username : '—' }}</span></td></tr>
@@ -830,10 +828,14 @@
           <p class="muted" style="margin:0;font-size:13px">Контролира визуалното показване на Code 128 баркодовете в редовете на вариантите. Изключването им не деактивира сканирането — външен етикет със същия SKU продължава да се разпознава.</p>
           <div style="margin-top:12px"><span class="badge" :class="showVariantBarcodes ? 'on' : 'off'">{{ showVariantBarcodes ? 'Баркодовете се показват' : 'Баркодовете са скрити' }}</span></div>
         </div>
-        <label class="checkbox-line management-barcode-toggle">
-          <input type="checkbox" :checked="showVariantBarcodes" :disabled="barcodeVisibilitySaving" @change="updateVariantBarcodeVisibility($event.target.checked)" />
-          {{ barcodeVisibilitySaving ? 'Записване…' : 'Показвай баркодове на гише' }}
-        </label>
+        <button class="btn" :class="showVariantBarcodes ? 'btn-danger' : 'btn-accent'" :disabled="barcodeVisibilitySaving" @click="updateVariantBarcodeVisibility(!showVariantBarcodes)">{{ barcodeVisibilitySaving ? 'Записване…' : (showVariantBarcodes ? 'Скрий баркодовете' : 'Покажи баркодовете') }}</button>
+      </section>
+      <section class="card management-card">
+       <div>
+         <h3 style="margin:0 0 5px">Отказ на всички чакащи поръчки</h3>
+         <p class="muted" style="margin:0;font-size:13px">Отказва наведнъж всички поръчки със статус „чакащи“ и освобождава резервираните количества. Поръчки с незавършено плащане се пропускат. Действието е необратимо.</p>
+       </div>
+       <button class="btn btn-danger" :disabled="cancellingAllPending" @click="cancelAllPendingOrders">{{ cancellingAllPending ? 'Отказване…' : 'Откажи всички чакащи' }}</button>
       </section>
       <section class="card">
         <h3>Правила на платформата</h3>
@@ -1106,11 +1108,12 @@ function shiftDateISO(dateISO, days) { const [year,month,day]=dateISO.split('-')
 createApp({
   data() {
     return {
-      appVersion: '1.8.8',
+      appVersion: '1.9.0',
       isBackboneEntry: IS_BACKBONE_ENTRY,
       mode: IS_BACKBONE_ENTRY ? 'desk' : 'storefront',
       internalTab: 'desk',
       preorderActive: true,
+      cancellingAllPending: false,
       showVariantBarcodes: true,
       barcodeVisibilitySaving: false,
       products: [],
@@ -1732,8 +1735,8 @@ createApp({
       if (event.key === 'Escape' && this.productEditorOpen) this.closeProductEditor();
     },
     clearDeskCart() { if (this.deskCart.length && window.confirm('Да се изчисти ли цялата сметка?')) this.deskCart = []; },
-    statusLabel(status) { return ({ pending:'Чакаща', paid:'Платена', cancelled:'Отказана', fulfilled:'Приключена' })[status] || status || '—'; },
-    paymentLabel(method) { return ({ pay_later:'При получаване', cash:'В брой', pos_terminal:'POS терминал', bank:'Банков превод' })[method] || method || '—'; },
+    statusLabel(status) { return ({ pending:'Чакаща', paid:'Платена', cancelled:'Отказана' })[status] || status || '—'; },
+    paymentLabel(method) { return ({ pay_later:'При получаване', cash:'В брой', pos_terminal:'POS терминал' })[method] || method || '—'; },
     channelLabel(channel) { return channel === 'desk' ? 'Гише' : 'Pre-order'; },
     cartTotal(cart) { return cart.reduce((sum,item) => sum + Number(item.price_eur) * item.quantity, 0); },
     getCart(cartType) { return cartType === 'desk' ? this.deskCart : this.preorderCart; },
@@ -1890,6 +1893,18 @@ createApp({
         this.showMessage(this.preorderActive ? 'Pre-order режимът е активиран.' : 'Pre-order режимът е спрян.', 'success');
         await this.loadStaffData();
       } catch (error) { this.showMessage(error.message, 'error'); }
+    },
+    async cancelAllPendingOrders() {
+      if (!this.staff || this.staff.role !== 'admin' || this.cancellingAllPending) return;
+      if (!window.confirm('Сигурни ли сте, че искате да откажете ВСИЧКИ чакащи поръчки? Действието е необратимо.')) return;
+      this.cancellingAllPending = true;
+      try {
+        const data = await this.apiRequest('cancel_all_pending_orders', { method:'POST', body:{} });
+        const skipped = data.skipped ? ` Пропуснати: ${data.skipped}.` : '';
+        this.showMessage(`Отказани поръчки: ${data.cancelled}.${skipped}`, data.skipped ? 'error' : 'success');
+        await this.loadStaffData();
+      } catch (error) { this.showMessage(error.message, 'error'); }
+      finally { this.cancellingAllPending = false; }
     },
     async updateVariantBarcodeVisibility(visible) {
       if (!this.staff || this.staff.role !== 'admin' || this.barcodeVisibilitySaving) return;

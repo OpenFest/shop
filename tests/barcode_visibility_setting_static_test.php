@@ -20,7 +20,7 @@ $checks = [
     'setting changes are audited' =>
         str_contains($api, 'settings.variant_barcodes_visibility_changed'),
     'management contains administrator toggle' =>
-        str_contains($frontend, 'updateVariantBarcodeVisibility($event.target.checked)'),
+        str_contains($frontend, 'updateVariantBarcodeVisibility(!showVariantBarcodes)'),
     'barcode is rendered conditionally' =>
         str_contains($frontend, '<div v-if="showVariantBarcodes" class="desk-barcode-wrap"'),
     'row grid collapses when barcode is hidden' =>
@@ -34,8 +34,8 @@ $checks = [
                 && !str_contains($scannerMethod, 'showVariantBarcodes');
         })(),
     'application version is bumped' =>
-        str_contains($api, "const APP_VERSION = '1.8.8';")
-        && str_contains($frontend, "appVersion: '1.8.8'"),
+        str_contains($api, "const APP_VERSION = '1.9.0';")
+        && str_contains($frontend, "appVersion: '1.9.0'"),
 ];
 
 $failed = 0;

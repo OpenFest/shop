@@ -17,7 +17,7 @@ CREATE TABLE payments (
     id BIGSERIAL PRIMARY KEY,
     order_id INT NOT NULL REFERENCES orders(id) ON DELETE RESTRICT,
     payment_method VARCHAR(32) NOT NULL
-        CHECK (payment_method IN ('cash', 'pos_terminal', 'bank')),
+        CHECK (payment_method IN ('cash', 'pos_terminal')),
     provider VARCHAR(32) NOT NULL
         CHECK (provider IN ('cash', 'mockpos', 'mypos', 'legacy')),
     status VARCHAR(20) NOT NULL
@@ -92,7 +92,7 @@ INSERT INTO payments (
 SELECT
     o.id,
     CASE
-        WHEN o.payment_method IN ('cash', 'pos_terminal', 'bank') THEN o.payment_method
+        WHEN o.payment_method IN ('cash', 'pos_terminal') THEN o.payment_method
         ELSE 'cash'
     END,
     'legacy',
@@ -109,7 +109,7 @@ SELECT
     o.created_at,
     o.created_at
 FROM orders o
-WHERE o.status IN ('paid', 'fulfilled')
+WHERE o.status = 'paid'
   AND NOT EXISTS (
       SELECT 1 FROM payments p WHERE p.order_id = o.id AND p.status = 'approved'
   );

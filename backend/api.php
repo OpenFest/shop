@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Pre-order & Desk PoC API
- * Version: 1.8.8 — see CHANGELOG.md
+ * Version: 1.9.0 — see CHANGELOG.md
  *
  * Stage 2 inventory model:
  * on_hand_qty = physical stock; reserved_qty = stock allocated to pending
@@ -42,7 +42,7 @@ require_once __DIR__ . '/integrations/private-adapter.php';
 require_once __DIR__ . '/lib/fifo_allocator.php';
 require_once __DIR__ . '/lib/order_mailer.php';
 
-const APP_VERSION = '1.8.8';
+const APP_VERSION = '1.9.0';
 $GLOBALS['APP_REQUEST_ID'] = bin2hex(random_bytes(16));
 header('X-Request-ID: ' . $GLOBALS['APP_REQUEST_ID']);
 
@@ -986,13 +986,13 @@ function getStaffBootstrap(PDO $pdo): array
 
     $summaryRow = $pdo->query("
         SELECT
-            COALESCE(SUM(total_eur) FILTER (WHERE status IN ('paid', 'fulfilled')), 0) AS paid_total_eur,
-            COALESCE(SUM(total_eur) FILTER (WHERE status IN ('paid', 'fulfilled') AND payment_method = 'cash'), 0) AS cash_paid_eur,
-            COALESCE(SUM(total_eur) FILTER (WHERE status IN ('paid', 'fulfilled') AND payment_method = 'pos_terminal'), 0) AS pos_paid_eur,
-            COALESCE(SUM(total_eur) FILTER (WHERE status IN ('paid', 'fulfilled') AND channel = 'desk'), 0) AS desk_paid_eur,
-            COALESCE(SUM(total_eur) FILTER (WHERE status IN ('paid', 'fulfilled') AND channel = 'preorder'), 0) AS preorder_paid_eur,
+            COALESCE(SUM(total_eur) FILTER (WHERE status = 'paid'), 0) AS paid_total_eur,
+            COALESCE(SUM(total_eur) FILTER (WHERE status = 'paid' AND payment_method = 'cash'), 0) AS cash_paid_eur,
+            COALESCE(SUM(total_eur) FILTER (WHERE status = 'paid' AND payment_method = 'pos_terminal'), 0) AS pos_paid_eur,
+            COALESCE(SUM(total_eur) FILTER (WHERE status = 'paid' AND channel = 'desk'), 0) AS desk_paid_eur,
+            COALESCE(SUM(total_eur) FILTER (WHERE status = 'paid' AND channel = 'preorder'), 0) AS preorder_paid_eur,
             COALESCE(SUM(total_eur) FILTER (WHERE status = 'pending'), 0) AS pending_total_eur,
-            COUNT(*) FILTER (WHERE status IN ('paid', 'fulfilled')) AS paid_count,
+            COUNT(*) FILTER (WHERE status = 'paid') AS paid_count,
             COUNT(*) FILTER (WHERE status = 'pending') AS pending_count,
             COUNT(*) FILTER (WHERE status = 'cancelled') AS cancelled_count,
             COUNT(*) AS total_orders,
@@ -2902,8 +2902,8 @@ function getStaffOrdersPage(PDO $pdo): array
     [$from, $to] = queryDateRange();
 
     if ($channel !== '' && !in_array($channel, ['preorder', 'desk'], true)) throw new ApiException('Невалиден канал.', 422);
-    if ($status !== '' && !in_array($status, ['pending', 'paid', 'fulfilled', 'cancelled'], true)) throw new ApiException('Невалиден статус.', 422);
-    if ($payment !== '' && !in_array($payment, ['pay_later', 'cash', 'pos_terminal', 'bank'], true)) throw new ApiException('Невалиден метод на плащане.', 422);
+    if ($status !== '' && !in_array($status, ['pending', 'paid', 'cancelled'], true)) throw new ApiException('Невалиден статус.', 422);
+    if ($payment !== '' && !in_array($payment, ['pay_later', 'cash', 'pos_terminal'], true)) throw new ApiException('Невалиден метод на плащане.', 422);
     if ($readiness !== '' && !in_array($readiness, ['ready', 'waiting'], true)) throw new ApiException('Невалиден филтър за готовност.', 422);
 
     $where = ['1=1'];
@@ -3013,7 +3013,7 @@ function getStaffPaymentsPage(PDO $pdo): array
     $method = queryText('method', 32);
     [$from, $to] = queryDateRange();
     if ($status !== '' && !in_array($status, ['initiated','processing','approved','declined','unknown','failed'], true)) throw new ApiException('Невалиден платежен статус.', 422);
-    if ($method !== '' && !in_array($method, ['cash','pos_terminal','bank'], true)) throw new ApiException('Невалиден метод на плащане.', 422);
+    if ($method !== '' && !in_array($method, ['cash','pos_terminal'], true)) throw new ApiException('Невалиден метод на плащане.', 422);
     $where = ['1=1']; $params = [];
     if ($status !== '') { $where[] = 'p.status=:status'; $params[':status'] = $status; }
     if ($method !== '') { $where[] = 'p.payment_method=:method'; $params[':method'] = $method; }
@@ -3218,13 +3218,13 @@ function getStaffContext(PDO $pdo, array $staff): array
     if ($isAdmin) {
         $summaryRow = $pdo->query("
             SELECT
-              COALESCE(SUM(total_eur) FILTER (WHERE status IN ('paid','fulfilled')), 0) AS paid_total_eur,
-              COALESCE(SUM(total_eur) FILTER (WHERE status IN ('paid','fulfilled') AND payment_method = 'cash'), 0) AS cash_paid_eur,
-              COALESCE(SUM(total_eur) FILTER (WHERE status IN ('paid','fulfilled') AND payment_method = 'pos_terminal'), 0) AS pos_paid_eur,
-              COALESCE(SUM(total_eur) FILTER (WHERE status IN ('paid','fulfilled') AND channel = 'desk'), 0) AS desk_paid_eur,
-              COALESCE(SUM(total_eur) FILTER (WHERE status IN ('paid','fulfilled') AND channel = 'preorder'), 0) AS preorder_paid_eur,
+              COALESCE(SUM(total_eur) FILTER (WHERE status = 'paid'), 0) AS paid_total_eur,
+              COALESCE(SUM(total_eur) FILTER (WHERE status = 'paid' AND payment_method = 'cash'), 0) AS cash_paid_eur,
+              COALESCE(SUM(total_eur) FILTER (WHERE status = 'paid' AND payment_method = 'pos_terminal'), 0) AS pos_paid_eur,
+              COALESCE(SUM(total_eur) FILTER (WHERE status = 'paid' AND channel = 'desk'), 0) AS desk_paid_eur,
+              COALESCE(SUM(total_eur) FILTER (WHERE status = 'paid' AND channel = 'preorder'), 0) AS preorder_paid_eur,
               COALESCE(SUM(total_eur) FILTER (WHERE status = 'pending'), 0) AS pending_total_eur,
-              COUNT(*) FILTER (WHERE status IN ('paid','fulfilled')) AS paid_count,
+              COUNT(*) FILTER (WHERE status = 'paid') AS paid_count,
               COUNT(*) FILTER (WHERE status = 'pending') AS pending_count,
               COUNT(*) FILTER (WHERE status = 'cancelled') AS cancelled_count,
               COUNT(*) AS total_orders,
@@ -3597,6 +3597,23 @@ try {
         $result = cancelOrder($pdo, $input);
         auditEvent($pdo, $staff, 'staff', 'order.cancelled', 'order', (int)$result['id'], 'Поръчка е отказана от служител.', ['order_number' => $result['order_number'], 'released_items' => $result['released_items'], 'fifo_allocated_quantity' => $result['fifo_allocated_quantity']]);
         jsonOut($result);
+    }
+
+    if ($method === 'POST' && $action === 'cancel_all_pending_orders') {
+        $staff = requireStaff(['admin']);
+        $ids = $pdo->query("SELECT id FROM orders WHERE status = 'pending' ORDER BY id")->fetchAll(PDO::FETCH_COLUMN);
+        $cancelled = 0;
+        $skipped = 0;
+        foreach ($ids as $id) {
+            try {
+                cancelOrder($pdo, ['order_id' => (int)$id]);
+                $cancelled++;
+            } catch (ApiException $error) {
+                $skipped++;
+            }
+        }
+        auditEvent($pdo, $staff, 'staff', 'order.bulk_cancelled', 'order', 0, 'Администраторът отказа всички чакащи поръчки.', ['cancelled' => $cancelled, 'skipped' => $skipped]);
+        jsonOut(['cancelled' => $cancelled, 'skipped' => $skipped]);
     }
 
     throw new ApiException('Непознат endpoint.', 404);

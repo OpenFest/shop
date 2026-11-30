@@ -14,8 +14,8 @@ $ordersEnd = strpos($html, '<!-- Модул: Каталог -->', $ordersStart =
 $orders = ($ordersStart !== false && $ordersEnd !== false) ? substr($html, $ordersStart, $ordersEnd - $ordersStart) : '';
 
 $checks = [
-    'frontend version is 1.8.8' => str_contains($html, '<meta name="app-version" content="1.8.8"'),
-    'backend version is 1.8.8' => str_contains($api, "const APP_VERSION = '1.8.8';"),
+    'frontend version is 1.9.0' => str_contains($html, '<meta name="app-version" content="1.9.0"'),
+    'backend version is 1.9.0' => str_contains($api, "const APP_VERSION = '1.9.0';"),
     'shop product images use contain instead of cover' => preg_match('/\.shop-product-image img\s*\{[^}]*object-fit:contain/s', $html) === 1,
     'shop product image canvas is white and unframed' => preg_match('/\.shop-product-image\s*\{[^}]*border:0[^}]*background:#fff/s', $html) === 1,
     'product hover no longer zooms artwork' => preg_match('/\.shop-product-card:hover \.shop-product-image img\s*\{[^}]*transform:none/s', $html) === 1,
