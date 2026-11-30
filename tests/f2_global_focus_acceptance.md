@@ -1,4 +1,4 @@
-# F2 global focus — acceptance tests
+# F2 global focus - acceptance tests
 
 Run as an authenticated user at `/backbone`.
 

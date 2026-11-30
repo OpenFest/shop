@@ -1,4 +1,4 @@
--- Pre-order & Desk PoC — Stage 5 reporting index migration
+-- Pre-order & Desk PoC - Stage 5 reporting index migration
 -- Version: 1.4.0
 -- Prerequisite: migrations 001-004 are already applied.
 -- This migration is additive and does not alter business data or stock semantics.

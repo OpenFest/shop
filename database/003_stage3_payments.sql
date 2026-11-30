@@ -1,4 +1,4 @@
--- Pre-order & Desk PoC — Stage 3 payment attempts migration
+-- Pre-order & Desk PoC - Stage 3 payment attempts migration
 -- Version: 1.2.0
 -- Prerequisite: Stage 1 and Stage 2 migrations have been applied.
 -- IMPORTANT: take a full PostgreSQL backup before running this migration.

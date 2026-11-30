@@ -1,4 +1,4 @@
-# Stage 5 acceptance tests — v1.4.0
+# Stage 5 acceptance tests - v1.4.0
 
 Run in staging with the Stage 4.2 (`v1.3.2`) database and application backup available. Stage 5 changes the staff operational UI and read/report APIs; it must not change Pre-order, FIFO allocation, payment, myPOS or stock mutation rules.
 

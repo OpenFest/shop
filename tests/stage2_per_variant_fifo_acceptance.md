@@ -1,4 +1,4 @@
-# Stage 2 acceptance — independent FIFO per variant (v1.6.4)
+# Stage 2 acceptance - independent FIFO per variant (v1.6.4)
 
 ## Required behaviour
 
@@ -6,7 +6,7 @@ FIFO queues are independent per `product_variants.id` (SKU/variant). Within each
 
 An order may have some fully reserved lines and some backordered lines. It is not ready for pickup/payment until every order line is fully reserved. An incomplete line must not block allocation or new orders for unrelated variants.
 
-## Scenario A — unrelated backorder does not block in-stock products
+## Scenario A - unrelated backorder does not block in-stock products
 
 Initial state:
 
@@ -24,7 +24,7 @@ Initial state:
 
 Expected: T-shirt and Hoodie orders are ready for pickup; Socks order is not.
 
-## Scenario B — FIFO within the same variant
+## Scenario B - FIFO within the same variant
 
 1. Create older Socks order for 12 while Socks stock is 0.
 2. Create newer Socks order for 3 while Socks stock is 0.
@@ -35,7 +35,7 @@ Expected: T-shirt and Hoodie orders are ready for pickup; Socks order is not.
 
 Expected: no newer Socks order jumps ahead of an older Socks order.
 
-## Scenario C — mixed multi-item order
+## Scenario C - mixed multi-item order
 
 1. Create one Pre-order containing 2 Socks (backorder policy) and 1 T-shirt (stock_only, at least 1 free).
 2. Confirm the T-shirt line is reserved immediately while the Socks line remains backordered.
@@ -43,7 +43,7 @@ Expected: no newer Socks order jumps ahead of an older Socks order.
 4. Restock enough Socks to cover the older Socks demand.
 5. Confirm the order becomes ready only after its Socks line is fully reserved.
 
-## Scenario D — stock_only is constrained by its own variant
+## Scenario D - stock_only is constrained by its own variant
 
 1. Create a backorder for Socks.
 2. Confirm an unrelated in-stock T-shirt can still be ordered.
@@ -51,7 +51,7 @@ Expected: no newer Socks order jumps ahead of an older Socks order.
 
 Expected: only the T-shirt request is rejected for insufficient T-shirt availability.
 
-## Scenario E — release/cancellation and payment flows
+## Scenario E - release/cancellation and payment flows
 
 1. Cancel a pending order with partially reserved variant lines.
 2. Confirm only those variant reservations are released.
@@ -59,7 +59,7 @@ Expected: only the T-shirt request is rejected for insufficient T-shirt availabi
 4. Confirm an order cannot be paid until all its lines are fully reserved.
 5. Confirm unknown POS payment reconciliation behaviour remains unchanged.
 
-## Scenario F — rebalance existing orders after upgrade
+## Scenario F - rebalance existing orders after upgrade
 
 1. Deploy v1.6.4 and sign in as Admin.
 2. Open **Склад** and click **Преразпредели чакащи Pre-order**.

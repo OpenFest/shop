@@ -1,4 +1,4 @@
-# Role access acceptance — v1.6.2
+# Role access acceptance - v1.6.2
 
 Run these checks on staging with one active `admin` profile and one active `cashier` profile.
 

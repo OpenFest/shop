@@ -1,4 +1,4 @@
--- Pre-order & Desk PoC — Stage 4 myPOS JSON-RPC receipt metadata
+-- Pre-order & Desk PoC - Stage 4 myPOS JSON-RPC receipt metadata
 -- Version: 1.3.0
 -- Prerequisite: migrations 001, 002 and 003 are already applied.
 -- Take a full PostgreSQL backup before running this migration.

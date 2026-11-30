@@ -1,4 +1,4 @@
-# Stage 8.1 — Order visuals and confirmation review
+# Stage 8.1 - Order visuals and confirmation review
 
 ## Desk workflow thumbnails
 - [ ] Each product in the fast-sale list shows a compact thumbnail.

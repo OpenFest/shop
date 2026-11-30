@@ -1,4 +1,4 @@
-# Stage 4 acceptance tests — v1.3.2
+# Stage 4 acceptance tests - v1.3.2
 
 Run these tests in staging with the actual local JSON-RPC endpoint and low-value test items. Confirm terminal fiscal/tender records after each test.
 

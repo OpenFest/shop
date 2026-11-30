@@ -1,4 +1,4 @@
-# Pre-order & Desk Platform — v1.8.11
+# Pre-order & Desk Platform - v1.8.11
 
 Version history and per-release notes are in `CHANGELOG.md`; every release is a git tag (`v1.8.11`, …). `VERSION`, `APP_VERSION` in `backend/api.php` and the `app-version` meta tag in `frontend/index.html` must always match (the regression tests check this).
 
@@ -32,7 +32,7 @@ Version history and per-release notes are in `CHANGELOG.md`; every release is a 
 
 1. Create the PostgreSQL database and user, then apply `database/001_stage1.sql` … `database/011_stage11_staff_order_mailbox.sql` in order. Check each stage with the matching `database/verify_stage*.sql`.
 2. Copy `config/.env.example` to `/etc/preorder-shop/.env` (outside the web root) and fill it in.
-3. `php tools/check_config.php` and `php tools/health_check.php` — both must pass.
+3. `php tools/check_config.php` and `php tools/health_check.php` - both must pass.
 4. Create the first admin: `STAFF_USERNAME=admin STAFF_ROLE=admin STAFF_PASSWORD='long-password' php tools/create_staff.php`.
 5. Schedule the jobs below.
 

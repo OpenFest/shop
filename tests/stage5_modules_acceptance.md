@@ -1,4 +1,4 @@
-# Stage 5.2 module navigation acceptance tests — v1.4.2
+# Stage 5.2 module navigation acceptance tests - v1.4.2
 
 ## Administrator
 

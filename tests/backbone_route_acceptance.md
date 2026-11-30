@@ -1,4 +1,4 @@
-# Hidden staff entry — acceptance checklist
+# Hidden staff entry - acceptance checklist
 
 1. Open `/frontend/` in a private/incognito browser. Only the customer storefront is visible; there is no link or tab to the staff area.
 2. Inspect the storefront top bar. It contains no `Вътрешна част` switch or link to `/backbone`.

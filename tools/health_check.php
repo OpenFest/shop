@@ -2,7 +2,7 @@
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit("Not found\n"); }
 try { require_once dirname(__DIR__) . '/backend/bootstrap.php'; }
-catch (Throwable $error) { fwrite(STDERR, "Bootstrap: FAILED — {$error->getMessage()}\n"); exit(1); }
+catch (Throwable $error) { fwrite(STDERR, "Bootstrap: FAILED - {$error->getMessage()}\n"); exit(1); }
 $failed = false;
 $check = static function (string $label, bool $ok) use (&$failed): void {
     fwrite(STDOUT, sprintf("%-34s %s\n", $label, $ok ? 'OK' : 'FAILED'));

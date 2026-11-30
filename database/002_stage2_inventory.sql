@@ -1,4 +1,4 @@
--- Pre-order & Desk PoC — Stage 2 inventory/backorder migration
+-- Pre-order & Desk PoC - Stage 2 inventory/backorder migration
 -- Version: 1.1.0
 -- Prerequisite: database/001_stage1.sql has been applied.
 -- IMPORTANT: take a full PostgreSQL backup before running this migration.

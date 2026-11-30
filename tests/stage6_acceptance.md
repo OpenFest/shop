@@ -1,4 +1,4 @@
-# Stage 6 acceptance tests — v1.5.0
+# Stage 6 acceptance tests - v1.5.0
 
 ## Migration
 - Run `database/006_stage6_audit_security.sql` once after migrations 001–005.

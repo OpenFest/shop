@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Pre-order & Desk PoC API
- * Version: 1.8.11 — see CHANGELOG.md
+ * Version: 1.8.11 - see CHANGELOG.md
  *
  * Stage 2 inventory model:
  * on_hand_qty = physical stock; reserved_qty = stock allocated to pending
@@ -1720,7 +1720,7 @@ function triggerPosGateway(
             'provider_payment_id' => $ref,
             'amount_eur' => number_format((float)$amountEur, 2, '.', ''),
             'order_number' => $orderNumber,
-            'message' => 'Mock одобрение — не е извършено реално плащане или фискално отпечатване.',
+            'message' => 'Mock одобрение - не е извършено реално плащане или фискално отпечатване.',
         ];
     }
     if ($mode !== 'jsonrpc') {

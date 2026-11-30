@@ -1,4 +1,4 @@
-# Local Vue bundle acceptance — v1.7.2
+# Local Vue bundle acceptance - v1.7.2
 
 - [ ] Open the storefront with external network access disabled; the Vue application still initializes.
 - [ ] In browser DevTools Network, confirm Vue loads from `/vendor/vue/<pinned-version>/vue.global.prod.js` on the same origin.

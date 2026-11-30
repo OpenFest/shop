@@ -1,4 +1,4 @@
-# Stage 7 acceptance tests — v1.6.0
+# Stage 7 acceptance tests - v1.6.0
 
 Run on staging after migrations 001–007 have been applied and Apache upload permissions are configured.
 

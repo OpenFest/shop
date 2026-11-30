@@ -1,4 +1,4 @@
--- Pre-order & Desk PoC — Stage 1 migration
+-- Pre-order & Desk PoC - Stage 1 migration
 -- Version: 1.0.0
 -- Run after taking a full database backup.
 -- This migration is intentionally additive. It does not change stock semantics

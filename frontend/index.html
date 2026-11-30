@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="app-version" content="1.8.11" />
   <base href="/frontend/" />
-  <title>Магазин — Pre-order & Гише v1.8.11</title>
+  <title>Магазин - Pre-order & Гише v1.8.11</title>
   <script src="./vendor/vue/3.5.46/vue.global.prod.js"></script>
   <script src="./vendor/qrcode-generator/2.0.4/qrcode.js"></script>
   <script src="./js/code128.js"></script>
@@ -481,7 +481,7 @@
             <label for="customer-email">Имейл (по избор)</label>
             <input id="customer-email" v-model.trim="customerEmail" type="email" placeholder="email@example.com" autocomplete="email" maxlength="254" />
             <div class="notice-inline" :class="{ warning: !hasCustomerContact }" role="note">
-              <template v-if="!hasCustomerContact">Не си посочил нито имейл, нито телефон. При промяна на статуса на поръчката няма начин да бъдеш уведомен — запази номера и кода и ги проверявай на гише.</template>
+              <template v-if="!hasCustomerContact">Не си посочил нито имейл, нито телефон. При промяна на статуса на поръчката няма начин да бъдеш уведомен - запази номера и кода и ги проверявай на гише.</template>
               <template v-else-if="!customerEmail.trim()">Без имейл няма да получаваш автоматични известия за промяна на статуса.</template>
               <template v-else>Ще получиш имейл при приемане, готовност за получаване, плащане или отказ на поръчката.</template>
             </div>
@@ -689,7 +689,7 @@
             <thead><tr><th>Номер & артикули</th><th>Канал</th><th>Клиент</th><th>Плащане</th><th>Статус</th><th>Сума</th><th>Детайли / отказ</th><th>Плащане</th></tr></thead>
             <tbody>
               <tr v-for="o in orders" :key="o.id">
-                <td><strong>{{ o.order_number }}</strong><div v-if="o.pickup_code" class="muted" style="font-size:11px">Код: <code>{{ o.pickup_code }}</code></div><ul v-if="o.items && o.items.length" class="order-items-list"><li v-for="it in o.items" :key="it.id" class="order-item-chip"><span>{{ it.product_name }} — {{ it.variant_label }}</span><code>({{ it.sku }})</code><strong>× {{ it.quantity }}</strong><span v-if="o.channel==='preorder' && o.status==='pending'" class="muted">Осигурени {{ it.reserved_quantity }}/{{ it.quantity }}</span></li></ul><div class="muted" style="font-size:11px;margin-top:4px">{{ dateTime(o.created_at) }}</div></td>
+                <td><strong>{{ o.order_number }}</strong><div v-if="o.pickup_code" class="muted" style="font-size:11px">Код: <code>{{ o.pickup_code }}</code></div><ul v-if="o.items && o.items.length" class="order-items-list"><li v-for="it in o.items" :key="it.id" class="order-item-chip"><span>{{ it.product_name }} - {{ it.variant_label }}</span><code>({{ it.sku }})</code><strong>× {{ it.quantity }}</strong><span v-if="o.channel==='preorder' && o.status==='pending'" class="muted">Осигурени {{ it.reserved_quantity }}/{{ it.quantity }}</span></li></ul><div class="muted" style="font-size:11px;margin-top:4px">{{ dateTime(o.created_at) }}</div></td>
                 <td>{{ channelLabel(o.channel) }}</td>
                 <td>{{ o.customer_name || '—' }}<div v-if="o.customer_contact" class="muted" style="font-size:11px">{{ o.customer_contact }}</div></td>
                 <td>{{ paymentLabel(o.payment_method) }}<div v-if="o.pos_tx_ref" class="muted" style="font-size:11px">{{ o.pos_tx_ref }}</div><div v-if="o.latest_payment" style="margin-top:4px"><span class="status-pill" :class="'payment-'+o.latest_payment.status">{{ paymentStatusLabel(o.latest_payment.status) }}</span><div v-if="o.latest_payment.error_message" class="muted" style="font-size:11px;max-width:220px">{{ o.latest_payment.error_message }}</div></div></td>
@@ -736,7 +736,7 @@
             <label for="new-product-name">Име на продукт</label><input id="new-product-name" v-model.trim="newProduct.name" placeholder="Напр. Худи OpenFest 2027" required maxlength="160" />
             <div class="form-row"><div><label for="new-product-category">Категория</label><input id="new-product-category" v-model.trim="newProduct.category" placeholder="Облекло, аксесоари…" maxlength="80" /></div><div><label for="new-product-short">Кратко описание</label><input id="new-product-short" v-model.trim="newProduct.short_description" placeholder="Текст за продуктовата карта" maxlength="300" /></div></div>
             <label for="new-product-description">Подробно описание</label><textarea id="new-product-description" v-model.trim="newProduct.description" rows="4" maxlength="10000" placeholder="Материал, характеристики, инструкции, размери…"></textarea>
-            <label for="new-product-image">Основна снимка URL (по избор — галерията се управлява след създаване)</label><input id="new-product-image" v-model.trim="newProduct.image_url" placeholder="https://…" />
+            <label for="new-product-image">Основна снимка URL (по избор - галерията се управлява след създаване)</label><input id="new-product-image" v-model.trim="newProduct.image_url" placeholder="https://…" />
             <div class="form-row"><div><label for="new-product-sku">SKU на първия вариант</label><input id="new-product-sku" v-model.trim="newProduct.sku" placeholder="HD-BLK-M" required maxlength="64" /></div><div><label for="new-product-label">Вариант</label><input id="new-product-label" v-model.trim="newProduct.label" placeholder="Размер M / Черен" required maxlength="120" /></div></div>
             <div class="form-row"><div><label for="new-product-price">Цена (€)</label><input id="new-product-price" type="number" step="0.01" min="0" v-model.number="newProduct.price_eur" required /></div><div><label for="new-product-stock">Начална физическа наличност</label><input id="new-product-stock" type="number" step="1" min="0" v-model.number="newProduct.stock_qty" required /></div></div>
             <label for="new-product-policy">Политика за Pre-order</label><select id="new-product-policy" v-model="newProduct.preorder_stock_policy"><option value="stock_only">Само налични количества</option><option value="backorder">Разреши бъдещо зареждане (Backorder)</option></select>
@@ -779,7 +779,7 @@
         <h3>Зареждане на склад</h3>
         <p class="muted" style="font-size:13px">Добавените физически бройки се разпределят по FIFO независимо за всеки вариант. Поръчка се отключва за гише само когато всички нейни артикули са осигурени.</p>
         <form class="form-row" @submit.prevent="restockStock">
-          <div><label for="restock-variant">Вариант</label><select id="restock-variant" v-model.number="restockForm.variant_id" required><option disabled value="">Избери вариант…</option><optgroup v-for="p in products" :key="'group-'+p.id" :label="p.name"><option v-for="v in p.variants" :key="v.id" :value="v.id">{{ v.label }} ({{ v.sku }}) — свободни {{ v.available_qty }}</option></optgroup></select></div>
+          <div><label for="restock-variant">Вариант</label><select id="restock-variant" v-model.number="restockForm.variant_id" required><option disabled value="">Избери вариант…</option><optgroup v-for="p in products" :key="'group-'+p.id" :label="p.name"><option v-for="v in p.variants" :key="v.id" :value="v.id">{{ v.label }} ({{ v.sku }}) - свободни {{ v.available_qty }}</option></optgroup></select></div>
           <div><label for="restock-quantity">Получено количество</label><input id="restock-quantity" type="number" min="1" max="100000000" step="1" v-model.number="restockForm.quantity" required /></div>
           <div style="grid-column:1/-1"><button type="submit" class="btn btn-accent" :disabled="savingCatalog || !restockForm.variant_id">Зареди и разпредели по FIFO</button></div>
         </form>
@@ -818,14 +818,14 @@
         <div>
           <h3 style="margin:0 0 5px">Режим Pre-order</h3>
           <p class="muted" style="margin:0;font-size:13px">При спиране клиентите не могат да създават нови резервации. Продажбите на гише и управлението на вече създадените поръчки продължават.</p>
-          <div style="margin-top:12px"><span class="badge" :class="preorderActive ? 'on' : 'off'">{{ preorderActive ? 'Активен — приемат се резервации' : 'Спрян — само продажби на гише' }}</span></div>
+          <div style="margin-top:12px"><span class="badge" :class="preorderActive ? 'on' : 'off'">{{ preorderActive ? 'Активен - приемат се резервации' : 'Спрян - само продажби на гише' }}</span></div>
         </div>
         <button class="btn" :class="preorderActive ? 'btn-danger' : 'btn-accent'" @click="togglePreorder">{{ preorderActive ? 'Спри Pre-order режима' : 'Активирай Pre-order режима' }}</button>
       </section>
       <section class="card management-card">
         <div>
           <h3 style="margin:0 0 5px">Баркодове във вариантите на гише</h3>
-          <p class="muted" style="margin:0;font-size:13px">Контролира визуалното показване на Code 128 баркодовете в редовете на вариантите. Изключването им не деактивира сканирането — външен етикет със същия SKU продължава да се разпознава.</p>
+          <p class="muted" style="margin:0;font-size:13px">Контролира визуалното показване на Code 128 баркодовете в редовете на вариантите. Изключването им не деактивира сканирането - външен етикет със същия SKU продължава да се разпознава.</p>
           <div style="margin-top:12px"><span class="badge" :class="showVariantBarcodes ? 'on' : 'off'">{{ showVariantBarcodes ? 'Баркодовете се показват' : 'Баркодовете са скрити' }}</span></div>
         </div>
         <button class="btn" :class="showVariantBarcodes ? 'btn-danger' : 'btn-accent'" :disabled="barcodeVisibilitySaving" @click="updateVariantBarcodeVisibility(!showVariantBarcodes)">{{ barcodeVisibilitySaving ? 'Записване…' : (showVariantBarcodes ? 'Скрий баркодовете' : 'Покажи баркодовете') }}</button>
@@ -1029,7 +1029,7 @@
       <div class="detail-grid" style="margin-top:12px"><div class="detail-cell" v-if="pickupReceipt.customer_name"><span>Име</span><strong>{{ pickupReceipt.customer_name }}</strong></div><div class="detail-cell"><span>Общо</span><strong>{{ money(pickupReceipt.total_eur) }}</strong></div></div>
       <p class="muted" style="font-size:12px">{{ pickupReceipt.status_text }}</p>
       <div class="notice-inline" v-if="pickupReceipt.email">Известия за поръчката ще бъдат изпращани на {{ pickupReceipt.email }}.</div>
-      <div class="notice-inline warning" v-if="pickupReceipt.no_contact">Не си посочил имейл или телефон. При промяна на статуса на поръчката няма начин да бъдеш уведомен — запази номера и кода.</div>
+      <div class="notice-inline warning" v-if="pickupReceipt.no_contact">Не си посочил имейл или телефон. При промяна на статуса на поръчката няма начин да бъдеш уведомен - запази номера и кода.</div>
       <div class="modal-actions"><button class="btn btn-accent" @click="closePickupReceipt">Готово</button></div>
     </section>
   </div>
@@ -1047,7 +1047,7 @@
       <p class="confirmation-intro">
         {{ confirmationChannel === 'desk'
           ? 'След потвърждение продажбата ще бъде изпратена към избрания метод на плащане. При myPOS плащането започва едва след това действие.'
-          : 'Това е последният преглед преди изпращане на заявката. Резервацията не се заплаща онлайн — плащането и получаването са на гише.' }}
+          : 'Това е последният преглед преди изпращане на заявката. Резервацията не се заплаща онлайн - плащането и получаването са на гише.' }}
       </p>
 
       <div class="confirmation-items">
@@ -1056,7 +1056,7 @@
           <div class="confirmation-item-main">
             <div class="confirmation-item-name">{{ item.name }}</div>
             <div class="confirmation-item-meta">{{ item.label }} · SKU: {{ item.sku }}<br />{{ item.quantity }} × {{ money(item.price_eur) }}</div>
-            <div v-if="confirmationChannel === 'preorder' && item.preorder_stock_policy === 'backorder'" class="confirmation-item-note">Разрешен е backorder — част от количеството може да очаква бъдещо зареждане.</div>
+            <div v-if="confirmationChannel === 'preorder' && item.preorder_stock_policy === 'backorder'" class="confirmation-item-note">Разрешен е backorder - част от количеството може да очаква бъдещо зареждане.</div>
           </div>
           <div class="confirmation-item-total">{{ money(item.price_eur * item.quantity) }}</div>
         </div>
@@ -1068,7 +1068,7 @@
         <div class="detail-cell" v-if="confirmationChannel === 'preorder'"><span>Клиент</span><strong>{{ customerName || 'Не е посочено' }}</strong></div>
         <div class="detail-cell" v-if="confirmationChannel === 'preorder'"><span>Телефон</span><strong>{{ customerContact || 'Не е посочен' }}</strong></div>
         <div class="detail-cell" v-if="confirmationChannel === 'preorder'"><span>Имейл</span><strong>{{ customerEmail || 'Не е посочен' }}</strong></div>
-        <div class="notice-inline warning" style="grid-column:1/-1;margin:0" v-if="confirmationChannel === 'preorder' && !hasCustomerContact" role="note">Не е посочен нито имейл, нито телефон — при промяна на статуса няма начин клиентът да бъде уведомен.</div>
+        <div class="notice-inline warning" style="grid-column:1/-1;margin:0" v-if="confirmationChannel === 'preorder' && !hasCustomerContact" role="note">Не е посочен нито имейл, нито телефон - при промяна на статуса няма начин клиентът да бъде уведомен.</div>
         <div class="detail-cell" v-if="confirmationChannel === 'preorder'"><span>Получаване</span><strong>На гише</strong></div>
         <div class="detail-cell" v-if="confirmationChannel === 'preorder'"><span>Плащане</span><strong>При получаване</strong></div>
       </div>
@@ -1880,7 +1880,7 @@ createApp({
           this.deskPaymentRequestKey = null;
           const payment = data.payment || null;
           if (data.status === 'paid' && payment && payment.status === 'approved') {
-            const mockNotice = payment.provider === 'mockpos' ? ' MOCK POS — няма реално плащане или фискално отпечатване.' : '';
+            const mockNotice = payment.provider === 'mockpos' ? ' MOCK POS - няма реално плащане или фискално отпечатване.' : '';
             if (payment.fiscal_print_result === 'NO_PAPER') {
               this.showMessage(`Плащането на ${data.order_number} е одобрено и продажбата е приключена, но фискалният бон НЕ е отпечатан поради липса на хартия. Не повтаряй плащането. Провери устройството и процедурата за дубликат. Референция: ${payment.transaction_ref || '—'}.`, 'error');
             } else {
@@ -2193,7 +2193,7 @@ createApp({
         const payment = data.payment || null;
         if (payment && ['approved','declined','failed'].includes(payment.status)) delete this.paymentRequestKeys[key];
         if (payment && payment.status === 'approved' && data.status === 'paid') {
-          const mockNotice = payment.provider === 'mockpos' ? ' MOCK POS — няма реално плащане или фискален бон.' : '';
+          const mockNotice = payment.provider === 'mockpos' ? ' MOCK POS - няма реално плащане или фискален бон.' : '';
           if (payment.fiscal_print_result === 'NO_PAPER') {
             this.showMessage(`Плащането на ${data.order_number} е одобрено и поръчката е приключена, но фискалният бон НЕ е отпечатан поради липса на хартия. Не повтаряй плащането. Провери устройството и процедурата за дубликат. Референция: ${payment.transaction_ref || '—'}.`, 'error');
           } else {
@@ -2287,7 +2287,7 @@ createApp({
       const headers = ['Поръчка','Канал','Метод','Доставчик','Статус','Сума (EUR)','Валута','Референция','Фискален резултат','Фискален бон','Z отчет','Грешка','Създадено на','Завършено на','Ръчна сверка'];
       const lines = [headers.map(value=>this.escapeCsvCell(value)).join(',')];
       for (const payment of rows) {
-        const record = [payment.order_number,this.channelLabel(payment.order_channel),this.paymentLabel(payment.payment_method),this.providerLabel(payment.provider),this.paymentStatusLabel(payment.status),Number(payment.amount_eur || 0).toFixed(2),payment.currency || 'EUR',payment.transaction_ref || '',payment.fiscal_print_result || '',payment.receipt_number || payment.invoice_number || '',payment.z_number || '',[payment.error_code,payment.error_message].filter(Boolean).join(' — '),payment.created_at || '',payment.completed_at || '',payment.resolution_note || ''];
+        const record = [payment.order_number,this.channelLabel(payment.order_channel),this.paymentLabel(payment.payment_method),this.providerLabel(payment.provider),this.paymentStatusLabel(payment.status),Number(payment.amount_eur || 0).toFixed(2),payment.currency || 'EUR',payment.transaction_ref || '',payment.fiscal_print_result || '',payment.receipt_number || payment.invoice_number || '',payment.z_number || '',[payment.error_code,payment.error_message].filter(Boolean).join(' - '),payment.created_at || '',payment.completed_at || '',payment.resolution_note || ''];
         lines.push(record.map(value=>this.escapeCsvCell(value)).join(','));
       }
       this.downloadCsv(lines,'payments-page',`${rows.length} платежни опита от текущата страница`);

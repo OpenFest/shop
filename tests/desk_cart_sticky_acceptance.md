@@ -1,4 +1,4 @@
-# Desk cart sticky acceptance — v1.7.5
+# Desk cart sticky acceptance - v1.7.5
 
 1. Open `/backbone` and sign in as an admin or cashier.
 2. Open **Гише** on a desktop-sized viewport wider than 880px.

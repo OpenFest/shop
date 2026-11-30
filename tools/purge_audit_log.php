@@ -12,7 +12,7 @@ declare(strict_types=1);
  */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit("Not found\n"); }
 try { require_once dirname(__DIR__) . '/backend/bootstrap.php'; }
-catch (Throwable $error) { fwrite(STDERR, "Bootstrap: FAILED — {$error->getMessage()}\n"); exit(1); }
+catch (Throwable $error) { fwrite(STDERR, "Bootstrap: FAILED - {$error->getMessage()}\n"); exit(1); }
 
 const PURGEABLE_EVENT_PATTERNS = ['auth.%', 'pos.%', 'catalog.image_%', 'catalog.primary_image_changed', 'stock.fifo_reallocated'];
 

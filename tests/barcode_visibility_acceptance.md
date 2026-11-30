@@ -1,4 +1,4 @@
-# Barcode visibility setting — acceptance tests
+# Barcode visibility setting - acceptance tests
 
 1. Apply `database/008_stage8_barcode_visibility.sql` once.
 2. Log in as admin and open **Менажиране**.

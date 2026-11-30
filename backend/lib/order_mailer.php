@@ -95,7 +95,7 @@ function buildOrderNotificationMail(PDO $pdo, int $orderId, string $kind): ?arra
     $allReserved = true;
     foreach ($itemStmt->fetchAll() as $item) {
         $label = trim((string)$item['product_name_snapshot'] . ' ' . (string)$item['variant_label_snapshot']);
-        $lines[] = '  • ' . $label . ' — ' . (int)$item['quantity'] . ' × ' . number_format((float)$item['unit_price_eur'], 2, '.', '') . ' €';
+        $lines[] = '  • ' . $label . ' - ' . (int)$item['quantity'] . ' × ' . number_format((float)$item['unit_price_eur'], 2, '.', '') . ' €';
         if ((int)$item['reserved_quantity'] < (int)$item['quantity']) $allReserved = false;
     }
 

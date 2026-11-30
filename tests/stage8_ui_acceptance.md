@@ -1,4 +1,4 @@
-# Stage 8 UI acceptance — v1.7.1
+# Stage 8 UI acceptance - v1.7.1
 
 ## Storefront product imagery
 
