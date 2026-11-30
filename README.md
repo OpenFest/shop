@@ -1,10 +1,10 @@
-# Pre-order & Desk Platform — v1.8.10
+# Pre-order & Desk Platform — v1.8.11
 
-Version history and per-release notes are in `CHANGELOG.md`; every release is a git tag (`v1.8.10`, …). `VERSION`, `APP_VERSION` in `backend/api.php` and the `app-version` meta tag in `frontend/index.html` must always match (the regression tests check this).
+Version history and per-release notes are in `CHANGELOG.md`; every release is a git tag (`v1.8.11`, …). `VERSION`, `APP_VERSION` in `backend/api.php` and the `app-version` meta tag in `frontend/index.html` must always match (the regression tests check this).
 
 ## What's new since v1.7.10
 
-- Logout followed by login no longer needs a page reload; admin bulk cancel of pending orders; barcode control as a button; removed legacy `fulfilled` status and `bank` payment. See `CHANGELOG.md`.
+- Main mailbox for new pre-orders (Management); logout followed by login no longer needs a page reload; admin bulk cancel of pending orders; barcode control as a button; removed legacy `fulfilled` status and `bank` payment. See `CHANGELOG.md`.
 - Pre-order pickup code (6 digits) and a QR of the order number shown to the customer; F3 global order search; optional customer e-mail with status notifications; "no way to be informed" warnings; audit-log purge tool; POS and cancellation fixes. See `CHANGELOG.md`.
 
 ## Existing functionality retained
@@ -22,15 +22,15 @@ Version history and per-release notes are in `CHANGELOG.md`; every release is a 
 ## Upgrade from v1.7.10
 
 1. Back up the database and application files.
-2. Deploy the complete v1.8.10 project package.
+2. Deploy the complete v1.8.11 project package.
 3. Preserve `/etc/preorder-shop/.env` and `uploads/products/`, and add the new `MAIL_*` entries from `config/.env.example`.
-4. Apply `database/009_stage9_pickup_code.sql` and `database/010_stage10_email_notifications.sql`, in that order. Check with `database/verify_stage9.sql` and `verify_stage10.sql`.
+4. Apply `database/009_stage9_pickup_code.sql`, `database/010_stage10_email_notifications.sql` and `database/011_stage11_staff_order_mailbox.sql`, in that order. Check with `database/verify_stage9.sql`, `verify_stage10.sql` and `verify_stage11.sql`.
 5. Preserve the Vue bundle at `frontend/vendor/vue/3.5.46/` referenced by `index.html`.
 6. Add the cron jobs below, then run the regression suite.
 
 ## Fresh deployment checklist
 
-1. Create the PostgreSQL database and user, then apply `database/001_stage1.sql` … `database/010_stage10_email_notifications.sql` in order. Check each stage with the matching `database/verify_stage*.sql`.
+1. Create the PostgreSQL database and user, then apply `database/001_stage1.sql` … `database/011_stage11_staff_order_mailbox.sql` in order. Check each stage with the matching `database/verify_stage*.sql`.
 2. Copy `config/.env.example` to `/etc/preorder-shop/.env` (outside the web root) and fill it in.
 3. `php tools/check_config.php` and `php tools/health_check.php` — both must pass.
 4. Create the first admin: `STAFF_USERNAME=admin STAFF_ROLE=admin STAFF_PASSWORD='long-password' php tools/create_staff.php`.
@@ -89,7 +89,7 @@ Automated static/unit checks do not replace browser, PostgreSQL, Apache, myPOS o
 
 ## Database
 
-Migrations `001`–`010` are applied in order; each is transactional and has a matching `verify_stage*.sql`. Do not re-run an applied migration.
+Migrations `001`–`011` are applied in order; each is transactional and has a matching `verify_stage*.sql`. Do not re-run an applied migration.
 
 ## Vue version note
 

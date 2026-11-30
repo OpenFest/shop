@@ -13,7 +13,7 @@ $checks = [
     'catalog filtering remains active' => str_contains($html, 'v-for="p in filteredStoreProducts"'),
     'empty catalog state remains available' => str_contains($html, 'filteredStoreProducts.length===0'),
     'storefront cart remains present' => str_contains($html, 'class="shop-cart"'),
-    'frontend version is 1.8.10' => str_contains($html, 'content="1.8.10"') && str_contains($html, "appVersion: '1.8.10'"),
+    'frontend version is 1.8.11' => str_contains($html, 'content="1.8.11"') && str_contains($html, "appVersion: '1.8.11'"),
 ];
 $failed = 0;
 foreach ($checks as $name => $passed) {

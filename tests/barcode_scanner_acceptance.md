@@ -1,4 +1,4 @@
-# Barcode / scanner acceptance — v1.8.10
+# Barcode / scanner acceptance — v1.8.11
 
 1. Open `/backbone`, sign in as cashier or admin, and open **Гише**.
 2. Confirm every variant row shows a Code 128 barcode generated from that exact variant SKU. The barcode area is fixed-height and does not create an extra text row.

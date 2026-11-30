@@ -8,7 +8,7 @@ if ($html === false) {
     exit(1);
 }
 $checks = [
-    'version bumped to 1.8.10' => str_contains($html, 'content="1.8.10"') && str_contains($html, 'Гише v1.8.10'),
+    'version bumped to 1.8.11' => str_contains($html, 'content="1.8.11"') && str_contains($html, 'Гише v1.8.11'),
     'desk cart panel has sticky class' => (bool) preg_match('/<section class="card desk-cart-sticky">\s*<div class="desk-cart-summary">.*?Сметка на гише/s', $html),
     'sticky top matches storefront cart' => (bool) preg_match('/\.shop-cart\s*\{\s*position:sticky;\s*top:14px;\s*\}/', $html) && (bool) preg_match('/\.desk-cart-sticky\s*\{\s*position:sticky;\s*top:14px;\s*align-self:start;\s*\}/', $html),
     'sticky disabled when desk layout becomes one column' => (bool) preg_match('/@media\s*\(max-width:880px\)\s*\{[\s\S]*?\.desk-cart-sticky\s*\{\s*position:static;\s*\}/', $html),

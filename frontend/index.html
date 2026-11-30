@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="1.8.10" />
+  <meta name="app-version" content="1.8.11" />
   <base href="/frontend/" />
-  <title>Магазин — Pre-order & Гише v1.8.10</title>
+  <title>Магазин — Pre-order & Гише v1.8.11</title>
   <script src="./vendor/vue/3.5.46/vue.global.prod.js"></script>
   <script src="./vendor/qrcode-generator/2.0.4/qrcode.js"></script>
   <script src="./js/code128.js"></script>
@@ -831,6 +831,15 @@
         <button class="btn" :class="showVariantBarcodes ? 'btn-danger' : 'btn-accent'" :disabled="barcodeVisibilitySaving" @click="updateVariantBarcodeVisibility(!showVariantBarcodes)">{{ barcodeVisibilitySaving ? 'Записване…' : (showVariantBarcodes ? 'Скрий баркодовете' : 'Покажи баркодовете') }}</button>
       </section>
       <section class="card management-card">
+        <div style="flex:1;min-width:260px">
+          <h3 style="margin:0 0 5px">Основна поща за нови резервации</h3>
+          <p class="muted" style="margin:0;font-size:13px">На този имейл се изпраща съобщение за всяка нова Pre-order резервация. Остави полето празно, за да изключиш известията. Изпращането изисква <code>MAIL_ENABLED=1</code> на сървъра.</p>
+          <div v-if="!mailEnabled" style="margin-top:12px"><span class="badge off">Имейл изпращането е изключено на сървъра</span></div>
+          <input id="order-notification-email" type="email" v-model.trim="orderNotificationEmail" maxlength="254" placeholder="orders@example.com" autocomplete="off" />
+        </div>
+        <button class="btn btn-accent" :disabled="orderNotificationEmailSaving" @click="saveOrderNotificationEmail">{{ orderNotificationEmailSaving ? 'Записване…' : 'Запази' }}</button>
+      </section>
+      <section class="card management-card">
        <div>
          <h3 style="margin:0 0 5px">Отказ на всички чакащи поръчки</h3>
          <p class="muted" style="margin:0;font-size:13px">Отказва наведнъж всички поръчки със статус „чакащи“ и освобождава резервираните количества. Поръчки с незавършено плащане се пропускат. Действието е необратимо.</p>
@@ -1108,12 +1117,15 @@ function shiftDateISO(dateISO, days) { const [year,month,day]=dateISO.split('-')
 createApp({
   data() {
     return {
-      appVersion: '1.8.10',
+      appVersion: '1.8.11',
       isBackboneEntry: IS_BACKBONE_ENTRY,
       mode: IS_BACKBONE_ENTRY ? 'desk' : 'storefront',
       internalTab: 'desk',
       preorderActive: true,
       cancellingAllPending: false,
+      orderNotificationEmail: '',
+      orderNotificationEmailSaving: false,
+      mailEnabled: false,
       showVariantBarcodes: true,
       barcodeVisibilitySaving: false,
       products: [],
@@ -1353,6 +1365,8 @@ createApp({
         this.preorderActive = !!data.preorder_active;
         this.products = Array.isArray(data.products) ? data.products : [];
         if (this.staff?.role === 'admin') {
+          this.orderNotificationEmail = data.order_notification_email || '';
+          this.mailEnabled = !!data.mail_enabled;
           this.summary = data.summary || this.summary;
           await Promise.all([this.loadOrdersPage(1), this.loadPaymentsPage(1), this.loadMovementsPage(1)]);
           if (this.internalTab === 'statistics') await this.loadReportSummary();
@@ -1894,6 +1908,16 @@ createApp({
         this.showMessage(this.preorderActive ? 'Pre-order режимът е активиран.' : 'Pre-order режимът е спрян.', 'success');
         await this.loadStaffData();
       } catch (error) { this.showMessage(error.message, 'error'); }
+    },
+    async saveOrderNotificationEmail() {
+      if (!this.staff || this.staff.role !== 'admin' || this.orderNotificationEmailSaving) return;
+      this.orderNotificationEmailSaving = true;
+      try {
+        const data = await this.apiRequest('update_order_notification_email', { method:'POST', body:{ order_notification_email:this.orderNotificationEmail } });
+        this.orderNotificationEmail = data.order_notification_email || '';
+        this.showMessage(this.orderNotificationEmail ? 'Основната поща е запазена.' : 'Известията за нови резервации са изключени.', 'success');
+      } catch (error) { this.showMessage(error.message, 'error'); }
+      finally { this.orderNotificationEmailSaving = false; }
     },
     async cancelAllPendingOrders() {
       if (!this.staff || this.staff.role !== 'admin' || this.cancellingAllPending) return;

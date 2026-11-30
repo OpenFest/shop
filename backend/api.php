@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Pre-order & Desk PoC API
- * Version: 1.8.10 — see CHANGELOG.md
+ * Version: 1.8.11 — see CHANGELOG.md
  *
  * Stage 2 inventory model:
  * on_hand_qty = physical stock; reserved_qty = stock allocated to pending
@@ -42,7 +42,7 @@ require_once __DIR__ . '/integrations/private-adapter.php';
 require_once __DIR__ . '/lib/fifo_allocator.php';
 require_once __DIR__ . '/lib/order_mailer.php';
 
-const APP_VERSION = '1.8.10';
+const APP_VERSION = '1.8.11';
 $GLOBALS['APP_REQUEST_ID'] = bin2hex(random_bytes(16));
 header('X-Request-ID: ' . $GLOBALS['APP_REQUEST_ID']);
 
@@ -2470,6 +2470,7 @@ function createOrder(PDO $pdo, array $input, ?array $staff): array
                 }
             }
             enqueueOrderNotification($pdo, $orderId, 'created');
+            enqueueStaffNewOrderNotification($pdo, $orderId);
             // The confirmation already states that the order is ready; do not send a second message.
             if (getOrderReservationState($pdo, $orderId)['ready_for_pickup']) enqueueOrderNotification($pdo, $orderId, 'ready', true);
         }
@@ -3193,7 +3194,7 @@ function getReportSummary(PDO $pdo): array
 function getStaffContext(PDO $pdo, array $staff): array
 {
     $isAdmin = (string)($staff['role'] ?? '') === 'admin';
-    $settings = $pdo->query('SELECT preorder_active, show_variant_barcodes FROM store_settings WHERE id = 1')->fetch();
+    $settings = $pdo->query('SELECT preorder_active, show_variant_barcodes, order_notification_email FROM store_settings WHERE id = 1')->fetch();
     $products = getPublicProducts($pdo, true);
 
     if (!$isAdmin) {
@@ -3213,6 +3214,10 @@ function getStaffContext(PDO $pdo, array $staff): array
         'show_variant_barcodes' => pgBool($settings['show_variant_barcodes'] ?? true),
         'products' => $products,
     ];
+    if ($isAdmin) {
+        $context['order_notification_email'] = (string)($settings['order_notification_email'] ?? '');
+        $context['mail_enabled'] = mailEnabled();
+    }
 
     // Financial totals are not fetched or returned for cashiers.
     if ($isAdmin) {
@@ -3462,6 +3467,15 @@ try {
         $visible = pgBool($savedRow['show_variant_barcodes']);
         auditEvent($pdo, $staff, 'staff', 'settings.variant_barcodes_visibility_changed', 'store_settings', '1', $visible ? 'Показването на баркодовете на гише е включено.' : 'Показването на баркодовете на гише е изключено.', ['show_variant_barcodes' => $visible]);
         jsonOut(['show_variant_barcodes' => $visible]);
+    }
+
+    if ($method === 'POST' && $action === 'update_order_notification_email') {
+        $staff = requireStaff(['admin']);
+        $email = validateOptionalEmail($input['order_notification_email'] ?? '', 'Основна поща за известия');
+        $stmt = $pdo->prepare('UPDATE store_settings SET order_notification_email = :email, updated_at = NOW() WHERE id = 1');
+        $stmt->execute([':email' => $email !== '' ? $email : null]);
+        auditEvent($pdo, $staff, 'staff', 'settings.order_notification_email_changed', 'store_settings', '1', $email !== '' ? 'Зададена е основна поща за нови резервации.' : 'Основната поща за нови резервации е изключена.', ['enabled' => $email !== '']);
+        jsonOut(['order_notification_email' => $email]);
     }
 
     if ($method === 'POST' && $action === 'create_product') {

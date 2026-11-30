@@ -19,6 +19,8 @@ $checks = [
     'cron tool exists' => is_file($root . '/tools/send_order_notifications.php'),
     'form has separate phone and email' => str_contains($html, 'id="customer-phone"') && str_contains($html, 'id="customer-email"'),
     'warning when no email and no phone' => str_contains($html, '!hasCustomerContact') && str_contains($html, 'pickupReceipt.no_contact'),
+    'staff mailbox is admin-only and queued for preorders' => str_contains($api, "'update_order_notification_email'") && str_contains($api, 'enqueueStaffNewOrderNotification($pdo, $orderId);') && str_contains($mailer, "'new_order'"),
+    'staff mail omits pickup code' => (bool)preg_match("/if \\(\\\$kind === 'new_order'\\).*?return \\[/s", $mailer) && !str_contains(substr($mailer, strpos($mailer, "if (\$kind === 'new_order')"), 900), 'pickup_code'),
     'env example documents mail' => str_contains(file_get_contents($root . '/config/.env.example'), 'MAIL_ENABLED=0'),
 ];
 $failed = array_keys(array_filter($checks, fn($ok) => !$ok));

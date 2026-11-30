@@ -10,7 +10,7 @@ $checks = [
     'migration adds persistent setting with enabled default' =>
         str_contains($migration, 'ADD COLUMN IF NOT EXISTS show_variant_barcodes BOOLEAN NOT NULL DEFAULT TRUE'),
     'staff context reads stored setting' =>
-        str_contains($api, 'SELECT preorder_active, show_variant_barcodes FROM store_settings WHERE id = 1'),
+        str_contains($api, 'SELECT preorder_active, show_variant_barcodes, order_notification_email FROM store_settings WHERE id = 1'),
     'staff context returns setting as boolean' =>
         str_contains($api, "'show_variant_barcodes' => pgBool(\$settings['show_variant_barcodes'] ?? true)"),
     'update endpoint requires admin role' =>
@@ -34,8 +34,8 @@ $checks = [
                 && !str_contains($scannerMethod, 'showVariantBarcodes');
         })(),
     'application version is bumped' =>
-        str_contains($api, "const APP_VERSION = '1.8.10';")
-        && str_contains($frontend, "appVersion: '1.8.10'"),
+        str_contains($api, "const APP_VERSION = '1.8.11';")
+        && str_contains($frontend, "appVersion: '1.8.11'"),
 ];
 
 $failed = 0;

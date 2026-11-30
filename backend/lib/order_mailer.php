@@ -9,7 +9,7 @@ declare(strict_types=1);
  * stock or payments. Nothing is queued while MAIL_ENABLED is not 1.
  */
 
-const ORDER_NOTIFICATION_KINDS = ['created', 'ready', 'paid', 'cancelled'];
+const ORDER_NOTIFICATION_KINDS = ['created', 'ready', 'paid', 'cancelled', 'new_order'];
 const ORDER_NOTIFICATION_MAX_ATTEMPTS = 5;
 
 function mailEnabled(): bool
@@ -41,6 +41,23 @@ function enqueueOrderNotification(PDO $pdo, int $orderId, string $kind, bool $sk
     if (!$skip && $stmt->rowCount() > 0) $GLOBALS['ORDER_NOTIFICATIONS_QUEUED'] = true;
 }
 
+/** Queue an internal "new pre-order" message for the mailbox configured in Management. */
+function enqueueStaffNewOrderNotification(PDO $pdo, int $orderId): void
+{
+    if (!mailEnabled()) return;
+    $stmt = $pdo->prepare("
+        INSERT INTO order_notifications (order_id, kind, recipient, status)
+        SELECT o.id, 'new_order', s.order_notification_email, 'pending'
+        FROM orders o
+        CROSS JOIN store_settings s
+        WHERE o.id = :order_id AND s.id = 1
+          AND s.order_notification_email IS NOT NULL AND s.order_notification_email <> ''
+        ON CONFLICT (order_id, kind) DO NOTHING
+    ");
+    $stmt->execute([':order_id' => $orderId]);
+    if ($stmt->rowCount() > 0) $GLOBALS['ORDER_NOTIFICATIONS_QUEUED'] = true;
+}
+
 /** Queue "ready" for pre-orders that became fully reserved. Called after every FIFO allocation. */
 function enqueueReadyNotifications(PDO $pdo): void
 {
@@ -67,7 +84,7 @@ function mailEncodeHeader(string $text): string
 
 function buildOrderNotificationMail(PDO $pdo, int $orderId, string $kind): ?array
 {
-    $stmt = $pdo->prepare('SELECT order_number, status, total_eur, pickup_code, customer_name FROM orders WHERE id = :id');
+    $stmt = $pdo->prepare('SELECT order_number, status, total_eur, pickup_code, customer_name, customer_contact, customer_email FROM orders WHERE id = :id');
     $stmt->execute([':id' => $orderId]);
     $order = $stmt->fetch();
     if (!$order) return null;
@@ -84,6 +101,19 @@ function buildOrderNotificationMail(PDO $pdo, int $orderId, string $kind): ?arra
 
     $shop = trim((string)(getenv('MAIL_SHOP_NAME') ?: 'Магазин'));
     $number = (string)$order['order_number'];
+
+    if ($kind === 'new_order') {
+        // Internal message: the customer's pickup code is deliberately not included.
+        $body = ["Нова резервация {$number}.", ''];
+        $body[] = 'Клиент: ' . (trim((string)$order['customer_name']) !== '' ? $order['customer_name'] : '—');
+        $body[] = 'Телефон/контакт: ' . (trim((string)$order['customer_contact']) !== '' ? $order['customer_contact'] : '—');
+        $body[] = 'Имейл: ' . (trim((string)$order['customer_email']) !== '' ? $order['customer_email'] : '—');
+        $body[] = 'Общо: ' . number_format((float)$order['total_eur'], 2, '.', '') . ' €';
+        if ($lines) { $body[] = ''; $body[] = 'Артикули:'; array_push($body, ...$lines); }
+        $body[] = '';
+        $body[] = $shop;
+        return ['subject' => "{$shop}: нова резервация {$number}", 'body' => implode("\r\n", $body)];
+    }
     $intro = match ($kind) {
         'created' => $allReserved
             ? 'Резервацията Ви е приета и всички артикули са осигурени. Можете да платите и да получите поръчката на гише.'
