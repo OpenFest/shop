@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="1.9.0" />
+  <meta name="app-version" content="1.8.10" />
   <base href="/frontend/" />
-  <title>Магазин — Pre-order & Гише v1.9.0</title>
+  <title>Магазин — Pre-order & Гише v1.8.10</title>
   <script src="./vendor/vue/3.5.46/vue.global.prod.js"></script>
   <script src="./vendor/qrcode-generator/2.0.4/qrcode.js"></script>
   <script src="./js/code128.js"></script>
@@ -1108,7 +1108,7 @@ function shiftDateISO(dateISO, days) { const [year,month,day]=dateISO.split('-')
 createApp({
   data() {
     return {
-      appVersion: '1.9.0',
+      appVersion: '1.8.10',
       isBackboneEntry: IS_BACKBONE_ENTRY,
       mode: IS_BACKBONE_ENTRY ? 'desk' : 'storefront',
       internalTab: 'desk',
@@ -1444,7 +1444,8 @@ createApp({
       catch (error) { this.showMessage(error.message, 'error'); }
       this.authenticated = false; this.staff = null; this.orders = []; this.payments = []; this.movements = []; this.report = null; this.summary = this.emptySummary();
       this.catalogProducts = []; this.staffUsers = []; this.auditRows = [];
-      this.deskCart = []; this.orderDetail = null; this.orderDetailOpen = false; this.confirmationOpen = false; this.confirmationChannel = null; this.csrfToken = ''; this.internalTab = 'desk';
+      this.deskCart = []; this.orderDetail = null; this.orderDetailOpen = false; this.confirmationOpen = false; this.confirmationChannel = null; this.internalTab = 'desk';
+      if (!this.csrfToken) await this.loadAuthStatus();
       if (!this.isBackboneEntry) await this.loadPublicData();
       this.showMessage('Излезе от служебната част.', 'success');
     },

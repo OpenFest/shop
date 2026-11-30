@@ -2,7 +2,11 @@
 
 Each entry corresponds to a git tag `vX.Y.Z`. Keep `VERSION`, `APP_VERSION` (backend/api.php) and the `app-version` meta (frontend/index.html) in sync.
 
-## v1.9.0 — Bulk cancel and cleanup of legacy values
+## v1.8.10 — Login after logout
+- Fixed: after logout the fresh CSRF token was cleared in the UI, so the next login failed with "Сесията е невалидна или е изтекла" until the page was reloaded. The token is kept, with an `auth_status` fallback.
+- Upgrade: no migration.
+
+## v1.8.9 — Bulk cancel and cleanup of legacy values
 - Management: admin-only "Откажи всички чакащи" (`cancel_all_pending_orders`). Each order is cancelled through `cancelOrder`; orders with an unfinished payment are skipped and counted. Audited as `order.bulk_cancelled`.
 - Management: the barcode visibility control is now a button, like the Pre-order control.
 - Removed the unused order status `fulfilled` and payment method `bank` (PoC leftovers) from the API, UI, migration `003`, verify script and tests.

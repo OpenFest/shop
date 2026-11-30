@@ -19,7 +19,7 @@ $orderSnapshotBinding = <<<'CODE'
 CODE;
 
 $checks = [
-    'Version metadata is current' => str_contains($frontend, "appVersion: '1.9.0'") && str_contains($api, "const APP_VERSION = '1.9.0'"),
+    'Version metadata is current' => str_contains($frontend, "appVersion: '1.8.10'") && str_contains($api, "const APP_VERSION = '1.8.10'"),
     'Storefront uses a responsive product-card grid' => str_contains($frontend, 'shop-product-grid') && str_contains($frontend, 'shop-product-card'),
     'Storefront has product detail and gallery' => str_contains($frontend, 'selectedProduct') && str_contains($frontend, 'shop-gallery-thumbs') && str_contains($frontend, 'selectedProductImage'),
     'Storefront allows variant selection' => str_contains($frontend, 'shop-variant-option') && str_contains($frontend, 'selectProductVariant'),

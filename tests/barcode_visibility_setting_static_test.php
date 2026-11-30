@@ -34,8 +34,8 @@ $checks = [
                 && !str_contains($scannerMethod, 'showVariantBarcodes');
         })(),
     'application version is bumped' =>
-        str_contains($api, "const APP_VERSION = '1.9.0';")
-        && str_contains($frontend, "appVersion: '1.9.0'"),
+        str_contains($api, "const APP_VERSION = '1.8.10';")
+        && str_contains($frontend, "appVersion: '1.8.10'"),
 ];
 
 $failed = 0;
