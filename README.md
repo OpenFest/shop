@@ -15,7 +15,7 @@ Version history and per-release notes are in `CHANGELOG.md`; every release is a 
 - Desk sales, F2 search focus and keyboard-wedge barcode scanning.
 - Locally hosted Code 128 barcode renderer with admin-controlled visibility.
 - Independent per-SKU FIFO allocation and backorder handling.
-- myPOS JSON-RPC and cash payment processing with payment history.
+- POS JSON-RPC and cash payment processing with payment history.
 - Order details, confirmation preview, reporting, backups and health checks.
 - Standalone PHP `.env` loader.
 
@@ -85,7 +85,7 @@ php tests/reservation_release_static_test.php
 php tests/stage2_per_variant_fifo_unit_test.php
 ```
 
-Automated static/unit checks do not replace browser, PostgreSQL, Apache, myPOS or physical scanner acceptance tests.
+Automated static/unit checks do not replace browser, PostgreSQL, Apache, POS or physical scanner acceptance tests.
 
 ## Database
 

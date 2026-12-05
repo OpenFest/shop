@@ -6,7 +6,7 @@ if (!mkdir($temporaryDirectory, 0700, true)) {
     throw new RuntimeException('Could not create temporary test directory.');
 }
 $envPath = $temporaryDirectory . '/application.env';
-file_put_contents($envPath, "APP_TIMEZONE=Europe/Sofia\nMYPOS_MODE=jsonrpc\nPREORDER_BOOTSTRAP_TEST=loaded\n");
+file_put_contents($envPath, "APP_TIMEZONE=Europe/Sofia\nPOS_MODE=jsonrpc\nPREORDER_BOOTSTRAP_TEST=loaded\n");
 chmod($envPath, 0640);
 putenv('PREORDER_ENV_FILE=' . $envPath);
 
@@ -15,7 +15,7 @@ try {
 
     $checks = [
         getenv('APP_TIMEZONE') === 'Europe/Sofia',
-        getenv('MYPOS_MODE') === 'jsonrpc',
+        getenv('POS_MODE') === 'jsonrpc',
         getenv('PREORDER_BOOTSTRAP_TEST') === 'loaded',
         date_default_timezone_get() === 'Europe/Sofia',
     ];
@@ -31,10 +31,10 @@ try {
 } finally {
     putenv('PREORDER_ENV_FILE');
     putenv('APP_TIMEZONE');
-    putenv('MYPOS_MODE');
+    putenv('POS_MODE');
     putenv('PREORDER_BOOTSTRAP_TEST');
-    unset($_ENV['APP_TIMEZONE'], $_ENV['MYPOS_MODE'], $_ENV['PREORDER_BOOTSTRAP_TEST']);
-    unset($_SERVER['APP_TIMEZONE'], $_SERVER['MYPOS_MODE'], $_SERVER['PREORDER_BOOTSTRAP_TEST']);
+    unset($_ENV['APP_TIMEZONE'], $_ENV['POS_MODE'], $_ENV['PREORDER_BOOTSTRAP_TEST']);
+    unset($_SERVER['APP_TIMEZONE'], $_SERVER['POS_MODE'], $_SERVER['PREORDER_BOOTSTRAP_TEST']);
     @unlink($envPath);
     @rmdir($temporaryDirectory);
 }

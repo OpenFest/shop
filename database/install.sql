@@ -260,7 +260,7 @@ CREATE TABLE payments (
     payment_method VARCHAR(32) NOT NULL
         CHECK (payment_method IN ('cash', 'pos_terminal')),
     provider VARCHAR(32) NOT NULL
-        CHECK (provider IN ('cash', 'mockpos', 'POS', 'legacy')),
+        CHECK (provider IN ('cash', 'mockpos', 'pos', 'legacy')),
     status VARCHAR(20) NOT NULL
         CHECK (status IN ('initiated', 'processing', 'approved', 'declined', 'unknown', 'failed')),
     amount_eur NUMERIC(10, 2) NOT NULL CHECK (amount_eur >= 0),
@@ -322,9 +322,9 @@ CREATE INDEX idx_payments_POS_receipt
     ON payments (z_number, receipt_number)
     WHERE provider = 'POS' AND z_number IS NOT NULL AND receipt_number IS NOT NULL;
 
-CREATE INDEX idx_payments_mypos_receipt
+CREATE INDEX idx_payments_pos_receipt
     ON payments (z_number, receipt_number)
-    WHERE provider = 'mypos' AND z_number IS NOT NULL AND receipt_number IS NOT NULL;
+    WHERE provider = 'pos' AND z_number IS NOT NULL AND receipt_number IS NOT NULL;
 
 -- Paid-turnover and daily-revenue reports filter approved payments by completed_at.
 CREATE INDEX idx_payments_approved_completed_at

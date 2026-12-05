@@ -1696,7 +1696,7 @@ function getOrderApiState(PDO $pdo, int $orderId): array
 
 /**
  * Payment gateway entry point. The default mode is the real JSON-RPC adapter.
- * MOCK is available only when both MYPOS_MODE=mock and POS_MOCK_ENABLED=1.
+ * MOCK is available only when both POS_MODE=mock and POS_MOCK_ENABLED=1.
  */
 function triggerPosGateway(
     string $amountEur,
@@ -1705,11 +1705,11 @@ function triggerPosGateway(
     array $orderItems,
     string $paymentMethod
 ): array {
-    $mode = strtolower(trim((string)(getenv('MYPOS_MODE') ?: 'jsonrpc')));
+    $mode = strtolower(trim((string)(getenv('POS_MODE') ?: 'jsonrpc')));
     if ($mode === 'mock') {
         $mockEnabled = getenv('POS_MOCK_ENABLED');
         if ($mockEnabled === false || !in_array(strtolower(trim($mockEnabled)), ['1', 'true', 'yes', 'on'], true)) {
-            throw new GatewayNotConfiguredException('MOCK POS не е разрешен. За тест използвай MYPOS_MODE=mock и POS_MOCK_ENABLED=1.');
+            throw new GatewayNotConfiguredException('MOCK POS не е разрешен. За тест използвай POS_MODE=mock и POS_MOCK_ENABLED=1.');
         }
         $ref = 'MOCK-POS-' . strtoupper(substr(hash('sha256', $idempotencyKey), 0, 12));
         return [
@@ -1724,14 +1724,14 @@ function triggerPosGateway(
         ];
     }
     if ($mode !== 'jsonrpc') {
-        throw new GatewayNotConfiguredException('Невалиден MYPOS_MODE. Допустими стойности: jsonrpc или mock.');
+        throw new GatewayNotConfiguredException('Невалиден POS_MODE. Допустими стойности: jsonrpc или mock.');
     }
-    return MyPosJsonRpcGateway::charge($amountEur, $orderNumber, $orderItems, $paymentMethod);
+    return PosJsonRpcGateway::charge($amountEur, $orderNumber, $orderItems, $paymentMethod);
 }
 
 function checkPosGatewayConnection(): array
 {
-    $mode = strtolower(trim((string)(getenv('MYPOS_MODE') ?: 'jsonrpc')));
+    $mode = strtolower(trim((string)(getenv('POS_MODE') ?: 'jsonrpc')));
     if ($mode === 'mock') {
         $enabled = getenv('POS_MOCK_ENABLED');
         if ($enabled !== false && in_array(strtolower(trim($enabled)), ['1', 'true', 'yes', 'on'], true)) {
@@ -1740,9 +1740,9 @@ function checkPosGatewayConnection(): array
         throw new GatewayNotConfiguredException('MOCK POS не е разрешен.');
     }
     if ($mode !== 'jsonrpc') {
-        throw new GatewayNotConfiguredException('Невалиден MYPOS_MODE. Допустими стойности: jsonrpc или mock.');
+        throw new GatewayNotConfiguredException('Невалиден POS_MODE. Допустими стойности: jsonrpc или mock.');
     }
-    return MyPosJsonRpcGateway::healthCheck();
+    return PosJsonRpcGateway::healthCheck();
 }
 
 final class GatewayNotConfiguredException extends RuntimeException {}
@@ -1982,8 +1982,8 @@ function processPaymentAttempt(PDO $pdo, int $orderId, string $paymentMethod, st
     if (!in_array($paymentMethod, ['cash', 'pos_terminal'], true)) {
         throw new ApiException('Невалиден метод на плащане.', 422);
     }
-    $gatewayMode = strtolower(trim((string)(getenv('MYPOS_MODE') ?: 'jsonrpc')));
-    $provider = $gatewayMode === 'mock' ? 'mockpos' : 'mypos';
+    $gatewayMode = strtolower(trim((string)(getenv('POS_MODE') ?: 'jsonrpc')));
+    $provider = $gatewayMode === 'mock' ? 'mockpos' : 'pos';
     $paymentId = 0;
     $paymentAmount = '0.00';
     $orderNumber = '';
@@ -2110,14 +2110,14 @@ function processPaymentAttempt(PDO $pdo, int $orderId, string $paymentMethod, st
 
     // Phase B: every desk payment, including Cash, goes through the fiscal
     // register. Cash uses PAYMENT_CASH; card uses PAYMENT_CARD.
-    // The POS may take up to MYPOS_TIMEOUT_SECONDS (180 s default). Keep PHP alive
+    // The POS may take up to POS_TIMEOUT_SECONDS (180 s default). Keep PHP alive
     // for that long and release the session lock so other staff requests are not blocked.
     @set_time_limit(240);
     ignore_user_abort(true);
     if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
     try {
         $gatewayResult = triggerPosGateway($paymentAmount, $orderNumber, $idempotencyKey, $receiptItems, $paymentMethod);
-    } catch (MyPosGatewayException $error) {
+    } catch (PosGatewayException $error) {
         $gatewayResult = [
             'outcome' => $error->outcome,
             'provider' => $provider,
@@ -2125,7 +2125,7 @@ function processPaymentAttempt(PDO $pdo, int $orderId, string $paymentMethod, st
             'message' => $error->getMessage(),
             'response' => $error->metadata,
         ];
-        error_log('[Preorder payment ' . $paymentId . '] myPOS gateway: ' . $error->errorCode . ' ' . $error->getMessage());
+        error_log('[Preorder payment ' . $paymentId . '] POS gateway: ' . $error->errorCode . ' ' . $error->getMessage());
     } catch (GatewayNotConfiguredException $error) {
         $gatewayResult = [
             'outcome' => 'failed',
@@ -2529,8 +2529,8 @@ function resolvePayment(PDO $pdo, array $input, array $staff): array
         if (!$order || $order['status'] !== 'pending') throw new ApiException('Поръчката вече не е чакаща.', 409);
 
         if ($decision === 'approved') {
-            if ($payment['provider'] === 'mypos' || $payment['payment_method'] === 'pos_terminal') {
-                if ($transactionRef === '') throw new ApiException('За myPOS одобрение е задължителна потвърдена фискална референция от терминала.', 422);
+            if ($payment['provider'] === 'pos' || $payment['payment_method'] === 'pos_terminal') {
+                if ($transactionRef === '') throw new ApiException('За POS одобрение е задължителна потвърдена фискална референция от терминала.', 422);
                 $duplicateRef = $pdo->prepare('SELECT id FROM payments WHERE transaction_ref = :ref AND id <> :id LIMIT 1');
                 $duplicateRef->execute([':ref' => $transactionRef, ':id' => $paymentId]);
                 if ($duplicateRef->fetch()) throw new ApiException('Тази POS референция вече е записана.', 409);
@@ -3576,17 +3576,17 @@ try {
         jsonOut($result);
     }
 
-    if ($method === 'POST' && $action === 'mypos_health') {
+    if ($method === 'POST' && $action === 'pos_health') {
         $staff = requireStaff(['admin']);
         try {
             $health = checkPosGatewayConnection();
-            auditEvent($pdo, $staff, 'staff', 'pos.connection_checked', 'pos_gateway', null, 'Успешна проверка на връзката с myPOS.');
+            auditEvent($pdo, $staff, 'staff', 'pos.connection_checked', 'pos_gateway', null, 'Успешна проверка на връзката с POS.');
             jsonOut($health);
-        } catch (MyPosGatewayException $error) {
-            auditEvent($pdo, $staff, 'staff', 'pos.connection_failed', 'pos_gateway', null, 'Неуспешна проверка на връзката с myPOS.', ['error_code' => $error->errorCode]);
+        } catch (PosGatewayException $error) {
+            auditEvent($pdo, $staff, 'staff', 'pos.connection_failed', 'pos_gateway', null, 'Неуспешна проверка на връзката с POS.', ['error_code' => $error->errorCode]);
             throw new ApiException($error->getMessage(), 503);
         } catch (GatewayNotConfiguredException $error) {
-            auditEvent($pdo, $staff, 'staff', 'pos.connection_failed', 'pos_gateway', null, 'myPOS не е конфигуриран.', []);
+            auditEvent($pdo, $staff, 'staff', 'pos.connection_failed', 'pos_gateway', null, 'POS не е конфигуриран.', []);
             throw new ApiException($error->getMessage(), 503);
         }
     }

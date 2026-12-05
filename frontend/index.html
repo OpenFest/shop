@@ -654,10 +654,10 @@
             <label for="desk-payment">Начин на плащане</label>
             <select id="desk-payment" v-model="deskPaymentMethod">
               <option value="cash">В брой</option>
-              <option value="pos_terminal">Карта (myPOS терминал)</option>
+              <option value="pos_terminal">Карта (POS терминал)</option>
             </select>
             <button class="btn btn-accent btn-lg" :disabled="submitting" @click="submitOrder('desk')">{{ submitting ? 'Обработка…' : 'Приключи продажбата на гише' }}</button>
-            <div v-if="deskPaymentMethod==='pos_terminal'" class="footer-note">Плащането се извършва през конфигурирания myPOS терминал. При неясен резултат не стартирай повторно плащане.</div>
+            <div v-if="deskPaymentMethod==='pos_terminal'" class="footer-note">Плащането се извършва през конфигурирания POS терминал. При неясен резултат не стартирай повторно плащане.</div>
           </template>
         </section>
       </div>
@@ -799,7 +799,7 @@
     <div v-else-if="internalTab === 'payments' && staff.role === 'admin'">
       <div class="module-heading"><div><h2>Плащания</h2><p>История на платежните опити, фискални резултати и ръчна сверка.</p></div></div>
       <section class="card">
-        <div class="section-heading"><div><h3 style="margin:0">История на плащанията</h3><div class="footer-note">{{ paymentsMeta.total }} платежни опита · Страница {{ paymentsMeta.page }} / {{ paymentsMeta.total_pages }}</div></div><div class="quick-tools"><button class="btn btn-secondary btn-sm" :disabled="payments.length===0" @click="exportPaymentsCsv">↓ CSV на текущата страница</button><button class="btn btn-secondary btn-sm" :disabled="myposChecking" @click="checkMyPosConnection">{{ myposChecking?'Проверка…':'Провери myPOS' }}</button><button class="btn btn-secondary btn-sm" :disabled="loadingStaff" @click="loadStaffData">Обнови</button></div></div>
+        <div class="section-heading"><div><h3 style="margin:0">История на плащанията</h3><div class="footer-note">{{ paymentsMeta.total }} платежни опита · Страница {{ paymentsMeta.page }} / {{ paymentsMeta.total_pages }}</div></div><div class="quick-tools"><button class="btn btn-secondary btn-sm" :disabled="payments.length===0" @click="exportPaymentsCsv">↓ CSV на текущата страница</button><button class="btn btn-secondary btn-sm" :disabled="posChecking" @click="checkPosConnection">{{ posChecking?'Проверка…':'Провери POS' }}</button><button class="btn btn-secondary btn-sm" :disabled="loadingStaff" @click="loadStaffData">Обнови</button></div></div>
         <div class="filter-grid payment-filters"><div><label for="payment-search">Търсене</label><input id="payment-search" v-model.trim="paymentSearch" placeholder="Поръчка, референция, грешка…" @keydown.enter.prevent="applyPaymentFilters" /></div><div><label for="payment-status">Статус</label><select id="payment-status" v-model="paymentStatusFilter"><option value="all">Всички</option><option value="approved">Одобрени</option><option value="declined">Отказани</option><option value="failed">Неуспешни</option><option value="unknown">Неясни</option><option value="processing">В процес</option><option value="initiated">Създадени</option></select></div><div><label for="payment-method">Метод</label><select id="payment-method" v-model="paymentMethodFilter"><option value="all">Всички</option><option value="cash">Кеш</option><option value="pos_terminal">POS</option></select></div><div><label for="payment-date-from">От дата</label><input id="payment-date-from" type="date" v-model="paymentDateFrom" /></div><div><label for="payment-date-to">До дата</label><input id="payment-date-to" type="date" v-model="paymentDateTo" /></div><div class="quick-tools"><button class="btn btn-primary btn-sm" :disabled="paymentsLoading" @click="applyPaymentFilters">Приложи</button><button v-if="hasPaymentFilters" class="btn btn-secondary btn-sm" @click="resetPaymentFilters">Нулирай</button></div></div>
         <div v-if="payments.length===0" class="empty">Няма платежни опити по зададените критерии.</div>
         <div v-else class="table-wrap"><table><thead><tr><th>Дата / час</th><th>Поръчка</th><th>Метод / доставчик</th><th>Сума</th><th>Резултат</th><th>Референция / детайли</th><th>Действия</th></tr></thead><tbody>
@@ -852,7 +852,7 @@
           <div><strong>Резервации</strong><span>Остават активни до плащане на гише или отказ от служител.</span></div>
           <div><strong>Наличности</strong><span>Физическата, резервираната и свободната наличност се следят отделно.</span></div>
           <div><strong>FIFO по вариант</strong><span>Всеки SKU има независима FIFO опашка. Backorder за един вариант не блокира наличностите на други. Поръчката става готова за гише, когато всички нейни артикули са осигурени.</span></div>
-          <div><strong>Плащания</strong><span>Поръчката става платена след успешно потвърждение от избрания метод, включително myPOS.</span></div>
+          <div><strong>Плащания</strong><span>Поръчката става платена след успешно потвърждение от избрания метод, включително POS.</span></div>
         </div>
       </section>
     </div>
@@ -1046,7 +1046,7 @@
 
       <p class="confirmation-intro">
         {{ confirmationChannel === 'desk'
-          ? 'След потвърждение продажбата ще бъде изпратена към избрания метод на плащане. При myPOS плащането започва едва след това действие.'
+          ? 'След потвърждение продажбата ще бъде изпратена към избрания метод на плащане. При POS плащането започва едва след това действие.'
           : 'Това е последният преглед преди изпращане на заявката. Резервацията не се заплаща онлайн - плащането и получаването са на гише.' }}
       </p>
 
@@ -1077,7 +1077,7 @@
         При продуктите с Backorder не всички количества непременно са налични веднага. FIFO разпределението се изпълнява поотделно за всеки вариант; поръчката ще бъде готова за плащане, когато всички нейни артикули бъдат осигурени.
       </div>
       <div v-else-if="deskPaymentMethod === 'pos_terminal'" class="confirmation-notice">
-        Ще бъде стартирана реална картова операция през myPOS. Не натискай повторно потвърждение при неясен резултат от терминала.
+        Ще бъде стартирана реална картова операция през POS. Не натискай повторно потвърждение при неясен резултат от терминала.
       </div>
 
       <div class="confirmation-total"><strong>Крайна сума</strong><strong>{{ money(confirmationTotal) }}</strong></div>
@@ -1202,7 +1202,7 @@ createApp({
       deskPaymentRequestKey: null,
       loadingPublic: false,
       loadingStaff: false,
-      myposChecking: false,
+      posChecking: false,
       loginBusy: false,
       authenticated: false,
       staff: null,
@@ -1473,16 +1473,16 @@ createApp({
     paymentStatusLabel(status) {
       return ({ initiated:'Създаден', processing:'В процес', approved:'Одобрено', declined:'Отказано', unknown:'Неясен резултат', failed:'Неуспешно' })[status] || status || '—';
     },
-    async checkMyPosConnection() {
-      if (this.myposChecking) return;
-      this.myposChecking = true;
+    async checkPosConnection() {
+      if (this.posChecking) return;
+      this.posChecking = true;
       try {
-        const result = await this.apiRequest('mypos_health', { method:'POST', body:{} });
-        this.showMessage(result.message || 'myPOS отговори успешно на ReadItems.', 'success');
+        const result = await this.apiRequest('pos_health', { method:'POST', body:{} });
+        this.showMessage(result.message || 'POS отговори успешно на ReadItems.', 'success');
       } catch (error) {
-        this.showMessage(error.message || 'Неуспешна проверка на myPOS.', 'error');
+        this.showMessage(error.message || 'Неуспешна проверка на POS.', 'error');
       } finally {
-        this.myposChecking = false;
+        this.posChecking = false;
       }
     },
     isPaymentReconcileReady(payment) {
@@ -1492,7 +1492,7 @@ createApp({
       return Number.isFinite(updatedAt) && (Date.now() - updatedAt) >= 120000;
     },
     providerLabel(provider) {
-      return ({ cash:'Каса', mockpos:'MOCK POS', mypos:'myPOS', legacy:'Исторически импорт', manual_reconciliation:'Ръчна сверка' })[provider] || provider || '—';
+      return ({ cash:'Каса', mockpos:'MOCK POS', pos:'POS', legacy:'Исторически импорт', manual_reconciliation:'Ръчна сверка' })[provider] || provider || '—';
     },
     money(value) {
       const number = Number(value || 0);
@@ -2222,8 +2222,8 @@ createApp({
     async resolvePayment(payment, decision) {
       if (!this.staff || this.staff.role !== 'admin' || this.paymentResolveBusy[payment.id]) return;
       let transactionRef = '';
-      if (decision === 'approved' && (payment.provider === 'mypos' || payment.payment_method === 'pos_terminal')) {
-        transactionRef = window.prompt(`Въведи потвърдената фискална референция от myPOS за ${payment.order_number}:`, payment.transaction_ref || '');
+      if (decision === 'approved' && (payment.provider === 'pos' || payment.payment_method === 'pos_terminal')) {
+        transactionRef = window.prompt(`Въведи потвърдената фискална референция от POS за ${payment.order_number}:`, payment.transaction_ref || '');
         if (transactionRef === null || !transactionRef.trim()) return;
       } else if (decision === 'approved' && payment.payment_method === 'cash') {
         if (!window.confirm(`Потвърждаваш ли, че парите в брой за ${payment.order_number} действително са получени?`)) return;

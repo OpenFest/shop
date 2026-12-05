@@ -15,8 +15,8 @@ try {
 
 $keys = [
     'DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASS', 'DB_BACKUP_USER', 'DB_BACKUP_PASS', 'DB_RESTORE_USER', 'DB_RESTORE_PASS',
-    'APP_ENV', 'APP_SECRET', 'APP_TIMEZONE', 'MYPOS_MODE', 'MYPOS_JSONRPC_URL',
-    'MYPOS_OPERATOR_NUMBER', 'MYPOS_CASH_DESK', 'MYPOS_DEPARTMENT', 'MYPOS_VAT',
+    'APP_ENV', 'APP_SECRET', 'APP_TIMEZONE', 'POS_MODE', 'POS_JSONRPC_URL',
+    'POS_OPERATOR_NUMBER', 'POS_CASH_DESK', 'POS_DEPARTMENT', 'POS_VAT',
 ];
 
 fwrite(STDOUT, "Pre-order configuration check\n");
@@ -38,12 +38,12 @@ try {
     exit(1);
 }
 
-$url = trim((string)(getenv('MYPOS_JSONRPC_URL') ?: ''));
+$url = trim((string)(getenv('POS_JSONRPC_URL') ?: ''));
 $parts = $url !== '' ? parse_url($url) : false;
 if (is_array($parts) && isset($parts['scheme'], $parts['host']) && in_array(strtolower((string)$parts['scheme']), ['http', 'https'], true)) {
-    fwrite(STDOUT, "myPOS URL format             OK\n");
+    fwrite(STDOUT, "POS URL format             OK\n");
 } else {
-    fwrite(STDOUT, "myPOS URL format             FAILED\n");
+    fwrite(STDOUT, "POS URL format             FAILED\n");
     exit(1);
 }
 

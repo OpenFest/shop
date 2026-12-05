@@ -27,7 +27,7 @@ expected_indexes(name) AS (
            ('uq_payments_idempotency_key'), ('uq_payments_one_approved_per_order'),
            ('uq_payments_one_active_attempt_per_order'), ('uq_payments_provider_transaction_ref'),
            ('uq_payments_provider_payment_id'), ('idx_payments_approved_completed_at'),
-           ('idx_payments_mypos_receipt'), ('uq_product_images_one_primary'),
+           ('idx_payments_pos_receipt'), ('uq_product_images_one_primary'),
            ('idx_order_notifications_pending'), ('idx_audit_log_created'), ('idx_staff_login_throttles_updated'),
            ('idx_stock_movements_created_at_desc')
 ),

@@ -30,7 +30,7 @@ mkdir($public, 0700);
 mkdir($private, 0700);
 
 try {
-    $envPath = $private . '/mypos.env';
+    $envPath = $private . '/pos.env';
     $contents = implode("\n", [
         '# test configuration',
         'PREORDER_TEST_EMPTY=',
@@ -89,7 +89,7 @@ try {
         'rejects malformed lines'
     );
 
-    $relative = 'relative/mypos.env';
+    $relative = 'relative/pos.env';
     envTestExpectFailure(
         static fn() => preorderLoadEnvFile($relative, $public),
         'requires an absolute path'

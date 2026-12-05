@@ -1,6 +1,6 @@
 # Acceptance checklist
 
-Manual checks for a staging environment (real PostgreSQL, Apache, myPOS endpoint, scanner). The automated PHP tests in this folder do not replace them. Set up the database with `database/install.sql` and confirm `database/verify_install.sql` returns only `OK` rows. Use test products and low-value items.
+Manual checks for a staging environment (real PostgreSQL, Apache, POS endpoint, scanner). The automated PHP tests in this folder do not replace them. Set up the database with `database/install.sql` and confirm `database/verify_install.sql` returns only `OK` rows. Use test products and low-value items.
 
 ## 1. Access and sessions
 
@@ -90,7 +90,7 @@ FIFO queues are independent per variant (`product_variants.id`), served by ascen
 - [ ] Action columns are separate: “Детайли / отказ” and “Плащане”. Cash/POS and cancel appear only for pending orders without an active or unknown payment. A pending Pre-order that is not fully reserved has disabled Cash/POS but can be cancelled. Paid or cancelled orders show only Details. The table scrolls horizontally on narrow screens.
 - [ ] Order detail (from Orders and Payments) shows customer, channel, status, total, lines with primary-image thumbnail (or legacy image, or placeholder), SKU, quantity, historical unit price, reserved/backordered quantity, and payment history newest first. A missing order returns 404. It closes with the button, backdrop and Escape.
 - [ ] Pre-order confirmation: **Потвърди резервацията** sends no request until the review dialog is confirmed. The dialog lists items, images, variants, SKUs, quantities, prices, customer, counts and total, and warns about backorder. **Назад към редакция** keeps the cart. Final confirmation sends exactly one `create_order`; on error the cart is kept.
-- [ ] Desk confirmation: **Приключи продажбата на гише** starts no payment before confirmation. The dialog shows the payment method; for myPOS it warns the terminal starts only after confirmation. Exactly one order/payment attempt starts.
+- [ ] Desk confirmation: **Приключи продажбата на гише** starts no payment before confirmation. The dialog shows the payment method; for POS it warns the terminal starts only after confirmation. Exactly one order/payment attempt starts.
 - [ ] The dialogs work at desktop, tablet and 375px width, and with keyboard.
 
 ## 7. Payments
@@ -105,13 +105,13 @@ Use `POS_MOCK_ENABLED=1` only in staging (unset means mock disabled).
 - [ ] **Idempotency:** the same `request_key` yields one order; the same `idempotency_key` yields one attempt and one gateway call; reusing a key for another order or method returns 409; two concurrent attempts on one order allow only one active; an approved payment cannot be duplicated.
 - [ ] **History and totals:** payment history shows attempts and staff attribution; pending, declined and unknown attempts and retries do not change paid turnover.
 
-### myPOS (JSON-RPC)
+### POS (JSON-RPC)
 
-Run against the real endpoint (`MYPOS_JSONRPC_URL`, `http://HOST:8090/jsonrpc`, `Content-Type: application/json; charset=utf-8`, 180 s timeout) and check the terminal's fiscal/tender records after each test.
+Run against the real endpoint (`POS_JSONRPC_URL`, `http://HOST:8090/jsonrpc`, `Content-Type: application/json; charset=utf-8`, 180 s timeout) and check the terminal's fiscal/tender records after each test.
 
-- [ ] **Connection check** (**Провери myPOS**) sends one `ReadItems` request with id `1`; an empty `result` is success. No receipt, payment row or stock change. With the endpoint down it reports a connection error and creates no attempt.
-- [ ] **Cash receipt:** `ReadItems` (id 1) precedes `PrintReceipt` (id 2) as separate POSTs. `PrintReceipt` uses `PAYMENT_CASH`, the correct amount, VAT, department, item names, variant labels, quantities, SKU text, order number and thank-you line. On `printResult=SUCCESS` the payment is `approved` (provider `mypos`), the order `paid`, stock consumed once, and receipt/Z numbers stored.
-- [ ] **Card receipt:** tender `PAYMENT_CARD`; the response comes from the endpoint, never synthesized. The replay fixture `tests/fixtures/private-adapter-fixture.json` (EUR 55.00, receipt 274, Z 23, `invoiceNumber` 0) yields reference `MYPOS-Z23-R274`; `php tests/private-adapter-tests.php` validates it. The fixture is a replay, not a live terminal test.
+- [ ] **Connection check** (**Провери POS**) sends one `ReadItems` request with id `1`; an empty `result` is success. No receipt, payment row or stock change. With the endpoint down it reports a connection error and creates no attempt.
+- [ ] **Cash receipt:** `ReadItems` (id 1) precedes `PrintReceipt` (id 2) as separate POSTs. `PrintReceipt` uses `PAYMENT_CASH`, the correct amount, VAT, department, item names, variant labels, quantities, SKU text, order number and thank-you line. On `printResult=SUCCESS` the payment is `approved` (provider `pos`), the order `paid`, stock consumed once, and receipt/Z numbers stored.
+- [ ] **Card receipt:** tender `PAYMENT_CARD`; the response comes from the endpoint, never synthesized. The replay fixture `tests/fixtures/private-adapter-fixture.json` (EUR 55.00, receipt 274, Z 23, `invoiceNumber` 0) yields reference `POS-Z23-R274`; `php tests/private-adapter-tests.php` validates it. The fixture is a replay, not a live terminal test.
 - [ ] **Decline:** JSON-RPC error `-37022` → payment `declined`, order pending, desk reservation released, FIFO rerun, new attempt needs a new key.
 - [ ] **No paper:** `printResult=NO_PAPER` with matching totals → payment `approved`, order `paid`, stock consumed once, `fiscal_print_result=NO_PAPER` stored, strong UI warning not to retry, no automatic second `PrintReceipt`.
 - [ ] **ReadItems failure:** `PrintReceipt` is never sent, the attempt is `failed`, desk reservation released.
