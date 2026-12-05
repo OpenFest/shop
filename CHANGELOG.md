@@ -2,6 +2,10 @@
 
 Each entry corresponds to a git tag `vX.Y.Z`. Keep `VERSION`, `APP_VERSION` (backend/api.php) and the `app-version` meta (frontend/index.html) in sync.
 
+## v1.8.12 - Public storefront availability
+- Management: admins can pause the public shop, replacing the catalog with a short message and preventing new online orders; staff operations remain available.
+- Upgrade: apply `database/012_storefront_availability.sql`.
+
 ## v1.8.11 - Main mailbox for new pre-orders
 - Management: admin sets a main mailbox (`update_order_notification_email`); every new pre-order sends it an internal e-mail with customer, contact, items and total (the pickup code is not included). Empty value disables it. Queued in the same outbox, so it needs `MAIL_ENABLED=1` and the existing cron/dispatch.
 - Removed migrations 001–011 and `verify_stage*.sql`; `install.sql` and `verify_install.sql` replace them. Static tests now read `install.sql`.

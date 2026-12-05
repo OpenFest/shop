@@ -347,6 +347,7 @@ COMMENT ON COLUMN payments.z_number IS
 CREATE TABLE store_settings (
     id INT PRIMARY KEY CHECK (id = 1),
     preorder_active BOOLEAN NOT NULL DEFAULT TRUE,
+    storefront_enabled BOOLEAN NOT NULL DEFAULT TRUE,
     show_variant_barcodes BOOLEAN NOT NULL DEFAULT TRUE,
     order_notification_email VARCHAR(254),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -354,6 +355,8 @@ CREATE TABLE store_settings (
 
 INSERT INTO store_settings (id) VALUES (1);
 
+COMMENT ON COLUMN store_settings.storefront_enabled IS
+    'Controls public storefront availability and creation of new public orders.';
 COMMENT ON COLUMN store_settings.show_variant_barcodes IS
     'Controls visual rendering of Code 128 SKU barcodes in the internal Desk module. Scanner input remains enabled when hidden.';
 COMMENT ON COLUMN store_settings.order_notification_email IS

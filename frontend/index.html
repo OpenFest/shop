@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="1.8.11" />
+  <meta name="app-version" content="1.8.12" />
   <base href="/frontend/" />
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/openfest-eye.png" />
-  <title>Open Fest Shop - v1.8.11</title>
+  <title>Open Fest Shop - v1.8.12</title>
   <script src="./vendor/vue/3.5.46/vue.global.prod.js"></script>
   <script src="./vendor/qrcode-generator/2.0.4/qrcode.js"></script>
   <script src="./js/code128.js"></script>
@@ -386,10 +386,10 @@
     <div class="brand">
       <img class="brand-logo" src="./assets/openfest-eye.png" alt="OpenFest Bulgaria" width="42" height="42" />
       <span class="brand-title">Open Fest Shop</span>
-      <span v-if="!isBackboneEntry" class="badge" :class="preorderActive ? 'on' : 'off'">
+      <span v-if="!isBackboneEntry && storefrontEnabled" class="badge" :class="preorderActive ? 'on' : 'off'">
         {{ preorderActive ? '● Pre-order АКТИВЕН' : '● Pre-order СПРЯН (Само на място)' }}
       </span>
-      <span v-else class="badge on">● Служебна система</span>
+      <span v-else-if="isBackboneEntry" class="badge on">● Служебна система</span>
       <span class="role-label">v{{ appVersion }}</span>
     </div>
   </div>
@@ -399,7 +399,14 @@
   </div>
 
   <!-- Клиентски storefront: продуктов каталог, детайли и количка -->
-  <div v-if="mode === 'storefront'" class="shop-page">
+  <div v-if="mode === 'storefront' && !storefrontEnabled" class="shop-page">
+    <section class="shop-hero" style="text-align:center;padding:56px 24px">
+      <h1>Магазинът скоро се завръща</h1>
+      <p>Подготвяме нещо ново. Очаквайте ни скоро!</p>
+    </section>
+  </div>
+
+  <div v-else-if="mode === 'storefront'" class="shop-page">
     <section class="shop-hero">
       <div class="shop-hero-top">
         <div>
@@ -819,6 +826,14 @@
       <div class="module-heading"><div><h2>Менажиране</h2><p>Глобални настройки на магазина и контрол върху приемането на Pre-order заявки.</p></div></div>
       <section class="card management-card">
         <div>
+          <h3 style="margin:0 0 5px">Публичен магазин</h3>
+          <p class="muted" style="margin:0;font-size:13px">Изключването скрива каталога и спира създаването на нови онлайн поръчки. Служебните продажби и управлението продължават.</p>
+          <div style="margin-top:12px"><span class="badge" :class="storefrontEnabled ? 'on' : 'off'">{{ storefrontEnabled ? 'Магазинът е достъпен' : 'Показва се съобщение за поддръжка' }}</span></div>
+        </div>
+        <button class="btn" :class="storefrontEnabled ? 'btn-danger' : 'btn-accent'" :disabled="storefrontAvailabilitySaving" @click="updateStorefrontAvailability(!storefrontEnabled)">{{ storefrontAvailabilitySaving ? 'Записване…' : (storefrontEnabled ? 'Спри публичния магазин' : 'Активирай публичния магазин') }}</button>
+      </section>
+      <section class="card management-card">
+        <div>
           <h3 style="margin:0 0 5px">Режим Pre-order</h3>
           <p class="muted" style="margin:0;font-size:13px">При спиране клиентите не могат да създават нови резервации. Продажбите на гише и управлението на вече създадените поръчки продължават.</p>
           <div style="margin-top:12px"><span class="badge" :class="preorderActive ? 'on' : 'off'">{{ preorderActive ? 'Активен - приемат се резервации' : 'Спрян - само продажби на гише' }}</span></div>
@@ -1120,11 +1135,14 @@ function shiftDateISO(dateISO, days) { const [year,month,day]=dateISO.split('-')
 createApp({
   data() {
     return {
-      appVersion: '1.8.11',
+      appVersion: '1.8.12',
       isBackboneEntry: IS_BACKBONE_ENTRY,
       mode: IS_BACKBONE_ENTRY ? 'desk' : 'storefront',
       internalTab: 'desk',
       preorderActive: true,
+      storefrontEnabled: true,
+      storefrontAvailabilitySaving: false,
+      storefrontAvailabilityTimer: null,
       cancellingAllPending: false,
       orderNotificationEmail: '',
       orderNotificationEmailSaving: false,
@@ -1298,11 +1316,17 @@ createApp({
     document.addEventListener('keydown', this.handleGlobalKeydown);
     // Public visitors load only the storefront. The /backbone entry loads the
     // existing staff session/login flow without fetching public catalogue data.
-    if (!this.isBackboneEntry) await this.loadPublicData();
+    if (!this.isBackboneEntry) {
+      await this.loadPublicData();
+      this.storefrontAvailabilityTimer = window.setInterval(() => {
+        if (document.visibilityState === 'visible') this.refreshStorefrontAvailability();
+      }, 30000);
+    }
     await this.loadAuthStatus();
   },
   beforeUnmount() {
     document.removeEventListener('keydown', this.handleGlobalKeydown);
+    if (this.storefrontAvailabilityTimer) window.clearInterval(this.storefrontAvailabilityTimer);
   },
   methods: {
     async apiRequest(action, options = {}) {
@@ -1343,10 +1367,17 @@ createApp({
       try {
         const data = await this.apiRequest('public_bootstrap');
         this.preorderActive = !!data.preorder_active;
+        this.storefrontEnabled = data.storefront_enabled !== false;
         this.showVariantBarcodes = data.show_variant_barcodes !== false;
         this.products = Array.isArray(data.products) ? data.products : [];
       } catch (error) { this.showMessage(error.message, 'error'); }
       finally { this.loadingPublic = false; }
+    },
+    async refreshStorefrontAvailability() {
+      try {
+        const data = await this.apiRequest('storefront_status');
+        this.storefrontEnabled = data.storefront_enabled !== false;
+      } catch (error) { this.showMessage(error.message, 'error'); }
     },
     async loadAuthStatus() {
       try {
@@ -1366,6 +1397,7 @@ createApp({
       try {
         const data = await this.apiRequest('staff_context');
         this.preorderActive = !!data.preorder_active;
+        this.storefrontEnabled = data.storefront_enabled !== false;
         this.products = Array.isArray(data.products) ? data.products : [];
         if (this.staff?.role === 'admin') {
           this.orderNotificationEmail = data.order_notification_email || '';
@@ -1911,6 +1943,19 @@ createApp({
         this.showMessage(this.preorderActive ? 'Pre-order режимът е активиран.' : 'Pre-order режимът е спрян.', 'success');
         await this.loadStaffData();
       } catch (error) { this.showMessage(error.message, 'error'); }
+    },
+    async updateStorefrontAvailability(enabled) {
+      if (!this.staff || this.staff.role !== 'admin' || this.storefrontAvailabilitySaving) return;
+      this.storefrontAvailabilitySaving = true;
+      try {
+        const data = await this.apiRequest('update_storefront_availability', {
+          method:'POST',
+          body:{ storefront_enabled: !!enabled },
+        });
+        this.storefrontEnabled = !!data.storefront_enabled;
+        this.showMessage(this.storefrontEnabled ? 'Публичният магазин е активиран.' : 'Публичният магазин е спрян.', 'success');
+      } catch (error) { this.showMessage(error.message, 'error'); }
+      finally { this.storefrontAvailabilitySaving = false; }
     },
     async saveOrderNotificationEmail() {
       if (!this.staff || this.staff.role !== 'admin' || this.orderNotificationEmailSaving) return;

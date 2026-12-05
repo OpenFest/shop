@@ -23,8 +23,8 @@ function routeRequires(string $source, string $method, string $action, string $r
 }
 
 $checks = [];
-$checks['frontend version is 1.8.11'] = str_contains($frontend, '<meta name="app-version" content="1.8.11"');
-$checks['backend version is 1.8.11'] = str_contains($backend, "const APP_VERSION = '1.8.11';");
+$checks['frontend version is 1.8.12'] = str_contains($frontend, '<meta name="app-version" content="1.8.12"');
+$checks['backend version is 1.8.12'] = str_contains($backend, "const APP_VERSION = '1.8.12';");
 $checks['cashier tab allow-list is only desk and orders'] = str_contains($frontend, "const cashierTabs = ['desk', 'orders'];");
 
 $navStart = strpos($frontend, '<nav class="subtabs module-nav"');
@@ -64,7 +64,7 @@ foreach ($adminOnlyGet as $action) {
     $checks["GET {$action} is admin-only"] = routeRequires($backend, 'GET', $action, "'admin'");
 }
 $adminOnlyPost = [
-    'toggle_preorder', 'create_product', 'update_product', 'update_variant',
+    'toggle_preorder', 'update_storefront_availability', 'create_product', 'update_product', 'update_variant',
     'add_product_image', 'upload_product_image', 'set_product_primary_image',
     'delete_product_image', 'add_variant', 'set_product_stock_policy',
     'adjust_stock', 'reallocate_fifo', 'create_staff_user', 'update_staff_user', 'pos_health', 'resolve_payment', 'update_variant_barcode_visibility', 'cancel_all_pending_orders',

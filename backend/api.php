@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Open Fest Shop API
- * Version: 1.8.11 - see CHANGELOG.md
+ * Version: 1.8.12 - see CHANGELOG.md
  *
  * Stage 2 inventory model:
  * on_hand_qty = physical stock; reserved_qty = stock allocated to pending
@@ -42,7 +42,7 @@ require_once __DIR__ . '/lib/pos_adapter.php';
 require_once __DIR__ . '/lib/fifo_allocator.php';
 require_once __DIR__ . '/lib/order_mailer.php';
 
-const APP_VERSION = '1.8.11';
+const APP_VERSION = '1.8.12';
 $GLOBALS['APP_REQUEST_ID'] = bin2hex(random_bytes(16));
 header('X-Request-ID: ' . $GLOBALS['APP_REQUEST_ID']);
 
@@ -2361,7 +2361,10 @@ function createOrder(PDO $pdo, array $input, ?array $staff): array
         }
 
         if ($channel === 'preorder') {
-            $settings = $pdo->query('SELECT preorder_active FROM store_settings WHERE id = 1 FOR SHARE')->fetch();
+            $settings = $pdo->query('SELECT preorder_active, storefront_enabled FROM store_settings WHERE id = 1 FOR SHARE')->fetch();
+            if (!pgBool($settings['storefront_enabled'] ?? true)) {
+                throw new ApiException('Магазинът временно не приема онлайн поръчки. Очаквайте ни скоро!', 409);
+            }
             if (!pgBool($settings['preorder_active'] ?? false)) throw new ApiException('Pre-order режимът е приключил. Поръчки се приемат само на гише.', 409);
         }
 
@@ -3194,7 +3197,7 @@ function getReportSummary(PDO $pdo): array
 function getStaffContext(PDO $pdo, array $staff): array
 {
     $isAdmin = (string)($staff['role'] ?? '') === 'admin';
-    $settings = $pdo->query('SELECT preorder_active, show_variant_barcodes, order_notification_email FROM store_settings WHERE id = 1')->fetch();
+    $settings = $pdo->query('SELECT preorder_active, storefront_enabled, show_variant_barcodes, order_notification_email FROM store_settings WHERE id = 1')->fetch();
     $products = getPublicProducts($pdo, true);
 
     if (!$isAdmin) {
@@ -3211,6 +3214,7 @@ function getStaffContext(PDO $pdo, array $staff): array
     $context = [
         'version' => APP_VERSION,
         'preorder_active' => pgBool($settings['preorder_active'] ?? false),
+        'storefront_enabled' => pgBool($settings['storefront_enabled'] ?? true),
         'show_variant_barcodes' => pgBool($settings['show_variant_barcodes'] ?? true),
         'products' => $products,
     ];
@@ -3274,12 +3278,18 @@ try {
     }
 
     if ($method === 'GET' && $action === 'public_bootstrap') {
-        $settings = $pdo->query('SELECT preorder_active FROM store_settings WHERE id = 1')->fetch();
-            jsonOut([
+        $settings = $pdo->query('SELECT preorder_active, storefront_enabled FROM store_settings WHERE id = 1')->fetch();
+        jsonOut([
             'version' => APP_VERSION,
             'preorder_active' => pgBool($settings['preorder_active'] ?? false),
+            'storefront_enabled' => pgBool($settings['storefront_enabled'] ?? true),
             'products' => getPublicProducts($pdo),
         ]);
+    }
+
+    if ($method === 'GET' && $action === 'storefront_status') {
+        $settings = $pdo->query('SELECT storefront_enabled FROM store_settings WHERE id = 1')->fetch();
+        jsonOut(['storefront_enabled' => pgBool($settings['storefront_enabled'] ?? true)]);
     }
 
     if ($method === 'GET' && $action === 'auth_status') {
@@ -3447,6 +3457,23 @@ try {
         $stmt->execute([':active' => $active ? 'true' : 'false']);
         auditEvent($pdo, $staff, 'staff', 'settings.preorder_toggled', 'store_settings', '1', $active ? 'Pre-order режимът е активиран.' : 'Pre-order режимът е спрян.', ['preorder_active' => $active]);
         jsonOut(['preorder_active' => $active]);
+    }
+
+    if ($method === 'POST' && $action === 'update_storefront_availability') {
+        $staff = requireStaff(['admin']);
+        if (!array_key_exists('storefront_enabled', $input) || !is_bool($input['storefront_enabled'])) {
+            throw new ApiException('Невалидна настройка за публичния магазин.', 422);
+        }
+        $enabled = $input['storefront_enabled'];
+        $stmt = $pdo->prepare('UPDATE store_settings SET storefront_enabled = :enabled, updated_at = NOW() WHERE id = 1 RETURNING storefront_enabled');
+        $stmt->execute([':enabled' => $enabled ? 'true' : 'false']);
+        $savedRow = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$savedRow || !array_key_exists('storefront_enabled', $savedRow)) {
+            throw new ApiException('Настройките на магазина не са намерени.', 500);
+        }
+        $enabled = pgBool($savedRow['storefront_enabled']);
+        auditEvent($pdo, $staff, 'staff', 'settings.storefront_availability_changed', 'store_settings', '1', $enabled ? 'Публичният магазин е активиран.' : 'Публичният магазин е спрян.', ['storefront_enabled' => $enabled]);
+        jsonOut(['storefront_enabled' => $enabled]);
     }
 
     if ($method === 'POST' && $action === 'update_variant_barcode_visibility') {

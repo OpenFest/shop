@@ -1,6 +1,6 @@
-# Package contents - v1.8.11 full project
+# Package contents - v1.8.12 full project
 
-Complete Open Fest Shop with public storefront, private `/backbone` staff entry, Vue frontend, local Code 128-B SVG renderer optimized for screen scanning, cashier keyboard-wedge scan-to-cart behaviour, admin-controlled barcode visibility, PHP API, separately deployed private POS adapter integration, protected `.env` loader/template, SQL migrations 001–010 and verification scripts, Apache and Nginx production deployment examples for PostgreSQL, staff/backup/restore/health/audit-purge/order-notification tools (cron setup: see README, "Command-line tools and scheduled jobs"), product upload protections, documentation and regression/acceptance tests.
+Complete Open Fest Shop with public storefront, private `/backbone` staff entry, Vue frontend, local Code 128-B SVG renderer optimized for screen scanning, cashier keyboard-wedge scan-to-cart behaviour, admin-controlled storefront availability and barcode visibility, PHP API, separately deployed private POS adapter integration, protected `.env` loader/template, SQL migrations 001–012 and verification scripts, Apache and Nginx production deployment examples for PostgreSQL, staff/backup/restore/health/audit-purge/order-notification tools (cron setup: see README, "Command-line tools and scheduled jobs"), product upload protections, documentation and regression/acceptance tests.
 
 Stage 8.10 removes the informational FIFO/backorder banner and the visible-product-count/filter-status row from the customer-facing storefront. The catalogue now starts level with the sticky cart. Search, category filtering and all store/business behaviour are unchanged. No database migration is required.
 

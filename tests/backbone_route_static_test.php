@@ -16,7 +16,10 @@ $storeStart = strpos($frontend, '<!-- Клиентски storefront');
 $topbar = ($appStart !== false && $storeStart !== false) ? substr($frontend, $appStart, $storeStart - $appStart) : '';
 $checks['public top bar has no internal mode switch'] = $topbar !== '' && !str_contains($topbar, "switchMode('desk')") && !str_contains($topbar, 'Вътрешна част');
 $checks['public entry cannot switch into desk mode'] = str_contains($frontend, "if (!this.isBackboneEntry || nextMode !== 'desk') return;");
-$checks['public entry only loads public catalogue'] = str_contains($frontend, "if (!this.isBackboneEntry) await this.loadPublicData();\n    await this.loadAuthStatus();");
+$checks['public entry alone loads public catalogue and storefront polling'] =
+    str_contains($frontend, "if (!this.isBackboneEntry) {\n      await this.loadPublicData();")
+    && str_contains($frontend, "this.apiRequest('storefront_status')")
+    && str_contains($frontend, "await this.loadAuthStatus();");
 $checks['base href resolves assets from rewritten route'] = str_contains($frontend, '<base href="/frontend/" />');
 $checks['Apache rewrite preserves /backbone browser URL'] = str_contains($route, 'RewriteRule ^/backbone/?$ /frontend/index.html [END]');
 $checks['Apache production config rewrites /backbone'] = str_contains($apacheDeployment, 'RewriteRule ^/backbone/?$ /frontend/index.html [END]');

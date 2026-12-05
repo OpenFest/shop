@@ -1,6 +1,6 @@
-# Open Fest Shop - v1.8.11
+# Open Fest Shop - v1.8.12
 
-Version history and per-release notes are in `CHANGELOG.md`; every release is a git tag (`v1.8.11`, …). `VERSION`, `APP_VERSION` in `backend/api.php` and the `app-version` meta tag in `frontend/index.html` must always match (the regression tests check this).
+Version history and per-release notes are in `CHANGELOG.md`; every release is a git tag (`v1.8.12`, …). `VERSION`, `APP_VERSION` in `backend/api.php` and the `app-version` meta tag in `frontend/index.html` must always match (the regression tests check this).
 
 ## What's new since v1.7.10
 
@@ -24,11 +24,12 @@ Version history and per-release notes are in `CHANGELOG.md`; every release is a 
 
 1. Back up the database and application files.
 2. Before deploying the new application, install a tested revision of the private POS adapter outside the web root and add its absolute path as `POS_ADAPTER_PATH` in the private `.env`. Ensure both the web and CLI users can read it. The existing application continues to use its bundled adapter until the new package is deployed.
-3. Deploy the complete v1.8.11 project package.
+3. Deploy the complete v1.8.12 project package.
 4. Move `/etc/preorder-shop/.env` to `/etc/open-fest-shop/.env` (and update `PREORDER_ENV_FILE` if set), preserve `uploads/products/`, and add the new `MAIL_*` entries from `config/.env.example`. Keep `DB_NAME` set to the existing database name.
 5. Apply the schema changes of migrations 009–011 (pickup code, e-mail notifications, staff order mailbox). Their SQL files were removed from the package; take them from the git history (`git show HEAD~:database/<file>` on the commit before the cleanup), or compare your schema with `database/install.sql`.
-6. Preserve the Vue bundle at `frontend/vendor/vue/3.5.46/` referenced by `index.html`.
-7. Add the cron jobs below, then run the regression suite.
+6. Apply `database/012_storefront_availability.sql`.
+7. Preserve the Vue bundle at `frontend/vendor/vue/3.5.46/` referenced by `index.html`.
+8. Add the cron jobs below, then run the regression suite.
 
 ## Fresh deployment
 

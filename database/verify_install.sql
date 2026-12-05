@@ -19,7 +19,7 @@ expected_columns(tbl, col) AS (
            ('payments', 'idempotency_key'), ('payments', 'fiscal_print_result'), ('payments', 'receipt_number'),
            ('payments', 'invoice_number'), ('payments', 'z_number'), ('payments', 'receipt_date'), ('payments', 'fiscal_warning'),
            ('staff_users', 'session_version'),
-           ('store_settings', 'show_variant_barcodes'), ('store_settings', 'order_notification_email')
+           ('store_settings', 'storefront_enabled'), ('store_settings', 'show_variant_barcodes'), ('store_settings', 'order_notification_email')
 ),
 expected_indexes(name) AS (
     VALUES ('uq_product_variants_sku_normalized'), ('uq_staff_users_username_ci'), ('uq_orders_request_key'),
@@ -75,6 +75,12 @@ checks(check_name, ok) AS (
            EXISTS (SELECT 1 FROM information_schema.columns
                    WHERE table_schema = 'public' AND table_name = 'store_settings'
                      AND column_name = 'show_variant_barcodes' AND data_type = 'boolean'
+                     AND is_nullable = 'NO' AND column_default = 'true')
+    UNION ALL
+    SELECT 'storefront_enabled is BOOLEAN NOT NULL default TRUE',
+           EXISTS (SELECT 1 FROM information_schema.columns
+                   WHERE table_schema = 'public' AND table_name = 'store_settings'
+                     AND column_name = 'storefront_enabled' AND data_type = 'boolean'
                      AND is_nullable = 'NO' AND column_default = 'true')
     UNION ALL
     SELECT 'no order has several approved payments',
