@@ -1,6 +1,6 @@
 # Acceptance checklist
 
-Manual checks for a staging environment (real PostgreSQL, Apache, POS endpoint, scanner). The automated PHP tests in this folder do not replace them. Set up the database with `database/install.sql` and confirm `database/verify_install.sql` returns only `OK` rows. Use test products and low-value items.
+Manual checks for a staging environment (real PostgreSQL, Apache or Nginx, POS endpoint, scanner). The automated PHP tests in this folder do not replace them. Set up the database with `database/install.sql` and confirm `database/verify_install.sql` returns only `OK` rows. Use test products and low-value items.
 
 ## 1. Access and sessions
 

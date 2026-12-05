@@ -1,51 +1,73 @@
-# Example snippets for Apache 2.4. Adapt paths and domain before use.
-# Prefer placing these directives inside the existing HTTPS VirtualHost.
+# Apache 2.4 production VirtualHost.
+# Replace the hostname, certificate paths, project path and PHP-FPM socket.
+# Requires: alias, proxy, proxy_fcgi, rewrite, headers and ssl modules.
 
-# Do not expose application source, SQL, test files, archives or configuration.
-<Directory "/var/www/preorder-shop/database">
-    Require all denied
-</Directory>
-<Directory "/var/www/preorder-shop/tools">
-    Require all denied
-</Directory>
-<Directory "/var/www/preorder-shop/tests">
-    Require all denied
-</Directory>
-<Directory "/var/www/preorder-shop/docs">
-    Require all denied
-</Directory>
-<Directory "/var/www/preorder-shop/config">
-    Require all denied
-</Directory>
-<Directory "/var/www/preorder-shop/backend/config">
-    Require all denied
-</Directory>
+<VirtualHost *:80>
+    ServerName shop.example.com
+    Redirect permanent / https://shop.example.com/
+</VirtualHost>
 
-Options -Indexes
+<VirtualHost *:443>
+    ServerName shop.example.com
+    DocumentRoot "/var/www/preorder-shop"
+    DirectoryIndex index.html
 
-# Do not permit iframe embedding.
-Header always set X-Frame-Options "DENY"
-Header always set X-Content-Type-Options "nosniff"
-Header always set Referrer-Policy "strict-origin-when-cross-origin"
-Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    SSLEngine on
+    SSLCertificateFile /etc/letsencrypt/live/shop.example.com/fullchain.pem
+    SSLCertificateKeyFile /etc/letsencrypt/live/shop.example.com/privkey.pem
 
-# HSTS must only be enabled after HTTPS is working for the complete hostname.
-Header always set Strict-Transport-Security "max-age=15552000"
+    <Directory "/var/www/preorder-shop">
+        Options -Indexes -ExecCGI
+        AllowOverride None
+        Require all granted
+    </Directory>
 
-# Force HTTP to HTTPS in a separate port 80 VirtualHost:
-# RewriteEngine On
-# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+    # Only the public API endpoint may execute PHP. Other PHP source files,
+    # including command-line tools and backend includes, are never web routes.
+    <FilesMatch "\.php$">
+        Require all denied
+    </FilesMatch>
+    <Directory "/var/www/preorder-shop/backend">
+        Require all denied
+        <Files "api.php">
+            Require all granted
+            SetHandler "proxy:unix:/run/php/php8.2-fpm.sock|fcgi://localhost"
+        </Files>
+    </Directory>
 
+    <Directory "/var/www/preorder-shop/database">
+        Require all denied
+    </Directory>
+    <Directory "/var/www/preorder-shop/tools">
+        Require all denied
+    </Directory>
+    <Directory "/var/www/preorder-shop/tests">
+        Require all denied
+    </Directory>
+    <Directory "/var/www/preorder-shop/docs">
+        Require all denied
+    </Directory>
+    <Directory "/var/www/preorder-shop/config">
+        Require all denied
+    </Directory>
+    <DirectoryMatch "^/var/www/preorder-shop/\.[^/]+">
+        Require all denied
+    </DirectoryMatch>
+    <FilesMatch "(^\.|\.((env|sql|md|log|bak|zip))$)">
+        Require all denied
+    </FilesMatch>
 
-# Example dedicated port-80 vhost (replace the hostname):
-# <VirtualHost *:80>
-#     ServerName shop.example.com
-#     RewriteEngine On
-#     RewriteRule ^ https://shop.example.com%{REQUEST_URI} [R=301,L]
-# </VirtualHost>
+    # Serve the storefront at / and the staff application at /backbone.
+    RewriteEngine On
+    RewriteRule ^/$ /frontend/ [R=302,L]
+    RewriteRule ^/backbone/?$ /frontend/index.html [END]
 
-# Internal staff URL (add inside the existing HTTPS VirtualHost):
-# RewriteEngine On
-# RewriteRule ^/backbone/?$ /frontend/index.html [END]
-# The browser keeps /backbone in the address bar. See
-# deploy/apache-backbone-route.conf.example for the complete instructions.
+    Header always set X-Frame-Options "DENY"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    Header always set Strict-Transport-Security "max-age=15552000"
+
+    ErrorLog ${APACHE_LOG_DIR}/preorder-shop-error.log
+    CustomLog ${APACHE_LOG_DIR}/preorder-shop-access.log combined
+</VirtualHost>

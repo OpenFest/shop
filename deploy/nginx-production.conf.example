@@ -1,0 +1,75 @@
+# Nginx production server blocks.
+# Replace the hostname, certificate paths, project path and PHP-FPM socket.
+# The PHP-FPM pool must be able to read /etc/preorder-shop/.env.
+
+server {
+    listen 80;
+    server_name shop.example.com;
+    return 301 https://shop.example.com$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name shop.example.com;
+
+    root /var/www/preorder-shop;
+    index index.html;
+    server_tokens off;
+
+    ssl_certificate /etc/letsencrypt/live/shop.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/shop.example.com/privkey.pem;
+
+    add_header Strict-Transport-Security "max-age=15552000" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+
+    location = / {
+        return 302 /frontend/;
+    }
+
+    # Serve the staff SPA while leaving /backbone in the browser URL.
+    location = /backbone {
+        try_files /frontend/index.html =404;
+    }
+    location = /backbone/ {
+        try_files /frontend/index.html =404;
+    }
+
+    # Never expose private project directories, dotfiles or source artifacts.
+    location ~* ^/(database|tools|tests|docs|config|backend/config)(/|$) {
+        deny all;
+    }
+    location ~ /\.(?!well-known).* {
+        deny all;
+    }
+    location ~* \.(env|sql|md|log|bak|zip)$ {
+        deny all;
+    }
+    location ~* ^/uploads/.*\.(php[0-9]?|phtml|phar|cgi|pl|py|sh)$ {
+        deny all;
+    }
+
+    # The API is the only PHP endpoint exposed to the web.
+    location = /backend/api.php {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root/backend/api.php;
+        fastcgi_param DOCUMENT_ROOT $document_root;
+        fastcgi_pass unix:/run/php/php8.2-fpm.sock;
+
+        # The API sets these itself; let Nginx provide one consistent copy.
+        fastcgi_hide_header Strict-Transport-Security;
+        fastcgi_hide_header X-Frame-Options;
+        fastcgi_hide_header X-Content-Type-Options;
+        fastcgi_hide_header Referrer-Policy;
+        fastcgi_hide_header Permissions-Policy;
+    }
+    location ~ \.php$ {
+        return 404;
+    }
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}

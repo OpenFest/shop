@@ -28,13 +28,48 @@ Version history and per-release notes are in `CHANGELOG.md`; every release is a 
 5. Preserve the Vue bundle at `frontend/vendor/vue/3.5.46/` referenced by `index.html`.
 6. Add the cron jobs below, then run the regression suite.
 
-## Fresh deployment checklist
+## Fresh deployment
 
-1. Create the PostgreSQL database and user, then apply the single file `database/install.sql` (final schema of migrations 001–011) on the empty database and check it with `database/verify_install.sql` (every row must be `OK`). The numbered migrations and `verify_stage*.sql` are only for upgrading existing installations.
-2. Copy `config/.env.example` to `/etc/preorder-shop/.env` (outside the web root) and fill it in.
-3. `php tools/check_config.php` and `php tools/health_check.php` - both must pass.
-4. Create the first admin: `STAFF_USERNAME=admin STAFF_ROLE=admin STAFF_PASSWORD='long-password' php tools/create_staff.php`.
-5. Schedule the jobs below.
+Both deployment scenarios use the same PostgreSQL database and PHP application. Choose **one** web server: Apache 2.4 or Nginx. The example configs assume Debian/Ubuntu paths, a project directory of `/var/www/preorder-shop`, PHP 8.2-FPM and HTTPS certificates from Let's Encrypt; adapt these values to the server.
+
+### Shared PostgreSQL and application setup
+
+1. Install PostgreSQL and the PHP-FPM PostgreSQL extension (`php-pgsql`). Create an application role and an empty database owned by it:
+
+   ```sql
+   CREATE ROLE preorder_app LOGIN PASSWORD 'replace-with-a-long-random-password';
+   CREATE DATABASE preorder_shop OWNER preorder_app ENCODING 'UTF8';
+   ```
+
+2. From the project directory, apply the final schema and verify it:
+
+   ```bash
+   psql -h 127.0.0.1 -U preorder_app -d preorder_shop -v ON_ERROR_STOP=1 -f database/install.sql
+   psql -h 127.0.0.1 -U preorder_app -d preorder_shop -v ON_ERROR_STOP=1 -f database/verify_install.sql
+   ```
+
+   Every row returned by `verify_install.sql` must be `OK`. The numbered migrations and `verify_stage*.sql` are only for upgrading existing installations.
+3. Copy `config/.env.example` to `/etc/preorder-shop/.env`. Set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASS` to the PostgreSQL connection values. Keep the file outside the web root; use mode `0640` and grant read access to the PHP-FPM user through its group.
+4. Install the project at `/var/www/preorder-shop`, including `frontend/vendor/vue/3.5.46/`. Ensure PHP-FPM can read the application and write to `uploads/products/`; do not make the project or uploads executable.
+5. Continue with exactly one of the web-server scenarios below.
+
+### Scenario A: Apache 2.4 + PostgreSQL
+
+1. Install Apache, PHP-FPM and the required Apache modules (`alias`, `proxy`, `proxy_fcgi`, `rewrite`, `headers`, `ssl`). Adjust the PHP-FPM socket and certificate paths in `deploy/apache-production.conf.example`.
+2. Install the example as the site's VirtualHost configuration, enable the site and reload Apache. The config redirects HTTP to HTTPS, maps `/` to `/frontend/`, and serves the staff UI at `/backbone`.
+3. The application environment and PostgreSQL connection remain in `/etc/preorder-shop/.env`; Apache does not contain database credentials.
+
+### Scenario B: Nginx + PostgreSQL
+
+1. Install Nginx, PHP-FPM and the PHP PostgreSQL extension. Adjust the PHP-FPM socket, project path and certificate paths in `deploy/nginx-production.conf.example`.
+2. Install the example as the site's Nginx server configuration, validate it with `nginx -t`, then reload Nginx. It redirects HTTP to HTTPS, maps `/` to `/frontend/`, and serves the staff UI at `/backbone`.
+3. The PHP-FPM pool must be able to read `/etc/preorder-shop/.env`. Nginx does not contain database credentials.
+
+### Finalize either scenario
+
+1. Run `php tools/check_config.php` and `php tools/health_check.php` as a user that can read the private `.env`; both must pass.
+2. Create the first admin: `STAFF_USERNAME=admin STAFF_ROLE=admin STAFF_PASSWORD='long-password' php tools/create_staff.php`.
+3. Schedule the jobs below.
 
 ## Command-line tools and scheduled jobs
 
@@ -53,9 +88,9 @@ All tools are CLI-only (they refuse web requests) and read the same `.env`. Run 
 Example crontab for the web-server user:
 
 ```cron
-15 2 * * *  php /var/www/html/tools/backup_database.php
-*/5 * * * * php /var/www/html/tools/send_order_notifications.php
-30 3 * * 0  php /var/www/html/tools/purge_audit_log.php --apply
+15 2 * * *  php /var/www/preorder-shop/tools/backup_database.php
+*/5 * * * * php /var/www/preorder-shop/tools/send_order_notifications.php
+30 3 * * 0  php /var/www/preorder-shop/tools/purge_audit_log.php --apply
 ```
 
 Without the backup cron there are no backups; without the notification cron failed e-mails are never retried (the first attempt still happens right after the order change).
@@ -85,7 +120,7 @@ php tests/reservation_release_static_test.php
 php tests/stage2_per_variant_fifo_unit_test.php
 ```
 
-Automated static/unit checks do not replace browser, PostgreSQL, Apache, POS or physical scanner acceptance tests.
+Automated static/unit checks do not replace browser, PostgreSQL, Apache/Nginx, POS or physical scanner acceptance tests.
 
 ## Database
 
