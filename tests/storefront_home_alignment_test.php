@@ -4,6 +4,10 @@ declare(strict_types=1);
 $root = dirname(__DIR__);
 $html = file_get_contents($root . '/frontend/index.html');
 $checks = [
+    'OpenFest eye logo is shown with accessible text' => str_contains($html, 'src="./assets/openfest-eye.png" alt="OpenFest Bulgaria"')
+        && is_file($root . '/frontend/assets/openfest-eye.png'),
+    'OpenFest eye logo is used as the favicon' => str_contains($html, '<link rel="icon" type="image/png" sizes="192x192" href="./assets/openfest-eye.png" />')
+        && is_file($root . '/frontend/assets/openfest-eye.png'),
     'storefront FIFO note is removed' => !str_contains($html, 'shop-fifo-note')
         && !str_contains($html, 'Наличностите се резервират по FIFO'),
     'storefront product-count line is removed' => !str_contains($html, 'shop-result-line')

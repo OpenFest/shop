@@ -18,7 +18,7 @@ if ($pathArg === '') {
 }
 $pathWasSymlink = is_link($pathArg);
 $path = realpath($pathArg);
-$backupDir = realpath((string)(getenv('BACKUP_DIR') ?: '/var/backups/preorder-shop'));
+$backupDir = realpath((string)(getenv('BACKUP_DIR') ?: '/var/backups/open-fest-shop'));
 if ($pathWasSymlink || $path === false || !is_file($path) || is_link($path) || !str_ends_with($path, '.dump')) {
     fwrite(STDERR, "Backup path is not a regular .dump file.\n"); exit(2);
 }
@@ -28,7 +28,7 @@ if ($backupDir === false || !str_starts_with($path, rtrim($backupDir, DIRECTORY_
 $restoreBin = (string)(getenv('PG_RESTORE_BIN') ?: 'pg_restore');
 $host = (string)(getenv('DB_HOST') ?: '127.0.0.1');
 $port = (string)(getenv('DB_PORT') ?: '5432');
-$dbName = (string)(getenv('DB_NAME') ?: 'shop_poc');
+$dbName = (string)(getenv('DB_NAME') ?: 'open_fest_shop');
 $dbUser = (string)(getenv('DB_RESTORE_USER') ?: (getenv('DB_USER') ?: 'postgres'));
 $dbPassEnv = getenv('DB_RESTORE_PASS');
 $dbPass = $dbPassEnv !== false ? (string)$dbPassEnv : (string)(getenv('DB_PASS') ?: '');

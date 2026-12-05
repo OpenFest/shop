@@ -56,7 +56,7 @@ $dsn = sprintf(
     'pgsql:host=%s;port=%s;dbname=%s',
     getenv('DB_HOST') ?: '127.0.0.1',
     getenv('DB_PORT') ?: '5432',
-    getenv('DB_NAME') ?: 'shop_poc'
+    getenv('DB_NAME') ?: 'open_fest_shop'
 );
 
 try {

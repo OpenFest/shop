@@ -34,7 +34,7 @@ $timezone = (string)(getenv('APP_TIMEZONE') ?: 'Europe/Sofia');
 try { new DateTimeZone($timezone); $check('APP_TIMEZONE valid', true); } catch (Throwable) { $check('APP_TIMEZONE valid', false); }
 if (extension_loaded('pdo_pgsql')) {
     try {
-        $dsn=sprintf('pgsql:host=%s;port=%s;dbname=%s',getenv('DB_HOST')?:'127.0.0.1',getenv('DB_PORT')?:'5432',getenv('DB_NAME')?:'shop_poc');
+        $dsn=sprintf('pgsql:host=%s;port=%s;dbname=%s',getenv('DB_HOST')?:'127.0.0.1',getenv('DB_PORT')?:'5432',getenv('DB_NAME')?:'open_fest_shop');
         $pdo=new PDO($dsn,getenv('DB_USER')?:'postgres',getenv('DB_PASS')?:'', [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_TIMEOUT=>5]);
         $check('PostgreSQL connection', true);
         foreach (['audit_log','staff_login_throttles','payments','stock_movements','product_variants','orders'] as $table) {
@@ -45,7 +45,7 @@ if (extension_loaded('pdo_pgsql')) {
 }
 $mock = strtolower(trim((string)(getenv('POS_MOCK_ENABLED') ?: '0')));
 $check('Production POS mock disabled', $appEnv !== 'production' || !in_array($mock,['1','true','yes','on'],true));
-$backupDir=(string)(getenv('BACKUP_DIR')?:'/var/backups/preorder-shop');
+$backupDir=(string)(getenv('BACKUP_DIR')?:'/var/backups/open-fest-shop');
 $docRoot=realpath((string)($_SERVER['DOCUMENT_ROOT']??''));
 $backupReal=realpath($backupDir);
 $outside = $backupReal !== false && (!$docRoot || !($backupReal === $docRoot || str_starts_with($backupReal,rtrim($docRoot,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR)));

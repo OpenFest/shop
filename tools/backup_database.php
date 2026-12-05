@@ -15,7 +15,7 @@ if (!function_exists('proc_open')) {
     exit(2);
 }
 
-$backupDir = (string)(getenv('BACKUP_DIR') ?: '/var/backups/preorder-shop');
+$backupDir = (string)(getenv('BACKUP_DIR') ?: '/var/backups/open-fest-shop');
 if ($backupDir === '' || $backupDir[0] !== DIRECTORY_SEPARATOR) {
     fwrite(STDERR, "BACKUP_DIR must be an absolute path.\n"); exit(2);
 }
@@ -37,7 +37,7 @@ $backupDir = $backupRealPath;
 
 $host = (string)(getenv('DB_HOST') ?: '127.0.0.1');
 $port = (string)(getenv('DB_PORT') ?: '5432');
-$dbName = (string)(getenv('DB_NAME') ?: 'shop_poc');
+$dbName = (string)(getenv('DB_NAME') ?: 'open_fest_shop');
 $dbUser = (string)(getenv('DB_BACKUP_USER') ?: (getenv('DB_USER') ?: 'postgres'));
 $dbPassEnv = getenv('DB_BACKUP_PASS');
 $dbPass = $dbPassEnv !== false ? (string)$dbPassEnv : (string)(getenv('DB_PASS') ?: '');

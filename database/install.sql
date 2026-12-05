@@ -1,10 +1,8 @@
--- Pre-order & Desk Platform - fresh installation schema (final state of migrations 001-011)
--- Use ONLY on an empty database. Existing installations upgrade with the numbered
--- migrations in database/ instead. Verify the result with database/verify_install.sql.
+-- Open Fest Shop - fresh installation schema on empty database. Verify the result with database/verify_install.sql.
 --
 -- The core tables (products, product_variants, orders, order_items, stock_movements,
 -- store_settings) were created by the original proof of concept and are not part of
--- the numbered migrations; they are defined here in their final form.
+-- the numbered migrations (which are no longer present); they are defined here in their final form.
 -- No staff user is created: use tools/create_staff.php.
 
 BEGIN;

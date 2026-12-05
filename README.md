@@ -1,4 +1,4 @@
-# Pre-order & Desk Platform - v1.8.11
+# Open Fest Shop - v1.8.11
 
 Version history and per-release notes are in `CHANGELOG.md`; every release is a git tag (`v1.8.11`, …). `VERSION`, `APP_VERSION` in `backend/api.php` and the `app-version` meta tag in `frontend/index.html` must always match (the regression tests check this).
 
@@ -10,6 +10,7 @@ Version history and per-release notes are in `CHANGELOG.md`; every release is a 
 ## Existing functionality retained
 
 - Public storefront and private `/backbone` staff entry.
+- OpenFest eye logo is served locally from the official OpenFest site.
 - Staff login, admin/cashier permissions and audit log.
 - Product catalogue with image galleries, variant selection and product administration.
 - Desk sales, F2 search focus and keyboard-wedge barcode scanning.
@@ -23,47 +24,47 @@ Version history and per-release notes are in `CHANGELOG.md`; every release is a 
 
 1. Back up the database and application files.
 2. Deploy the complete v1.8.11 project package.
-3. Preserve `/etc/preorder-shop/.env` and `uploads/products/`, and add the new `MAIL_*` entries from `config/.env.example`.
+3. Move `/etc/preorder-shop/.env` to `/etc/open-fest-shop/.env` (and update `PREORDER_ENV_FILE` if set), preserve `uploads/products/`, and add the new `MAIL_*` entries from `config/.env.example`. Keep `DB_NAME` set to the existing database name.
 4. Apply the schema changes of migrations 009–011 (pickup code, e-mail notifications, staff order mailbox). Their SQL files were removed from the package; take them from the git history (`git show HEAD~:database/<file>` on the commit before the cleanup), or compare your schema with `database/install.sql`.
 5. Preserve the Vue bundle at `frontend/vendor/vue/3.5.46/` referenced by `index.html`.
 6. Add the cron jobs below, then run the regression suite.
 
 ## Fresh deployment
 
-Both deployment scenarios use the same PostgreSQL database and PHP application. Choose **one** web server: Apache 2.4 or Nginx. The example configs assume Debian/Ubuntu paths, a project directory of `/var/www/preorder-shop`, PHP 8.2-FPM and HTTPS certificates from Let's Encrypt; adapt these values to the server.
+Both deployment scenarios use the same PostgreSQL database and PHP application. Choose **one** web server: Apache 2.4 or Nginx. The example configs assume Debian/Ubuntu paths, a project directory of `/var/www/open-fest-shop`, PHP 8.2-FPM and HTTPS certificates from Let's Encrypt; adapt these values to the server.
 
 ### Shared PostgreSQL and application setup
 
 1. Install PostgreSQL and the PHP-FPM PostgreSQL extension (`php-pgsql`). Create an application role and an empty database owned by it:
 
    ```sql
-   CREATE ROLE preorder_app LOGIN PASSWORD 'replace-with-a-long-random-password';
-   CREATE DATABASE preorder_shop OWNER preorder_app ENCODING 'UTF8';
+   CREATE ROLE open_fest_app LOGIN PASSWORD 'replace-with-a-long-random-password';
+   CREATE DATABASE open_fest_shop OWNER open_fest_app ENCODING 'UTF8';
    ```
 
 2. From the project directory, apply the final schema and verify it:
 
    ```bash
-   psql -h 127.0.0.1 -U preorder_app -d preorder_shop -v ON_ERROR_STOP=1 -f database/install.sql
-   psql -h 127.0.0.1 -U preorder_app -d preorder_shop -v ON_ERROR_STOP=1 -f database/verify_install.sql
+   psql -h 127.0.0.1 -U open_fest_app -d open_fest_shop -v ON_ERROR_STOP=1 -f database/install.sql
+   psql -h 127.0.0.1 -U open_fest_app -d open_fest_shop -v ON_ERROR_STOP=1 -f database/verify_install.sql
    ```
 
    Every row returned by `verify_install.sql` must be `OK`. The numbered migrations and `verify_stage*.sql` are only for upgrading existing installations.
-3. Copy `config/.env.example` to `/etc/preorder-shop/.env`. Set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASS` to the PostgreSQL connection values. Keep the file outside the web root; use mode `0640` and grant read access to the PHP-FPM user through its group.
-4. Install the project at `/var/www/preorder-shop`, including `frontend/vendor/vue/3.5.46/`. Ensure PHP-FPM can read the application and write to `uploads/products/`; do not make the project or uploads executable.
+3. Copy `config/.env.example` to `/etc/open-fest-shop/.env`. Set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASS` to the PostgreSQL connection values. Keep the file outside the web root; use mode `0640` and grant read access to the PHP-FPM user through its group.
+4. Install the project at `/var/www/open-fest-shop`, including `frontend/vendor/vue/3.5.46/`. Ensure PHP-FPM can read the application and write to `uploads/products/`; do not make the project or uploads executable.
 5. Continue with exactly one of the web-server scenarios below.
 
 ### Scenario A: Apache 2.4 + PostgreSQL
 
 1. Install Apache, PHP-FPM and the required Apache modules (`alias`, `proxy`, `proxy_fcgi`, `rewrite`, `headers`, `ssl`). Adjust the PHP-FPM socket and certificate paths in `deploy/apache-production.conf.example`.
 2. Install the example as the site's VirtualHost configuration, enable the site and reload Apache. The config redirects HTTP to HTTPS, maps `/` to `/frontend/`, and serves the staff UI at `/backbone`.
-3. The application environment and PostgreSQL connection remain in `/etc/preorder-shop/.env`; Apache does not contain database credentials.
+3. The application environment and PostgreSQL connection remain in `/etc/open-fest-shop/.env`; Apache does not contain database credentials.
 
 ### Scenario B: Nginx + PostgreSQL
 
 1. Install Nginx, PHP-FPM and the PHP PostgreSQL extension. Adjust the PHP-FPM socket, project path and certificate paths in `deploy/nginx-production.conf.example`.
 2. Install the example as the site's Nginx server configuration, validate it with `nginx -t`, then reload Nginx. It redirects HTTP to HTTPS, maps `/` to `/frontend/`, and serves the staff UI at `/backbone`.
-3. The PHP-FPM pool must be able to read `/etc/preorder-shop/.env`. Nginx does not contain database credentials.
+3. The PHP-FPM pool must be able to read `/etc/open-fest-shop/.env`. Nginx does not contain database credentials.
 
 ### Finalize either scenario
 
@@ -88,9 +89,9 @@ All tools are CLI-only (they refuse web requests) and read the same `.env`. Run 
 Example crontab for the web-server user:
 
 ```cron
-15 2 * * *  php /var/www/preorder-shop/tools/backup_database.php
-*/5 * * * * php /var/www/preorder-shop/tools/send_order_notifications.php
-30 3 * * 0  php /var/www/preorder-shop/tools/purge_audit_log.php --apply
+15 2 * * *  php /var/www/open-fest-shop/tools/backup_database.php
+*/5 * * * * php /var/www/open-fest-shop/tools/send_order_notifications.php
+30 3 * * 0  php /var/www/open-fest-shop/tools/purge_audit_log.php --apply
 ```
 
 Without the backup cron there are no backups; without the notification cron failed e-mails are never retried (the first attempt still happens right after the order change).
@@ -132,4 +133,4 @@ The source archive contains Vue 3.5.46. Existing deployments that have already u
 
 ## Private and generated data
 
-The real `/etc/preorder-shop/.env`, database contents/backups and uploaded product photographs are intentionally excluded. Preserve these from the existing installation.
+The real `/etc/open-fest-shop/.env`, database contents/backups and uploaded product photographs are intentionally excluded. Preserve these from the existing installation.

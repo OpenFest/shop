@@ -9,14 +9,14 @@
 
 <VirtualHost *:443>
     ServerName shop.example.com
-    DocumentRoot "/var/www/preorder-shop"
+    DocumentRoot "/var/www/open-fest-shop"
     DirectoryIndex index.html
 
     SSLEngine on
     SSLCertificateFile /etc/letsencrypt/live/shop.example.com/fullchain.pem
     SSLCertificateKeyFile /etc/letsencrypt/live/shop.example.com/privkey.pem
 
-    <Directory "/var/www/preorder-shop">
+    <Directory "/var/www/open-fest-shop">
         Options -Indexes -ExecCGI
         AllowOverride None
         Require all granted
@@ -27,7 +27,7 @@
     <FilesMatch "\.php$">
         Require all denied
     </FilesMatch>
-    <Directory "/var/www/preorder-shop/backend">
+    <Directory "/var/www/open-fest-shop/backend">
         Require all denied
         <Files "api.php">
             Require all granted
@@ -35,22 +35,22 @@
         </Files>
     </Directory>
 
-    <Directory "/var/www/preorder-shop/database">
+    <Directory "/var/www/open-fest-shop/database">
         Require all denied
     </Directory>
-    <Directory "/var/www/preorder-shop/tools">
+    <Directory "/var/www/open-fest-shop/tools">
         Require all denied
     </Directory>
-    <Directory "/var/www/preorder-shop/tests">
+    <Directory "/var/www/open-fest-shop/tests">
         Require all denied
     </Directory>
-    <Directory "/var/www/preorder-shop/docs">
+    <Directory "/var/www/open-fest-shop/docs">
         Require all denied
     </Directory>
-    <Directory "/var/www/preorder-shop/config">
+    <Directory "/var/www/open-fest-shop/config">
         Require all denied
     </Directory>
-    <DirectoryMatch "^/var/www/preorder-shop/\.[^/]+">
+    <DirectoryMatch "^/var/www/open-fest-shop/\.[^/]+">
         Require all denied
     </DirectoryMatch>
     <FilesMatch "(^\.|\.((env|sql|md|log|bak|zip))$)">
@@ -68,6 +68,6 @@
     Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
     Header always set Strict-Transport-Security "max-age=15552000"
 
-    ErrorLog ${APACHE_LOG_DIR}/preorder-shop-error.log
-    CustomLog ${APACHE_LOG_DIR}/preorder-shop-access.log combined
+    ErrorLog ${APACHE_LOG_DIR}/open-fest-shop-error.log
+    CustomLog ${APACHE_LOG_DIR}/open-fest-shop-access.log combined
 </VirtualHost>

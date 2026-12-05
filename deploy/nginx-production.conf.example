@@ -1,6 +1,6 @@
 # Nginx production server blocks.
 # Replace the hostname, certificate paths, project path and PHP-FPM socket.
-# The PHP-FPM pool must be able to read /etc/preorder-shop/.env.
+# The PHP-FPM pool must be able to read /etc/open-fest-shop/.env.
 
 server {
     listen 80;
@@ -12,7 +12,7 @@ server {
     listen 443 ssl;
     server_name shop.example.com;
 
-    root /var/www/preorder-shop;
+    root /var/www/open-fest-shop;
     index index.html;
     server_tokens off;
 

@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="app-version" content="1.8.11" />
   <base href="/frontend/" />
-  <title>Магазин - Pre-order & Гише v1.8.11</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/openfest-eye.png" />
+  <title>Open Fest Shop - v1.8.11</title>
   <script src="./vendor/vue/3.5.46/vue.global.prod.js"></script>
   <script src="./vendor/qrcode-generator/2.0.4/qrcode.js"></script>
   <script src="./js/code128.js"></script>
@@ -49,6 +50,7 @@
       background: linear-gradient(135deg,#fff 0%,#f8faff 100%);
     }
     .brand { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .brand-logo { width:42px; height:42px; object-fit:contain; flex:none; }
     .brand-title {
       font-size:18px; font-weight:800; letter-spacing:-.02em;
       background:linear-gradient(135deg,var(--primary),var(--accent));
@@ -382,7 +384,8 @@
 <div id="app" class="container">
   <div class="topbar">
     <div class="brand">
-      <span class="brand-title">Магазин PoC</span>
+      <img class="brand-logo" src="./assets/openfest-eye.png" alt="OpenFest Bulgaria" width="42" height="42" />
+      <span class="brand-title">Open Fest Shop</span>
       <span v-if="!isBackboneEntry" class="badge" :class="preorderActive ? 'on' : 'off'">
         {{ preorderActive ? '● Pre-order АКТИВЕН' : '● Pre-order СПРЯН (Само на място)' }}
       </span>

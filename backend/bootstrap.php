@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Application bootstrap. Loads private configuration before DB/POS code runs.
  *
- * Default private configuration path: /etc/preorder-shop/.env
+ * Default private configuration path: /etc/open-fest-shop/.env
  * To use another absolute path, set PREORDER_ENV_FILE in the server process
  * or change the default below. The file must remain outside DOCUMENT_ROOT.
  */
@@ -13,7 +13,7 @@ require_once __DIR__ . '/config/env_loader.php';
 
 $envFile = getenv('PREORDER_ENV_FILE');
 if ($envFile === false || trim($envFile) === '') {
-    $envFile = '/etc/preorder-shop/.env';
+    $envFile = '/etc/open-fest-shop/.env';
 }
 
 preorderLoadEnvFile((string)$envFile);

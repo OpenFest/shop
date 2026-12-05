@@ -15,7 +15,7 @@ Each entry corresponds to a git tag `vX.Y.Z`. Keep `VERSION`, `APP_VERSION` (bac
 ## v1.8.9 - Bulk cancel and cleanup of legacy values
 - Management: admin-only "Откажи всички чакащи" (`cancel_all_pending_orders`). Each order is cancelled through `cancelOrder`; orders with an unfinished payment are skipped and counted. Audited as `order.bulk_cancelled`.
 - Management: the barcode visibility control is now a button, like the Pre-order control.
-- Removed the unused order status `fulfilled` and payment method `bank` (PoC leftovers) from the API, UI, migration `003`, verify script and tests.
+- Removed the unused order status `fulfilled` and payment method `bank` (legacy leftovers) from the API, UI, migration `003`, verify script and tests.
 - Upgrade: no migration for new deployments. A database that already ran the old `003` keeps `bank` in the `payments.payment_method` constraint (harmless; the API no longer accepts it).
 
 ## v1.8.8 - Documentation of tools and crons
@@ -66,4 +66,4 @@ Each entry corresponds to a git tag `vX.Y.Z`. Keep `VERSION`, `APP_VERSION` (bac
 
 ## Upgrade
 - Full project package; no database migration required.
-- Preserve `/etc/preorder-shop/.env`, `uploads/products/`, and the deployed Vue 3.5.46 bundle/script reference.
+- Preserve `/etc/open-fest-shop/.env`, `uploads/products/`, and the deployed Vue 3.5.46 bundle/script reference.
