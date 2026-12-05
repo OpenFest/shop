@@ -23,11 +23,12 @@ Version history and per-release notes are in `CHANGELOG.md`; every release is a 
 ## Upgrade from v1.7.10
 
 1. Back up the database and application files.
-2. Deploy the complete v1.8.11 project package.
-3. Move `/etc/preorder-shop/.env` to `/etc/open-fest-shop/.env` (and update `PREORDER_ENV_FILE` if set), preserve `uploads/products/`, and add the new `MAIL_*` entries from `config/.env.example`. Keep `DB_NAME` set to the existing database name.
-4. Apply the schema changes of migrations 009–011 (pickup code, e-mail notifications, staff order mailbox). Their SQL files were removed from the package; take them from the git history (`git show HEAD~:database/<file>` on the commit before the cleanup), or compare your schema with `database/install.sql`.
-5. Preserve the Vue bundle at `frontend/vendor/vue/3.5.46/` referenced by `index.html`.
-6. Add the cron jobs below, then run the regression suite.
+2. Before deploying the new application, install a tested revision of the private POS adapter outside the web root and add its absolute path as `POS_ADAPTER_PATH` in the private `.env`. Ensure both the web and CLI users can read it. The existing application continues to use its bundled adapter until the new package is deployed.
+3. Deploy the complete v1.8.11 project package.
+4. Move `/etc/preorder-shop/.env` to `/etc/open-fest-shop/.env` (and update `PREORDER_ENV_FILE` if set), preserve `uploads/products/`, and add the new `MAIL_*` entries from `config/.env.example`. Keep `DB_NAME` set to the existing database name.
+5. Apply the schema changes of migrations 009–011 (pickup code, e-mail notifications, staff order mailbox). Their SQL files were removed from the package; take them from the git history (`git show HEAD~:database/<file>` on the commit before the cleanup), or compare your schema with `database/install.sql`.
+6. Preserve the Vue bundle at `frontend/vendor/vue/3.5.46/` referenced by `index.html`.
+7. Add the cron jobs below, then run the regression suite.
 
 ## Fresh deployment
 
@@ -52,7 +53,8 @@ Both deployment scenarios use the same PostgreSQL database and PHP application. 
    Every row returned by `verify_install.sql` must be `OK`. The numbered migrations and `verify_stage*.sql` are only for upgrading existing installations.
 3. Copy `config/.env.example` to `/etc/open-fest-shop/.env`. Set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASS` to the PostgreSQL connection values. Keep the file outside the web root; use mode `0640` and grant read access to the PHP-FPM user through its group.
 4. Install the project at `/var/www/open-fest-shop`, including `frontend/vendor/vue/3.5.46/`. Ensure PHP-FPM can read the application and write to `uploads/products/`; do not make the project or uploads executable.
-5. Continue with exactly one of the web-server scenarios below.
+5. Install a tested revision of the private POS adapter separately outside the document root, for example under `/opt/open-fest-pos/`. Set `POS_ADAPTER_PATH` to the adapter's absolute path in the private `.env`. The PHP-FPM and CLI users must be able to read it, but must not be able to modify it. Real POS and fiscal cash payments require this adapter; mock mode does not.
+6. Continue with exactly one of the web-server scenarios below.
 
 ### Scenario A: Apache 2.4 + PostgreSQL
 
@@ -115,7 +117,7 @@ node tests/keyboard_wedge_test.js
 node tests/vue_local_bundle_test.js
 php tests/barcode_scanner_static_test.php
 php tests/desk_scanner_scroll_static_test.php
-php tests/private-adapter-tests.php
+php tests/pos_adapter_loader_test.php
 php tests/stage6_static_security_test.php
 php tests/reservation_release_static_test.php
 php tests/stage2_per_variant_fifo_unit_test.php

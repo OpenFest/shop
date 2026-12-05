@@ -3,6 +3,7 @@ declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit("Not found\n"); }
 try { require_once dirname(__DIR__) . '/backend/bootstrap.php'; }
 catch (Throwable $error) { fwrite(STDERR, "Bootstrap: FAILED - {$error->getMessage()}\n"); exit(1); }
+require_once dirname(__DIR__) . '/backend/lib/pos_adapter.php';
 $failed = false;
 $check = static function (string $label, bool $ok) use (&$failed): void {
     fwrite(STDOUT, sprintf("%-34s %s\n", $label, $ok ? 'OK' : 'FAILED'));
@@ -45,6 +46,10 @@ if (extension_loaded('pdo_pgsql')) {
 }
 $mock = strtolower(trim((string)(getenv('POS_MOCK_ENABLED') ?: '0')));
 $check('Production POS mock disabled', $appEnv !== 'production' || !in_array($mock,['1','true','yes','on'],true));
+if (strtolower(trim((string)(getenv('POS_MODE') ?: 'jsonrpc'))) === 'jsonrpc') {
+    try { loadPosAdapter(); $check('Private POS adapter', true); }
+    catch (GatewayNotConfiguredException $error) { $check('Private POS adapter', false); fwrite(STDERR, $error->getMessage() . "\n"); }
+}
 $backupDir=(string)(getenv('BACKUP_DIR')?:'/var/backups/open-fest-shop');
 $docRoot=realpath((string)($_SERVER['DOCUMENT_ROOT']??''));
 $backupReal=realpath($backupDir);

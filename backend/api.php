@@ -38,7 +38,7 @@ if (isHttpsRequest() && strtolower(trim((string)(getenv('APP_ENV') ?: 'productio
     header('Strict-Transport-Security: max-age=15552000');
 }
 
-require_once __DIR__ . '/integrations/private-adapter.php';
+require_once __DIR__ . '/lib/pos_adapter.php';
 require_once __DIR__ . '/lib/fifo_allocator.php';
 require_once __DIR__ . '/lib/order_mailer.php';
 
@@ -1726,6 +1726,7 @@ function triggerPosGateway(
     if ($mode !== 'jsonrpc') {
         throw new GatewayNotConfiguredException('Невалиден POS_MODE. Допустими стойности: jsonrpc или mock.');
     }
+    loadPosAdapter();
     return PosJsonRpcGateway::charge($amountEur, $orderNumber, $orderItems, $paymentMethod);
 }
 
@@ -1742,10 +1743,9 @@ function checkPosGatewayConnection(): array
     if ($mode !== 'jsonrpc') {
         throw new GatewayNotConfiguredException('Невалиден POS_MODE. Допустими стойности: jsonrpc или mock.');
     }
+    loadPosAdapter();
     return PosJsonRpcGateway::healthCheck();
 }
-
-final class GatewayNotConfiguredException extends RuntimeException {}
 
 function releaseDeskCheckoutReservation(PDO $pdo, int $orderId, string $orderNumber): void
 {

@@ -13,9 +13,11 @@ try {
     exit(2);
 }
 
+require_once dirname(__DIR__) . '/backend/lib/pos_adapter.php';
+
 $keys = [
     'DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASS', 'DB_BACKUP_USER', 'DB_BACKUP_PASS', 'DB_RESTORE_USER', 'DB_RESTORE_PASS',
-    'APP_ENV', 'APP_SECRET', 'APP_TIMEZONE', 'POS_MODE', 'POS_JSONRPC_URL',
+    'APP_ENV', 'APP_SECRET', 'APP_TIMEZONE', 'POS_MODE', 'POS_ADAPTER_PATH', 'POS_JSONRPC_URL',
     'POS_OPERATOR_NUMBER', 'POS_CASH_DESK', 'POS_DEPARTMENT', 'POS_VAT',
 ];
 
@@ -27,6 +29,16 @@ foreach ($keys as $key) {
     $present = $value !== false && ($key === 'DB_PASS' || trim($value) !== '');
     $state = $present ? 'configured' : (in_array($key, $optionalFallbackKeys, true) ? 'not set (uses DB_USER/DB_PASS fallback)' : 'MISSING');
     fwrite(STDOUT, sprintf("%-30s %s\n", $key, $state));
+}
+
+if (strtolower(trim((string)(getenv('POS_MODE') ?: 'jsonrpc'))) === 'jsonrpc') {
+    try {
+        loadPosAdapter();
+        fwrite(STDOUT, "Private POS adapter          OK\n");
+    } catch (GatewayNotConfiguredException $error) {
+        fwrite(STDERR, "Private POS adapter          FAILED: {$error->getMessage()}\n");
+        exit(1);
+    }
 }
 
 $timezone = trim((string)(getenv('APP_TIMEZONE') ?: 'Europe/Sofia'));
