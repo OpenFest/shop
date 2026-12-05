@@ -316,10 +316,6 @@ CREATE UNIQUE INDEX uq_payments_provider_payment_id
     ON payments (provider, provider_payment_id)
     WHERE provider_payment_id IS NOT NULL AND provider <> 'legacy';
 
-CREATE INDEX idx_payments_POS_receipt
-    ON payments (z_number, receipt_number)
-    WHERE provider = 'POS' AND z_number IS NOT NULL AND receipt_number IS NOT NULL;
-
 CREATE INDEX idx_payments_pos_receipt
     ON payments (z_number, receipt_number)
     WHERE provider = 'pos' AND z_number IS NOT NULL AND receipt_number IS NOT NULL;
