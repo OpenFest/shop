@@ -4,11 +4,11 @@ declare(strict_types=1);
 $root = dirname(__DIR__);
 $frontend = file_get_contents($root . '/frontend/index.html');
 $api = file_get_contents($root . '/backend/api.php');
-$migration = file_get_contents($root . '/database/008_stage8_barcode_visibility.sql');
+$migration = file_get_contents($root . '/database/install.sql');
 
 $checks = [
-    'migration adds persistent setting with enabled default' =>
-        str_contains($migration, 'ADD COLUMN IF NOT EXISTS show_variant_barcodes BOOLEAN NOT NULL DEFAULT TRUE'),
+    'install schema adds persistent setting with enabled default' =>
+        str_contains($migration, 'show_variant_barcodes BOOLEAN NOT NULL DEFAULT TRUE'),
     'staff context reads stored setting' =>
         str_contains($api, 'SELECT preorder_active, show_variant_barcodes, order_notification_email FROM store_settings WHERE id = 1'),
     'staff context returns setting as boolean' =>

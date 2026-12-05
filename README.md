@@ -24,13 +24,13 @@ Version history and per-release notes are in `CHANGELOG.md`; every release is a 
 1. Back up the database and application files.
 2. Deploy the complete v1.8.11 project package.
 3. Preserve `/etc/preorder-shop/.env` and `uploads/products/`, and add the new `MAIL_*` entries from `config/.env.example`.
-4. Apply `database/009_stage9_pickup_code.sql`, `database/010_stage10_email_notifications.sql` and `database/011_stage11_staff_order_mailbox.sql`, in that order. Check with `database/verify_stage9.sql`, `verify_stage10.sql` and `verify_stage11.sql`.
+4. Apply the schema changes of migrations 009–011 (pickup code, e-mail notifications, staff order mailbox). Their SQL files were removed from the package; take them from the git history (`git show HEAD~:database/<file>` on the commit before the cleanup), or compare your schema with `database/install.sql`.
 5. Preserve the Vue bundle at `frontend/vendor/vue/3.5.46/` referenced by `index.html`.
 6. Add the cron jobs below, then run the regression suite.
 
 ## Fresh deployment checklist
 
-1. Create the PostgreSQL database and user, then apply `database/001_stage1.sql` … `database/011_stage11_staff_order_mailbox.sql` in order. Check each stage with the matching `database/verify_stage*.sql`.
+1. Create the PostgreSQL database and user, then apply the single file `database/install.sql` (final schema of migrations 001–011) on the empty database and check it with `database/verify_install.sql` (every row must be `OK`). The numbered migrations and `verify_stage*.sql` are only for upgrading existing installations.
 2. Copy `config/.env.example` to `/etc/preorder-shop/.env` (outside the web root) and fill it in.
 3. `php tools/check_config.php` and `php tools/health_check.php` - both must pass.
 4. Create the first admin: `STAFF_USERNAME=admin STAFF_ROLE=admin STAFF_PASSWORD='long-password' php tools/create_staff.php`.
@@ -89,7 +89,7 @@ Automated static/unit checks do not replace browser, PostgreSQL, Apache, myPOS o
 
 ## Database
 
-Migrations `001`–`011` are applied in order; each is transactional and has a matching `verify_stage*.sql`. Do not re-run an applied migration.
+`database/install.sql` is the single schema file for fresh installations and `database/verify_install.sql` checks it. Future schema changes are added as new numbered migration files that are also folded into `install.sql`.
 
 ## Vue version note
 

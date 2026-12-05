@@ -5,9 +5,9 @@ $root = dirname(__DIR__);
 $api = file_get_contents($root . '/backend/api.php');
 $mailer = file_get_contents($root . '/backend/lib/order_mailer.php');
 $html = file_get_contents($root . '/frontend/index.html');
-$sql = file_get_contents($root . '/database/010_stage10_email_notifications.sql');
+$sql = file_get_contents($root . '/database/install.sql');
 $checks = [
-    'migration adds email column and outbox' => str_contains($sql, 'ADD COLUMN IF NOT EXISTS customer_email') && str_contains($sql, 'CREATE TABLE IF NOT EXISTS order_notifications'),
+    'install schema adds email column and outbox' => str_contains($sql, 'customer_email VARCHAR') && str_contains($sql, 'CREATE TABLE order_notifications'),
     'one notification per order and kind' => str_contains($sql, 'UNIQUE (order_id, kind)'),
     'api loads mailer and dispatches after response' => str_contains($api, "lib/order_mailer.php") && str_contains($api, 'dispatchQueuedNotificationsAfterResponse();'),
     'email validated and stored for preorders only' => str_contains($api, "\$channel === 'preorder' ? validateOptionalEmail("),

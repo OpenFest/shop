@@ -4,6 +4,8 @@ Each entry corresponds to a git tag `vX.Y.Z`. Keep `VERSION`, `APP_VERSION` (bac
 
 ## v1.8.11 - Main mailbox for new pre-orders
 - Management: admin sets a main mailbox (`update_order_notification_email`); every new pre-order sends it an internal e-mail with customer, contact, items and total (the pickup code is not included). Empty value disables it. Queued in the same outbox, so it needs `MAIL_ENABLED=1` and the existing cron/dispatch.
+- Removed migrations 001–011 and `verify_stage*.sql`; `install.sql` and `verify_install.sql` replace them. Static tests now read `install.sql`.
+- Fresh installs: new single `database/install.sql` (final schema of migrations 001–011) with a combined `database/verify_install.sql`.
 - Upgrade: apply `database/011_stage11_staff_order_mailbox.sql` (verify with `verify_stage11.sql`).
 
 ## v1.8.10 - Login after logout
