@@ -2065,7 +2065,7 @@ function processPaymentAttempt(PDO $pdo, int $orderId, string $paymentMethod, st
                 $variant = $variantStmt->fetch();
                 if (!$variant) throw new ApiException('Вариант от поръчката не съществува.', 409);
                 $available = (int)$variant['on_hand_qty'] - (int)$variant['reserved_qty'];
-                if ($available < $needed) throw new ApiException('Недостатъчна свободна наличност при приключване на продажбата на гише.', 409);
+                if ($available < $needed) throw new ApiException('Недостатъчна свободна наличност при приключване на продажбата на място.', 409);
                 $reserve = $pdo->prepare('UPDATE product_variants SET reserved_qty = reserved_qty + :qty, updated_at = NOW() WHERE id = :id');
                 $reserve->execute([':qty' => $needed, ':id' => (int)$item['variant_id']]);
                 $reserveLine = $pdo->prepare('UPDATE order_items SET reserved_quantity = reserved_quantity + :qty WHERE id = :id');
@@ -2298,11 +2298,11 @@ function createOrder(PDO $pdo, array $input, ?array $staff): array
 {
     $channel = (string)($input['channel'] ?? '');
     if (!in_array($channel, ['preorder', 'desk'], true)) throw new ApiException('Невалиден канал на поръчката.', 422);
-    if ($channel === 'desk' && !$staff) throw new ApiException('Продажба на гише изисква служебен достъп.', 401);
+    if ($channel === 'desk' && !$staff) throw new ApiException('Продажба на място изисква служебен достъп.', 401);
 
     $requestKey = validateUuid($input['request_key'] ?? null, 'създаване на поръчка');
     $paymentMethod = $channel === 'preorder' ? 'pay_later' : (string)($input['payment_method'] ?? 'cash');
-    if ($channel === 'desk' && !in_array($paymentMethod, ['cash', 'pos_terminal'], true)) throw new ApiException('Невалиден метод на плащане за гише.', 422);
+    if ($channel === 'desk' && !in_array($paymentMethod, ['cash', 'pos_terminal'], true)) throw new ApiException('Невалиден метод на плащане при продажба на място.', 422);
     $paymentKey = $channel === 'desk' ? validateUuid($input['payment_idempotency_key'] ?? null, 'плащане') : null;
 
     // Return the original order when the browser retries a lost create response.
@@ -2365,7 +2365,7 @@ function createOrder(PDO $pdo, array $input, ?array $staff): array
             if (!pgBool($settings['storefront_enabled'] ?? true)) {
                 throw new ApiException('Магазинът временно не приема онлайн поръчки. Очаквайте ни скоро!', 409);
             }
-            if (!pgBool($settings['preorder_active'] ?? false)) throw new ApiException('Pre-order режимът е приключил. Поръчки се приемат само на гише.', 409);
+            if (!pgBool($settings['preorder_active'] ?? false)) throw new ApiException('Pre-order режимът е приключил. Поръчки се приемат само на място.', 409);
         }
 
         $variantStmt = $pdo->prepare("
@@ -2419,7 +2419,7 @@ function createOrder(PDO $pdo, array $input, ?array $staff): array
             ':number' => $orderNumber,
             ':request_key' => $requestKey,
             ':channel' => $channel,
-            ':customer_name' => $customerName !== '' ? $customerName : ($channel === 'desk' ? 'Клиент на гише' : null),
+            ':customer_name' => $customerName !== '' ? $customerName : ($channel === 'desk' ? 'Клиент на място' : null),
             ':customer_contact' => $customerContact !== '' ? $customerContact : null,
             ':customer_email' => $customerEmail !== '' ? $customerEmail : null,
             ':payment_method' => $channel === 'preorder' ? 'pay_later' : null,
@@ -3439,7 +3439,7 @@ try {
         if (empty($result['duplicate_request']) && empty($result['duplicate_payment_request'])) {
             $actorType = $staff ? 'staff' : 'public';
             auditEvent($pdo, $staff, $actorType, 'order.created', 'order', (int)($result['id'] ?? 0),
-                $channel === 'desk' ? 'Създадена е продажба на гише.' : 'Създадена е Pre-order резервация.',
+                $channel === 'desk' ? 'Създадена е продажба на място.' : 'Създадена е Pre-order резервация.',
                 ['channel' => $channel, 'total_eur' => (float)($result['total_eur'] ?? 0), 'status' => $result['status'] ?? 'pending']);
             if ($channel === 'desk' && isset($result['payment']) && is_array($result['payment'])) {
                 auditEvent($pdo, $staff, 'staff', 'payment.completed_attempt', 'payment', (int)($result['payment']['id'] ?? 0),
@@ -3492,7 +3492,7 @@ try {
             throw new ApiException('Настройките на магазина не са намерени.', 500);
         }
         $visible = pgBool($savedRow['show_variant_barcodes']);
-        auditEvent($pdo, $staff, 'staff', 'settings.variant_barcodes_visibility_changed', 'store_settings', '1', $visible ? 'Показването на баркодовете на гише е включено.' : 'Показването на баркодовете на гише е изключено.', ['show_variant_barcodes' => $visible]);
+        auditEvent($pdo, $staff, 'staff', 'settings.variant_barcodes_visibility_changed', 'store_settings', '1', $visible ? 'Показването на баркодовете в рецепция е включено.' : 'Показването на баркодовете в рецепция е изключено.', ['show_variant_barcodes' => $visible]);
         jsonOut(['show_variant_barcodes' => $visible]);
     }
 

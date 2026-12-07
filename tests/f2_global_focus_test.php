@@ -24,7 +24,7 @@ $checks = [
     'F2 respects role access to Desk' => str_contains($handler, "this.canAccessInternalTab('desk')"),
     'F2 does not navigate behind open dialogs/editors' => str_contains($handler, 'const dialogOpen = this.confirmationOpen || this.orderDetailOpen || !!this.selectedProduct || this.productEditorOpen;'),
     'F2 does not repeat while key is held down' => str_contains($handler, '!event.repeat'),
-    'shortcut hint appears in internal navigation' => str_contains($html, 'F2 → Търсене на гише'),
+    'shortcut hint appears in internal navigation' => str_contains($html, 'F2 → Търсене в рецепция'),
     'global keyboard listener remains mounted and unmounted correctly' => str_contains($html, "document.addEventListener('keydown', this.handleGlobalKeydown);") && str_contains($html, "document.removeEventListener('keydown', this.handleGlobalKeydown);"),
 ];
 

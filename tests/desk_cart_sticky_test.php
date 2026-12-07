@@ -9,7 +9,7 @@ if ($html === false) {
 }
 $checks = [
     'version bumped to 1.8.12' => str_contains($html, 'content="1.8.12"') && str_contains($html, "appVersion: '1.8.12'"),
-    'desk cart panel has sticky class' => (bool) preg_match('/<section class="card desk-cart-sticky">\s*<div class="desk-cart-summary">.*?Сметка на гише/s', $html),
+    'desk cart panel has sticky class' => (bool) preg_match('/<section class="card desk-cart-sticky">\s*<div class="desk-cart-summary">.*?Сметка/s', $html),
     'sticky top matches storefront cart' => (bool) preg_match('/\.shop-cart\s*\{\s*position:sticky;\s*top:14px;\s*\}/', $html) && (bool) preg_match('/\.desk-cart-sticky\s*\{\s*position:sticky;\s*top:14px;\s*align-self:start;\s*\}/', $html),
     'sticky disabled when desk layout becomes one column' => (bool) preg_match('/@media\s*\(max-width:880px\)\s*\{[\s\S]*?\.desk-cart-sticky\s*\{\s*position:static;\s*\}/', $html),
     'desk cart remains next to desk products in grid' => (bool) preg_match('/<div v-else-if="internalTab === \'desk\'">.*?<div class="grid">.*?<section class="card">.*?<section class="card desk-cart-sticky">/s', $html),

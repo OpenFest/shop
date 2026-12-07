@@ -39,7 +39,7 @@ if ($navHtml !== '') {
         }
     }
 }
-$checks['cashier navigation contains exactly Desk and Orders'] = $cashierVisibleTabs === ['Гише', 'Поръчки'];
+$checks['cashier navigation contains exactly Desk and Orders'] = $cashierVisibleTabs === ['Рецепция', 'Поръчки'];
 
 $adminModules = ['catalog', 'stock', 'payments', 'management', 'team', 'audit', 'statistics'];
 foreach ($adminModules as $module) {

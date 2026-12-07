@@ -20,7 +20,7 @@ Manual checks for a staging environment (real PostgreSQL, Apache or Nginx, POS e
 
 ### Cashier
 
-- [ ] Navigation shows exactly **Гише** and **Поръчки**; no other module is reachable through the UI or Vue state.
+- [ ] Navigation shows exactly **Рецепция** and **Поръчки**; no other module is reachable through the UI or Vue state.
 - [ ] Desk shows only the free-to-sell quantity (no physical, reserved or backordered quantities) and no stock `−1`/`+1` controls.
 - [ ] Orders: search, filters, details, payment of eligible pending orders and cancellation of pending orders work.
 - [ ] Direct GET `staff_bootstrap`, `catalog_products`, `staff_payments`, `staff_movements`, `staff_users`, `audit_log`, `report_summary` return 403.
@@ -29,7 +29,7 @@ Manual checks for a staging environment (real PostgreSQL, Apache or Nginx, POS e
 
 ### Admin
 
-- [ ] All modules are visible: Гише, Поръчки, Каталог, Склад, Плащания, Менажиране, Екип, Одит, Статистики.
+- [ ] All modules are visible: Рецепция, Поръчки, Каталог, Склад, Плащания, Менажиране, Екип, Одит, Статистики.
 - [ ] Admin keeps stock adjustment/restock, payment ledger and reconciliation, reports, catalogue editing, team management and audit access; `staff_context` includes the financial summary and stock detail.
 
 ### Public
@@ -72,13 +72,13 @@ FIFO queues are independent per variant (`product_variants.id`), served by ascen
 - [ ] **Rebalance:** admin **Преразпредели чакащи Pre-order** allocates previously unallocated quantities; a second run allocates nothing new. Not available to cashiers (403).
 - [ ] Restock invokes the per-variant allocator.
 
-## 5. Desk (Гише)
+## 5. Desk (Рецепция)
 
 - [ ] Each variant row shows a Code 128 barcode of its exact SKU in a fixed-height area.
 - [ ] Add by **Добави** and by scanning a SKU (keyboard wedge, suffix `Enter`, no prefix). Repeat scans increment by one; the stock check rejects extras; an unknown SKU shows the not-found message and leaves the cart unchanged. Short, hyphenated and lowercase SKUs scan correctly.
 - [ ] Scanning works with the search field focused (focus stays) and with focus elsewhere in Desk, without moving focus or scrolling. Five consecutive scans near the bottom of a long list keep the scroll position and all are added.
 - [ ] Scanning does nothing while a dialog is open or on another module.
-- [ ] **F2** switches to Гише and focuses the search field from every module and role (also while typing in another input). It does not repeat on key hold, does nothing while a dialog is open or after logout, and reveals nothing on `/frontend/`.
+- [ ] **F2** switches to Рецепция and focuses the search field from every module and role (also while typing in another input). It does not repeat on key hold, does nothing while a dialog is open or after logout, and reveals nothing on `/frontend/`.
 - [ ] The cart panel is sticky on viewports wider than 880px, stops at its container's bottom, and becomes static at 880px and below.
 - [ ] Product and cart rows show uncropped thumbnails with a placeholder for missing images.
 - [ ] Cart controls (`+`, `−`, remove, **Изчисти сметката** with confirmation) work and totals update.
@@ -90,7 +90,7 @@ FIFO queues are independent per variant (`product_variants.id`), served by ascen
 - [ ] Action columns are separate: “Детайли / отказ” and “Плащане”. Cash/POS and cancel appear only for pending orders without an active or unknown payment. A pending Pre-order that is not fully reserved has disabled Cash/POS but can be cancelled. Paid or cancelled orders show only Details. The table scrolls horizontally on narrow screens.
 - [ ] Order detail (from Orders and Payments) shows customer, channel, status, total, lines with primary-image thumbnail (or legacy image, or placeholder), SKU, quantity, historical unit price, reserved/backordered quantity, and payment history newest first. A missing order returns 404. It closes with the button, backdrop and Escape.
 - [ ] Pre-order confirmation: **Потвърди резервацията** sends no request until the review dialog is confirmed. The dialog lists items, images, variants, SKUs, quantities, prices, customer, counts and total, and warns about backorder. **Назад към редакция** keeps the cart. Final confirmation sends exactly one `create_order`; on error the cart is kept.
-- [ ] Desk confirmation: **Приключи продажбата на гише** starts no payment before confirmation. The dialog shows the payment method; for POS it warns the terminal starts only after confirmation. Exactly one order/payment attempt starts.
+- [ ] Desk confirmation: **Приключи продажбата на място** starts no payment before confirmation. The dialog shows the payment method; for POS it warns the terminal starts only after confirmation. Exactly one order/payment attempt starts.
 - [ ] The dialogs work at desktop, tablet and 375px width, and with keyboard.
 
 ## 7. Payments

@@ -12,6 +12,14 @@ $checks = [
         && !str_contains($html, 'Наличностите се резервират по FIFO'),
     'storefront product-count line is removed' => !str_contains($html, 'shop-result-line')
         && !str_contains($html, 'Филтриран каталог'),
+    'closed storefront centers its heading and bounded message' =>
+        str_contains($html, 'class="shop-hero shop-hero-closed"')
+        && str_contains($html, '.shop-hero-closed { text-align:center;')
+        && str_contains($html, '.shop-hero-closed p { margin-inline:auto; }'),
+    'preorder status remains in brand but is not duplicated in hero' =>
+        str_contains($html, "preorderActive ? '● Pre-order АКТИВЕН' : '● Pre-order СПРЯН")
+        && !str_contains($html, 'Pre-order е активен')
+        && !str_contains($html, 'Pre-order е приключил'),
     'shop layout remains a two-column catalogue/cart layout' => str_contains($html, '.shop-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(310px,360px);'),
     'catalog begins directly inside the shop layout' => preg_match('/<div class="shop-layout">\s*<section class="shop-catalog">\s*<div v-if="loadingPublic"/', $html) === 1,
     'catalog filtering remains active' => str_contains($html, 'v-for="p in filteredStoreProducts"'),
