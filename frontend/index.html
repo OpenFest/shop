@@ -1394,6 +1394,7 @@ createApp({
         const data = await this.apiRequest('staff_context');
         this.preorderActive = !!data.preorder_active;
         this.storefrontEnabled = data.storefront_enabled !== false;
+        this.showVariantBarcodes = data.show_variant_barcodes !== false;
         this.products = Array.isArray(data.products) ? data.products : [];
         if (this.staff?.role === 'admin') {
           this.orderNotificationEmail = data.order_notification_email || '';

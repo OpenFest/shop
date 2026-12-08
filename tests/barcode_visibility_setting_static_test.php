@@ -23,6 +23,13 @@ $checks = [
         str_contains($frontend, 'updateVariantBarcodeVisibility(!showVariantBarcodes)'),
     'barcode is rendered conditionally' =>
         str_contains($frontend, '<div v-if="showVariantBarcodes" class="desk-barcode-wrap"'),
+    'staff context applies saved barcode visibility' =>
+        (function () use ($frontend): bool {
+            $start = strpos($frontend, 'async loadStaffData()');
+            $end = strpos($frontend, 'async loadCatalogProducts()', $start ?: 0);
+            $staffLoader = $start !== false && $end !== false ? substr($frontend, $start, $end - $start) : '';
+            return str_contains($staffLoader, 'this.showVariantBarcodes = data.show_variant_barcodes !== false;');
+        })(),
     'row grid collapses when barcode is hidden' =>
         str_contains($frontend, 'desk-variant-row-no-barcode'),
     'scanner remains independent from visual preference' =>
