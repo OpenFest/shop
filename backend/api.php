@@ -256,7 +256,7 @@ function auditEvent(
     // must never make a completed payment appear to have failed to the cashier.
     // Failure is written to the protected PHP error log with a request ID.
     try {
-        $encoded = json_encode($details, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+        $encoded = json_encode((object)$details, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
         if ($encoded === false) $encoded = '{}';
         $stmt = $pdo->prepare(<<<'SQL'
             INSERT INTO audit_log (
